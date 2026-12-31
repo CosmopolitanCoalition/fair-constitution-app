@@ -741,6 +741,20 @@ class OwnSyncTest extends TestCase
         $this->assertSame(0, $this->openCards());
     }
 
+    public function test_a_time_zone_chosen_on_one_box_is_taken_by_a_box_that_has_none_and_by_no_other(): void
+    {
+        $this->allowOnA();
+        $here = fn () => DB::table('users')->where('id', (string) $this->annA->id)->value('timezone');
+        $car = fn () => $this->onB(fn () => DB::table('users')->where('id', $this->annB)->value('timezone'));
+        DB::table('users')->where('id', (string) $this->annA->id)->update(['timezone' => 'America/New_York']);
+        $this->syncFromB();
+        $this->assertSame(['America/New_York', 'America/New_York'], [$here(), $car()]);
+        // Two different choices stay as they are.
+        $this->onB(fn () => DB::table('users')->where('id', $this->annB)->update(['timezone' => 'Europe/Madrid']));
+        $this->syncFromB();
+        $this->assertSame(['America/New_York', 'Europe/Madrid'], [$here(), $car()]);
+    }
+
     public function test_a_change_made_while_a_sync_runs_is_not_lost(): void
     {
         $this->allowOnA();

@@ -36,6 +36,8 @@ const lng = ref('');
 const matches = ref(null); // { source, points, places }
 const picked = ref(null);
 const found = ref(null); // { place, chain } plus the source fields
+const zones = ref([]); // the clocks of the country, while the box does not know the time zone
+const zone = ref(null);
 const busy = ref(false);
 const error = ref('');
 const heading = ref(null);
@@ -137,6 +139,8 @@ async function locate(body, source) {
     found.value = null;
     try {
         const out = await firstStartPost('where/locate', body, t);
+        zones.value = props.first ? out.zones ?? [] : [];
+        zone.value = zones.value.length === 1 ? zones.value[0].zone : null;
         found.value = { ...source, chain: out.chain, place: out.place };
     } catch (e) {
         if (e.status === 404) error.value = t('c_firststart.where_not_found');
@@ -207,8 +211,11 @@ function finish() {
     }
     if (!found.value) return;
     const { place, ...rest } = found.value;
-    emit('done', { ...rest, label: label.value.trim(), jurisdiction_id: rest.jurisdiction_id ?? place?.id ?? null });
+    emit('done', { ...rest, label: label.value.trim(), jurisdiction_id: rest.jurisdiction_id ?? place?.id ?? null, ...(zone.value ? { timezone: zone.value } : {}) });
 }
+
+const zoneOptions = computed(() => zones.value.map((z) => ({ value: z.zone, title: z.time, desc: z.city, icon: 'globe' })));
+const needsZone = computed(() => !!found.value && zones.value.length > 1 && !zone.value);
 
 const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-gov-surface text-gov-fg px-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-gov-primary';
 </script>
@@ -282,9 +289,14 @@ const inputClass = 'min-h-14 text-xl rounded-xl border-2 border-gov-border bg-go
             <PlaceCrumbs :chain="found.chain" :label="label" />
         </div>
 
+        <div v-if="found && zones.length > 1" class="grid gap-3" data-where-zone>
+            <h2 class="text-xl font-semibold text-gov-fg">{{ t('c_firststart.where_zone_title') }}</h2>
+            <ChoiceTiles v-model="zone" :options="zoneOptions" :label="t('c_firststart.where_zone_title')" />
+        </div>
+
         <div class="flex flex-wrap gap-3">
             <button v-if="first" type="button" class="btn min-h-14 text-lg" @click="emit('done', { skipped: true })">{{ t('c_firststart.skip') }}</button>
-            <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || !(mode === 'move' || found)">
+            <button data-fs-next type="submit" class="btn btn--primary min-h-14 text-lg flex-1" :disabled="busy || needsZone || !(mode === 'move' || found)">
                 {{ mode === 'move' ? t('c_firststart.continue') : t('c_firststart.where_use_place') }}
             </button>
         </div>

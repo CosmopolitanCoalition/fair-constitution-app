@@ -73,7 +73,7 @@ async function save() {
             ...(p.jurisdiction_id && p.mode === 'place' ? { jurisdiction_id: p.jurisdiction_id } : {}),
             ...(['current', 'coords', 'address'].includes(p.mode) ? { lat: p.lat, lng: p.lng } : {}),
         }));
-        saved.value = await firstStartPost('places', { places: body }, t);
+        saved.value = await firstStartPost('places', { places: body, timezone: list.value.find((p) => p.timezone)?.timezone ?? null }, t);
         if (saved.value.residency === 'none' && !saved.value.unplaced.length) emit('done', saved.value);
         // The answer stands under the list. On a phone it was out of view, so Next seemed to do nothing.
         await nextTick();

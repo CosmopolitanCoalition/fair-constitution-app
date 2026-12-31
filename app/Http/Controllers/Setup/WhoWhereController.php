@@ -153,7 +153,10 @@ class WhoWhereController extends Controller
             return response()->json(['found' => false, 'error' => __('No place on this box holds that point. It may be open water or outside the loaded map.')], 404);
         }
 
-        return response()->json(['found' => true] + $found);
+        // The clocks of the country, while the person has no time zone yet (CountryZones).
+        $zones = \App\Support\CountryZones::unset($request->user()?->timezone) ? \App\Support\CountryZones::forPlace((string) $found['place']['id']) : [];
+
+        return response()->json(['found' => true, 'zones' => $zones] + $found);
     }
 
     /** POST /first-start/places - saves the person's places (more than one allowed) and files the home. */
@@ -162,6 +165,7 @@ class WhoWhereController extends Controller
         abort_unless(PersonPlaces::available(), 503, __('This box needs its database update first.'));
         $data = $request->validate([
             'places' => ['present', 'array', 'max:'.PersonPlaces::MAX],
+            'timezone' => ['nullable', 'timezone:all'],
             'places.*.label' => ['required', 'string', 'max:60'],
             'places.*.mode' => ['required', Rule::in(PersonPlaces::MODES)],
             'places.*.jurisdiction_id' => ['nullable', 'uuid', 'required_if:places.*.mode,place'],
@@ -169,7 +173,12 @@ class WhoWhereController extends Controller
             'places.*.lng' => ['nullable', 'numeric', 'between:-180,180', 'required_if:places.*.mode,current,coords,address'],
         ]);
 
-        return response()->json($places->save($request->user(), $data['places']));
+        $user = $request->user();
+        if (! empty($data['timezone']) && \App\Support\CountryZones::unset($user->timezone)) {
+            $user->forceFill(['timezone' => $data['timezone']])->save();
+        }
+
+        return response()->json($places->save($user, $data['places']));
     }
 
     /** POST /first-start/summary - "Your box is ready". Reads only. */

@@ -275,6 +275,7 @@
   "use_host": "Host services for my community",
   "use_host_desc": "Let this box help others too.",
   "where_title_first": "Where is this box?",
+  "where_zone_title": "What time is it there now?",
   "where_title_more": "Add another place",
   "where_intro_own": "Your place stays on your own boxes.",
   "where_label_label": "What do you call this place?",

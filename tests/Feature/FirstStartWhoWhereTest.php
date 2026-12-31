@@ -318,6 +318,43 @@ class FirstStartWhoWhereTest extends TestCase
         $this->assertSame(1, DB::table('person_places')->where('user_id', (string) $owner->id)->count());
     }
 
+    public function test_the_clocks_of_a_country_are_offered_once_each(): void
+    {
+        $us = \App\Support\CountryZones::forCountry('USA');
+        $zones = array_column($us, 'zone');
+        foreach (['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'Pacific/Honolulu'] as $zone) {
+            $this->assertContains($zone, $zones);
+        }
+        $this->assertNotContains('America/Detroit', $zones, 'it has the same clock as New York');
+        $this->assertLessThan(10, count($us));
+        $this->assertSame('New York', array_column($us, 'city', 'zone')['America/New_York']);
+        $this->assertSame(['Atlantic/Canary', 'Europe/Madrid'], array_column(\App\Support\CountryZones::forCountry('ESP'), 'zone'));
+        $this->assertSame(['Europe/Berlin'], array_column(\App\Support\CountryZones::forCountry('DEU'), 'zone'));
+        $this->assertSame([], \App\Support\CountryZones::forCountry(''));
+        $this->assertSame([], \App\Support\CountryZones::forCountry('XKX'));
+    }
+
+    public function test_the_time_zone_is_asked_and_kept_only_while_the_person_has_none(): void
+    {
+        $this->residency(1, self::J_HOOD);
+        $owner = $this->owner();
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('iso_code')->nullable();
+        });
+        DB::table('jurisdictions')->insert(['id' => self::J_HOOD, 'iso_code' => 'USA']);
+        $ask = fn () => $this->postJson('/first-start/where/locate', ['jurisdiction_id' => self::J_HOOD])->assertOk()->json('zones');
+        $this->assertContains('America/New_York', array_column($ask(), 'zone'));
+        $save = fn (string $zone) => $this->postJson('/first-start/places', ['timezone' => $zone, 'places' => [['label' => 'Home', 'mode' => 'place', 'jurisdiction_id' => self::J_HOOD]]]);
+        $save('Nowhere/Town')->assertStatus(422);
+        $save('America/New_York')->assertOk();
+        $this->assertSame('America/New_York', DB::table('users')->where('id', $owner->id)->value('timezone'));
+        $this->app['auth']->user()?->refresh();
+        $this->assertSame([], $ask());
+        $save('Europe/Madrid')->assertOk();
+        $this->assertSame('America/New_York', DB::table('users')->where('id', $owner->id)->value('timezone'));
+    }
+
     public function test_on_the_move_has_no_place_and_files_no_residency(): void
     {
         $this->residency(0);

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15,6 +15,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -60,6 +61,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -76,7 +78,7 @@
       ]
     },
     "am": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -89,6 +91,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -134,6 +137,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -150,7 +154,7 @@
       ]
     },
     "ar": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -163,6 +167,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -208,6 +213,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -224,7 +230,7 @@
       ]
     },
     "az": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -237,6 +243,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -282,6 +289,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -298,7 +306,7 @@
       ]
     },
     "bg": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -311,6 +319,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -356,6 +365,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -372,7 +382,7 @@
       ]
     },
     "bn": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -385,6 +395,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -430,6 +441,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -446,7 +458,7 @@
       ]
     },
     "bs": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -459,6 +471,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -504,6 +517,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -520,7 +534,7 @@
       ]
     },
     "ca": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -533,6 +547,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -578,6 +593,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -594,7 +610,7 @@
       ]
     },
     "cs": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -607,6 +623,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -652,6 +669,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -668,7 +686,7 @@
       ]
     },
     "cy": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -681,6 +699,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -726,6 +745,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -742,7 +762,7 @@
       ]
     },
     "da": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -755,6 +775,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -800,6 +821,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -816,7 +838,7 @@
       ]
     },
     "de": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -829,6 +851,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -874,6 +897,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -890,7 +914,7 @@
       ]
     },
     "el": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -903,6 +927,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -948,6 +973,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -964,7 +990,7 @@
       ]
     },
     "es": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -977,6 +1003,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1022,6 +1049,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1038,7 +1066,7 @@
       ]
     },
     "et": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1051,6 +1079,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1096,6 +1125,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1112,7 +1142,7 @@
       ]
     },
     "eu": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1125,6 +1155,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1170,6 +1201,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1186,7 +1218,7 @@
       ]
     },
     "fa": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1199,6 +1231,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1244,6 +1277,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1260,7 +1294,7 @@
       ]
     },
     "fi": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1273,6 +1307,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1318,6 +1353,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1334,7 +1370,7 @@
       ]
     },
     "fil": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1347,6 +1383,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1392,6 +1429,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1408,7 +1446,7 @@
       ]
     },
     "fr": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1421,6 +1459,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1466,6 +1505,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1482,7 +1522,7 @@
       ]
     },
     "ga": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1495,6 +1535,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1540,6 +1581,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1556,7 +1598,7 @@
       ]
     },
     "gl": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1569,6 +1611,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1614,6 +1657,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1630,7 +1674,7 @@
       ]
     },
     "gu": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1643,6 +1687,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1688,6 +1733,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1704,7 +1750,7 @@
       ]
     },
     "he": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1717,6 +1763,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1762,6 +1809,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1778,7 +1826,7 @@
       ]
     },
     "hi": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1791,6 +1839,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1836,6 +1885,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1852,7 +1902,7 @@
       ]
     },
     "hr": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1865,6 +1915,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1910,6 +1961,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -1926,7 +1978,7 @@
       ]
     },
     "hu": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1939,6 +1991,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -1984,6 +2037,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2000,7 +2054,7 @@
       ]
     },
     "hy": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2013,6 +2067,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2058,6 +2113,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2074,7 +2130,7 @@
       ]
     },
     "id": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2087,6 +2143,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2132,6 +2189,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2148,7 +2206,7 @@
       ]
     },
     "is": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2161,6 +2219,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2206,6 +2265,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2222,7 +2282,7 @@
       ]
     },
     "it": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2235,6 +2295,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2280,6 +2341,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2296,7 +2358,7 @@
       ]
     },
     "ja": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2309,6 +2371,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2354,6 +2417,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2370,7 +2434,7 @@
       ]
     },
     "jv": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2383,6 +2447,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2428,6 +2493,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2444,7 +2510,7 @@
       ]
     },
     "ka": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2457,6 +2523,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2502,6 +2569,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2518,7 +2586,7 @@
       ]
     },
     "kk": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2531,6 +2599,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2576,6 +2645,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2592,7 +2662,7 @@
       ]
     },
     "km": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2605,6 +2675,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2650,6 +2721,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2666,7 +2738,7 @@
       ]
     },
     "kn": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2679,6 +2751,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2724,6 +2797,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2740,7 +2814,7 @@
       ]
     },
     "ko": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2753,6 +2827,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2798,6 +2873,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2814,7 +2890,7 @@
       ]
     },
     "lo": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2827,6 +2903,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2872,6 +2949,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2888,7 +2966,7 @@
       ]
     },
     "lt": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2901,6 +2979,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -2946,6 +3025,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -2962,7 +3042,7 @@
       ]
     },
     "lv": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2975,6 +3055,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3020,6 +3101,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3036,7 +3118,7 @@
       ]
     },
     "mk": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3049,6 +3131,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3094,6 +3177,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3110,7 +3194,7 @@
       ]
     },
     "ml": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3123,6 +3207,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3168,6 +3253,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3184,7 +3270,7 @@
       ]
     },
     "mn": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3197,6 +3283,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3242,6 +3329,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3258,7 +3346,7 @@
       ]
     },
     "mr": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3271,6 +3359,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3316,6 +3405,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3332,7 +3422,7 @@
       ]
     },
     "ms": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3345,6 +3435,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3390,6 +3481,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3406,7 +3498,7 @@
       ]
     },
     "mt": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3419,6 +3511,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3464,6 +3557,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3480,7 +3574,7 @@
       ]
     },
     "my": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3493,6 +3587,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3538,6 +3633,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3554,7 +3650,7 @@
       ]
     },
     "ne": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3567,6 +3663,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3612,6 +3709,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3628,7 +3726,7 @@
       ]
     },
     "nl": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3641,6 +3739,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3686,6 +3785,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3702,7 +3802,7 @@
       ]
     },
     "no": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3715,6 +3815,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3760,6 +3861,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3776,7 +3878,7 @@
       ]
     },
     "pl": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3789,6 +3891,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3834,6 +3937,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3850,7 +3954,7 @@
       ]
     },
     "ps": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3863,6 +3967,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3908,6 +4013,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3924,7 +4030,7 @@
       ]
     },
     "pt": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3937,6 +4043,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -3982,6 +4089,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -3998,7 +4106,7 @@
       ]
     },
     "ro": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4011,6 +4119,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4056,6 +4165,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4072,7 +4182,7 @@
       ]
     },
     "ru": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4085,6 +4195,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4130,6 +4241,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4146,7 +4258,7 @@
       ]
     },
     "si": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4159,6 +4271,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4204,6 +4317,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4220,7 +4334,7 @@
       ]
     },
     "sk": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4233,6 +4347,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4278,6 +4393,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4294,7 +4410,7 @@
       ]
     },
     "sl": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4307,6 +4423,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4352,6 +4469,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4368,7 +4486,7 @@
       ]
     },
     "so": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4381,6 +4499,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4426,6 +4545,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4442,7 +4562,7 @@
       ]
     },
     "sq": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4455,6 +4575,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4500,6 +4621,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4516,7 +4638,7 @@
       ]
     },
     "sr": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4529,6 +4651,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4574,6 +4697,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4590,7 +4714,7 @@
       ]
     },
     "su": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4603,6 +4727,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4648,6 +4773,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4664,7 +4790,7 @@
       ]
     },
     "sv": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4677,6 +4803,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4722,6 +4849,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4738,7 +4866,7 @@
       ]
     },
     "sw": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4751,6 +4879,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4796,6 +4925,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4812,7 +4942,7 @@
       ]
     },
     "ta": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4825,6 +4955,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4870,6 +5001,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4886,7 +5018,7 @@
       ]
     },
     "te": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4899,6 +5031,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -4944,6 +5077,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -4960,7 +5094,7 @@
       ]
     },
     "th": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4973,6 +5107,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5018,6 +5153,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5034,7 +5170,7 @@
       ]
     },
     "tr": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5047,6 +5183,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5092,6 +5229,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5108,7 +5246,7 @@
       ]
     },
     "uk": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5121,6 +5259,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5166,6 +5305,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5182,7 +5322,7 @@
       ]
     },
     "ur": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5195,6 +5335,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5240,6 +5381,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5256,7 +5398,7 @@
       ]
     },
     "uz": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5269,6 +5411,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5314,6 +5457,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5330,7 +5474,7 @@
       ]
     },
     "vi": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5343,6 +5487,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5388,6 +5533,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5404,7 +5550,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5417,6 +5563,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5462,6 +5609,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
@@ -5478,7 +5626,7 @@
       ]
     },
     "zu": {
-      "texts": 57,
+      "texts": 59,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5491,6 +5639,7 @@
           "voice_getting",
           "where_intro_own",
           "where_mode_same",
+          "where_zone_title",
           "who_known_body",
           "who_known_no",
           "who_known_title",
@@ -5536,6 +5685,7 @@
       },
       "root": [],
       "server": [
+        "It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.",
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",

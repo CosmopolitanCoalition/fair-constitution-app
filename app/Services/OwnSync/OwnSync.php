@@ -9,6 +9,7 @@ use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Links\JoinLinks;
 use App\Services\Personal\ChangeFeed;
+use App\Support\CountryZones;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -124,7 +125,7 @@ class OwnSync
                 [$items, $next, $full, $held] = $this->outgoing($store, $owner, $from['mine'], (string) $peer->server_id);
                 try {
                     $response = $this->client->post((string) $peer->url, self::WIRE_PATH, [
-                        'link' => (string) $link->wire_id, 'store' => $store, 'items' => $items, 'ack' => $from['theirs'],
+                        'link' => (string) $link->wire_id, 'store' => $store, 'items' => $items, 'ack' => $from['theirs'], 'zone' => (string) $by->timezone,
                     ]);
                 } catch (\Throwable) {
                     $problem = __('Your other box did not answer. Nothing was lost. Try again when it is in reach.');
@@ -142,6 +143,7 @@ class OwnSync
                         : __('Your other box refused the sync. Check the link on both boxes.');
                     break 2;
                 }
+                $this->takeZone($owner, $answer['zone'] ?? null);
                 // The other node took the items: the next page and the next run start after them.
                 if ($next !== null) {
                     $from['mine'] = $next;
@@ -217,12 +219,23 @@ class OwnSync
         }
 
         $merged = DB::transaction(fn () => $this->merge($store, $owner, $items, (string) $peer->server_id, $this->peerName($peer)));
+        $this->takeZone($owner, $body['zone'] ?? null);
         $this->peerRow($owner, $link);
         // The items just stored from the other node are not sent back to it.
         [$back, $cursor, $full] = $this->outgoing($store, $owner, is_string($ack) ? $ack : null, (string) $peer->server_id);
 
         return [200, ['state' => 'ok', 'merged' => $merged['items'], 'conflicts' => $merged['conflicts'], 'items' => $back,
-            'cursor' => $cursor ?? $ack, 'read' => $cursor !== null, 'more' => $full]];
+            'cursor' => $cursor ?? $ack, 'read' => $cursor !== null, 'more' => $full,
+            'zone' => (string) DB::table('users')->where('id', $owner)->value('timezone')]];
+    }
+
+    /** The time zone the person chose on another own box. It is taken only while nobody chose one here. */
+    private function takeZone(string $ownerId, mixed $zone): void
+    {
+        if (is_string($zone) && ! CountryZones::unset($zone) && in_array($zone, \DateTimeZone::listIdentifiers(), true)
+            && CountryZones::unset(DB::table('users')->where('id', $ownerId)->value('timezone'))) {
+            DB::table('users')->where('id', $ownerId)->update(['timezone' => $zone, 'updated_at' => now()]);
+        }
     }
 
     // ── The person's cards ───────────────────────────────────────────────────────────────────

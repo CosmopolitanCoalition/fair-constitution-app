@@ -734,7 +734,9 @@ class VoiceCommands
         $now = now($this->tz);
 
         return match (true) {
-            $this->lex()->is('clock_time', $t) => __('It is :time.', ['time' => SpokenTime::time($now)]),
+            $this->lex()->is('clock_time', $t) => \App\Support\CountryZones::unset($this->tz)
+                ? __('It is :time in UTC. Choose your time zone in Settings, under Profile, and I say the time where you are.', ['time' => SpokenTime::time($now)])
+                : __('It is :time.', ['time' => SpokenTime::time($now)]),
             $this->lex()->is('clock_day', $t) => __('Today is :day.', ['day' => SpokenTime::day($now)]),
             default => null,
         };
