@@ -90,6 +90,7 @@ class MediaSoundParityTest extends TestCase
         $this->folder = sys_get_temp_dir().DIRECTORY_SEPARATOR.'mdp-'.Str::lower(Str::random(10));
         mkdir($this->folder);
         foreach ($files as $name => $body) {
+            is_dir($dir = dirname($this->folder.DIRECTORY_SEPARATOR.$name)) || mkdir($dir, 0777, true);
             file_put_contents($this->folder.DIRECTORY_SEPARATOR.$name, $body);
         }
         $this->connect($u, 'media', ['root_path' => $this->folder]);
@@ -326,6 +327,28 @@ class MediaSoundParityTest extends TestCase
      * W-0554: a speaker connected directly plays a chosen file with no Home Assistant. The test double is
      * a speaker that keeps the address it was given and plays only when it has one.
      */
+    public function test_play_some_music_plays_every_song_of_the_library_and_no_film(): void
+    {
+        $u = $this->person('mix@example.test');
+        $said = fn (string $words) => app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $u->id, $words, 'UTC');
+        $this->library($u, ['Music/One.mp3' => 'sound', 'Music/Jazz/Two.mp3' => 'sound', 'Films/Three.mp4' => 'film', '.hidden/Four.mp3' => 'sound']);
+        [$answer, $act] = \App\Services\Assistant\VoiceCommands::forOtherBox(fn () => $said('play some music'));
+        $this->assertSame('Playing your music on this screen.', $answer);
+        $this->assertSame('media', $act['act']);
+        $this->assertStringStartsWith('mix:', $act['arg']);
+        $paths = array_column(json_decode(substr($act['arg'], 4), true), 'path');
+        sort($paths);
+        $this->assertSame(['Music/Jazz/Two.mp3', 'Music/One.mp3'], $paths);
+        // A single typed word means the player only while something plays.
+        $typed = fn (string $words) => app(\App\Services\Assistant\CommandTurn::class)->typed((string) $u->id, $words);
+        $this->assertSame('Done.', $typed('pause')['text']);
+        $typed('stop');
+        $this->assertNull($typed('pause'));
+        // The box that asked gets the songs as files of the main box.
+        $far = app(\App\Services\Satellite\MainMedia::class)->screenAct((string) $u->id, $act);
+        $this->assertStringStartsWith('main:[', $far['arg']);
+    }
+
     public function test_a_speaker_connected_directly_plays_a_chosen_file(): void
     {
         $ann = $this->person('ann@example.test');

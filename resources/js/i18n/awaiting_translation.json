@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -50,16 +50,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -67,7 +75,7 @@
       ]
     },
     "am": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -115,16 +123,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -132,7 +148,7 @@
       ]
     },
     "ar": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -180,16 +196,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -197,7 +221,7 @@
       ]
     },
     "az": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -245,16 +269,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -262,7 +294,7 @@
       ]
     },
     "bg": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -310,16 +342,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -327,7 +367,7 @@
       ]
     },
     "bn": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -375,16 +415,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -392,7 +440,7 @@
       ]
     },
     "bs": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -440,16 +488,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -457,7 +513,7 @@
       ]
     },
     "ca": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -505,16 +561,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -522,7 +586,7 @@
       ]
     },
     "cs": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -570,16 +634,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -587,7 +659,7 @@
       ]
     },
     "cy": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -635,16 +707,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -652,7 +732,7 @@
       ]
     },
     "da": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -700,16 +780,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -717,7 +805,7 @@
       ]
     },
     "de": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -765,16 +853,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -782,7 +878,7 @@
       ]
     },
     "el": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -830,16 +926,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -847,7 +951,7 @@
       ]
     },
     "es": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -895,16 +999,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -912,7 +1024,7 @@
       ]
     },
     "et": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -960,16 +1072,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -977,7 +1097,7 @@
       ]
     },
     "eu": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1025,16 +1145,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1042,7 +1170,7 @@
       ]
     },
     "fa": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1090,16 +1218,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1107,7 +1243,7 @@
       ]
     },
     "fi": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1155,16 +1291,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1172,7 +1316,7 @@
       ]
     },
     "fil": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1220,16 +1364,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1237,7 +1389,7 @@
       ]
     },
     "fr": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1285,16 +1437,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1302,7 +1462,7 @@
       ]
     },
     "ga": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1350,16 +1510,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1367,7 +1535,7 @@
       ]
     },
     "gl": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1415,16 +1583,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1432,7 +1608,7 @@
       ]
     },
     "gu": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1480,16 +1656,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1497,7 +1681,7 @@
       ]
     },
     "he": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1545,16 +1729,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1562,7 +1754,7 @@
       ]
     },
     "hi": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1610,16 +1802,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1627,7 +1827,7 @@
       ]
     },
     "hr": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1675,16 +1875,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1692,7 +1900,7 @@
       ]
     },
     "hu": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1740,16 +1948,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1757,7 +1973,7 @@
       ]
     },
     "hy": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1805,16 +2021,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1822,7 +2046,7 @@
       ]
     },
     "id": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1870,16 +2094,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1887,7 +2119,7 @@
       ]
     },
     "is": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1935,16 +2167,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1952,7 +2192,7 @@
       ]
     },
     "it": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2000,16 +2240,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2017,7 +2265,7 @@
       ]
     },
     "ja": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2065,16 +2313,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2082,7 +2338,7 @@
       ]
     },
     "jv": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2130,16 +2386,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2147,7 +2411,7 @@
       ]
     },
     "ka": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2195,16 +2459,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2212,7 +2484,7 @@
       ]
     },
     "kk": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2260,16 +2532,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2277,7 +2557,7 @@
       ]
     },
     "km": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2325,16 +2605,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2342,7 +2630,7 @@
       ]
     },
     "kn": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2390,16 +2678,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2407,7 +2703,7 @@
       ]
     },
     "ko": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2455,16 +2751,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2472,7 +2776,7 @@
       ]
     },
     "lo": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2520,16 +2824,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2537,7 +2849,7 @@
       ]
     },
     "lt": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2585,16 +2897,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2602,7 +2922,7 @@
       ]
     },
     "lv": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2650,16 +2970,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2667,7 +2995,7 @@
       ]
     },
     "mk": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2715,16 +3043,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2732,7 +3068,7 @@
       ]
     },
     "ml": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2780,16 +3116,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2797,7 +3141,7 @@
       ]
     },
     "mn": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2845,16 +3189,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2862,7 +3214,7 @@
       ]
     },
     "mr": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2910,16 +3262,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2927,7 +3287,7 @@
       ]
     },
     "ms": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2975,16 +3335,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2992,7 +3360,7 @@
       ]
     },
     "mt": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3040,16 +3408,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3057,7 +3433,7 @@
       ]
     },
     "my": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3105,16 +3481,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3122,7 +3506,7 @@
       ]
     },
     "ne": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3170,16 +3554,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3187,7 +3579,7 @@
       ]
     },
     "nl": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3235,16 +3627,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3252,7 +3652,7 @@
       ]
     },
     "no": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3300,16 +3700,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3317,7 +3725,7 @@
       ]
     },
     "pl": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3365,16 +3773,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3382,7 +3798,7 @@
       ]
     },
     "ps": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3430,16 +3846,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3447,7 +3871,7 @@
       ]
     },
     "pt": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3495,16 +3919,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3512,7 +3944,7 @@
       ]
     },
     "ro": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3560,16 +3992,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3577,7 +4017,7 @@
       ]
     },
     "ru": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3625,16 +4065,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3642,7 +4090,7 @@
       ]
     },
     "si": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3690,16 +4138,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3707,7 +4163,7 @@
       ]
     },
     "sk": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3755,16 +4211,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3772,7 +4236,7 @@
       ]
     },
     "sl": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3820,16 +4284,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3837,7 +4309,7 @@
       ]
     },
     "so": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3885,16 +4357,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3902,7 +4382,7 @@
       ]
     },
     "sq": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3950,16 +4430,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3967,7 +4455,7 @@
       ]
     },
     "sr": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4015,16 +4503,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4032,7 +4528,7 @@
       ]
     },
     "su": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4080,16 +4576,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4097,7 +4601,7 @@
       ]
     },
     "sv": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4145,16 +4649,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4162,7 +4674,7 @@
       ]
     },
     "sw": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4210,16 +4722,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4227,7 +4747,7 @@
       ]
     },
     "ta": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4275,16 +4795,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4292,7 +4820,7 @@
       ]
     },
     "te": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4340,16 +4868,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4357,7 +4893,7 @@
       ]
     },
     "th": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4405,16 +4941,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4422,7 +4966,7 @@
       ]
     },
     "tr": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4470,16 +5014,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4487,7 +5039,7 @@
       ]
     },
     "uk": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4535,16 +5087,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4552,7 +5112,7 @@
       ]
     },
     "ur": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4600,16 +5160,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4617,7 +5185,7 @@
       ]
     },
     "uz": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4665,16 +5233,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4682,7 +5258,7 @@
       ]
     },
     "vi": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4730,16 +5306,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4747,7 +5331,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4795,16 +5379,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4812,7 +5404,7 @@
       ]
     },
     "zu": {
-      "texts": 50,
+      "texts": 56,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4860,16 +5452,24 @@
           "cnn_match_own",
           "hsh_store_contacts",
           "hsh_store_notes"
+        ],
+        "c_spoken.json": [
+          "spoken_words_clock_day",
+          "spoken_words_clock_time",
+          "spoken_words_player_mix"
         ]
       },
       "root": [],
       "server": [
+        "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "Playing your music on this screen.",
         "That computer does not ask any more. Start it there again.",
         "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "Today is :day.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",

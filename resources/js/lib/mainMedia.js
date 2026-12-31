@@ -49,6 +49,14 @@ export function mainActList(arg) {
     try { return mainPlayList(JSON.parse(arg.slice(5)).filter(i => i && typeof i.path === 'string'), {}); } catch { return []; }
 }
 
+/** The player's list from "play some music" on this box: "mix:" and the files in JSON. Empty when it is not one. */
+export function mixActList(arg) {
+    if (typeof arg !== 'string' || !arg.startsWith('mix:')) return [];
+    try {
+        return JSON.parse(arg.slice(4)).filter(i => i && typeof i.path === 'string' && i.kind === 'audio').map(i => ({ name: i.name, kind: 'audio', dir: false, path: i.path }));
+    } catch { return []; }
+}
+
 /** The folder above a path. The top folder is the empty path. */
 export const parentPath = path => (path || '').split('/').filter(Boolean).slice(0, -1).join('/');
 

@@ -32,7 +32,7 @@ class CommandTurn
 
     /**
      * Lane wl-assistant-faults: the steps a typed turn runs. They make or change the person's own records (tasks, timers,
-     * watches) and step through the person's own live workout. Page words, device words, screen and player words of a typed turn stay with their tools (show_page,
+     * watches), step through the person's own live workout, and work the player and the volume. Page words, home device words and screen words of a typed turn stay with their tools (show_page,
      * pac_device and the others), which give the typed answer, the drawer link and the approval card.
      */
     // Work row W-0629: "done", "next" and "pause" typed in the drawer act on the person's own live workout. With no live
@@ -41,7 +41,8 @@ class CommandTurn
     // Work row W-1111: "change the code so that ..." typed in the drawer files the change request, as the spoken words do.
     // W-1113: "open the writer assistant" typed in the drawer answers with the link to it.
     // 2026-12-30: "play Kind of Blue" typed in the drawer plays the title on the screen, also on a box with no model.
-    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code', 'assistants', 'sound'];
+    // The same day: "pause", "next song", "volume up" and "what time is it", typed, do what the same words do when they are said.
+    public const TYPED_STEPS = ['workout', 'drafts', 'watches', 'timers', 'tasks', 'code', 'assistants', 'clock', 'player', 'devices', 'sound'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { HERE, MAIN, isMainAddress, mainActList, mainFault, mainPlayItem, mainPlayList, parentPath, sourceChoices } from '../../resources/js/lib/mainMedia.js';
+import { HERE, MAIN, isMainAddress, mainActList, mixActList, mainFault, mainPlayItem, mainPlayList, parentPath, sourceChoices } from '../../resources/js/lib/mainMedia.js';
 import { tracked } from '../../resources/js/lib/playPosition.js';
 import { knownDirect } from '../../resources/js/lib/playSource.js';
 
@@ -79,5 +79,8 @@ test('the next song of the main box follows by itself, and a spoken play becomes
     assert.deepEqual([list[1].path, list[1].src, list[1].play], ['main:M/b & c.mp3', '/workspace/media/main/open?path=M%2Fb%20%26%20c.mp3', 'direct']);
     const said = mainActList('main:' + JSON.stringify([{ path: 'M/a.mp3', name: 'A', kind: 'audio' }]));
     assert.equal(said[0].src, '/workspace/media/main/open?path=M%2Fa.mp3');
+    const mix = mixActList('mix:' + JSON.stringify([{ path: 'M/a.mp3', name: 'A', kind: 'audio' }, { path: 'F/f.mp4', name: 'F', kind: 'video' }]));
+    assert.deepEqual(mix, [{ name: 'A', kind: 'audio', dir: false, path: 'M/a.mp3' }]);
+    assert.deepEqual([mixActList('main:[]'), mixActList('mix:{'), mixActList(undefined)], [[], [], []]);
     assert.deepEqual([mainActList('pause'), mainActList('main:{bad'), mainActList(null)], [[], [], []]);
 });

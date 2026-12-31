@@ -109,6 +109,11 @@ class VoicePhraseOrderTest extends TestCase
             // Media.
             'pause the video' => 'player',
             'next song' => 'player',
+            'skip this song' => 'player',
+            'stop' => 'player',
+            'what time is it' => 'clock',
+            'what day is it' => 'clock',
+            'turn down the volume' => 'devices',
             'full screen' => 'player',
             'leave full screen' => 'player',
             'make it full screen' => 'player',

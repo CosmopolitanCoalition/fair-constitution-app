@@ -65,6 +65,46 @@ class PersonalMediaFolder
     }
 
     /**
+     * Songs from the whole library in a new order each time. The folders are read in a new order too, so a
+     * large library does not give the same first folders each time. A locked library gives nothing.
+     *
+     * @return list<array{path: string, name: string, kind: string}>
+     */
+    public function mix(string $userId, int $limit): array
+    {
+        $root = $this->root($userId);
+        if ($root === null) {
+            return [];
+        }
+        $locked = rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId), fn () => fn (string $path): bool => true, false);
+        [$songs, $read, $folders] = [[], 0, [['', 0]]];
+        while ($folders !== [] && $read < self::SEARCH_ENTRIES) {
+            [$rel, $depth] = array_splice($folders, random_int(0, count($folders) - 1), 1)[0];
+            $dir = $rel === '' ? $root : $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
+            foreach (@scandir($dir) ?: [] as $name) {
+                if ($name === '' || $name[0] === '.' || ++$read > self::SEARCH_ENTRIES) {
+                    continue;
+                }
+                $child = ltrim($rel.'/'.$name, '/');
+                $full = $dir.DIRECTORY_SEPARATOR.$name;
+                if (is_link($full) || $locked($child)) {
+                    continue;
+                }
+                if (is_dir($full)) {
+                    if ($depth < self::SEARCH_DEPTH) {
+                        $folders[] = [$child, $depth + 1];
+                    }
+                } elseif (self::kind($name) === 'audio') {
+                    $songs[] = ['path' => $child, 'name' => pathinfo($name, PATHINFO_FILENAME), 'kind' => 'audio'];
+                }
+            }
+        }
+        shuffle($songs);
+
+        return array_slice($songs, 0, max(0, $limit));
+    }
+
+    /**
      * The files a spoken name means: one file, or the files of one folder in name order.
      * A name that is equal wins over a name that only contains the words. The search reads a
      * bounded number of entries, so it ends on any library.

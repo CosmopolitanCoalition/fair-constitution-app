@@ -29,6 +29,8 @@ class SoundTools
     /** The most files one "play" sends to a speaker. */
     private const QUEUE_FILES = 25;
 
+    private const MIX_FILES = 100;
+
     public function __construct(
         private readonly SpeakerOutput $output,
         private readonly PersonalMediaFolder $folder,
@@ -84,6 +86,30 @@ class SoundTools
 
         // A spoken pause, skip or volume that worked needs no answer. A title that starts is named.
         return isset($r['data']['where']) && ! isset($r['data']['item']) ? '' : $r['text'];
+    }
+
+    /**
+     * "Play some music": the songs of the person's library in a new order. Null when there are none, so
+     * the words go on. The permission is the one of the play tool.
+     */
+    public function mix(string $userId): ?string
+    {
+        $items = $this->folder->mix($userId, self::MIX_FILES);
+        if ($items === []) {
+            return null;
+        }
+        $d = app(AssistantAccess::class)->call($userId, 'play', 'voice');
+        if (! $d['allowed']) {
+            return (string) $d['text'];
+        }
+        $speaker = $this->target($userId, '')['speaker'] ?? null;
+        if ($speaker === null) {
+            VoiceCommands::sendToScreen($userId, 'media', 'mix:'.json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+            return __('Playing your music on this screen.');
+        }
+
+        return $this->queue($userId, $speaker, $items)['text'];
     }
 
     /**
@@ -181,6 +207,20 @@ class SoundTools
 
             return $this->say(__('Playing :name on this screen.', ['name' => $first['name']]), ['item' => $first, 'where' => SoundChoices::SCREEN]);
         }
+
+        return $this->queue($userId, $speaker, $items);
+    }
+
+    /**
+     * Plays the files on a speaker, one after the other.
+     *
+     * @param  array<string, mixed>  $speaker
+     * @param  list<array{path: string, name: string, kind: string}>  $items
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function queue(string $userId, array $speaker, array $items): array
+    {
+        $first = $items[0];
         $said = $this->output->playMedia($userId, (string) $speaker['id'], $this->folder->outAddress($userId, $first['path']), $first['name']);
         if ($said !== '') {
             return $this->say($said);

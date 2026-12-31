@@ -122,6 +122,12 @@ class VoiceCommands
     /** Asks the person's display to do one thing. The display follows it within a few seconds. */
     public static function sendToScreen(string $uid, string $act, string $arg = ''): void
     {
+        // A title was started for this person not long ago: a single typed word ("pause") then means the player.
+        if ($act === 'media' && $arg === 'close') {
+            Cache::forget('jarvis:plays:'.$uid);
+        } elseif ($act === 'media' && preg_match('/^(open|mix|main):/', $arg) === 1) {
+            Cache::put('jarvis:plays:'.$uid, 1, 14400);
+        }
         if (self::$away !== null) {
             self::$away = ['act' => $act, 'arg' => $arg];
 
@@ -194,6 +200,7 @@ class VoiceCommands
             'watches' => fn () => app(\App\Services\Watches\SpokenWatches::class)->handle($uid, $t, $this->tz),
             // Lane timers (W-0623): timer and alarm commands come next, so "stop" silences a ringing timer before it reaches the player.
             'timers' => fn () => app(\App\Services\Timers\SpokenTimers::class)->handle($uid, $t, $this->tz),
+            'clock' => fn () => $this->clock($t),
             // Work row W-1108: "what is connected", "remind me tomorrow to connect Telegram", "do not offer Telegram again". It
             // stands before the tasks, so a reminder that names a connection and a day is the reminder of that connection.
             'connections' => fn () => app(\App\Services\Integrations\SpokenConnections::class)->handle($uid, $raw),
@@ -233,7 +240,8 @@ class VoiceCommands
             'repeater' => fn () => app(\App\Services\Broadcast\SpokenRepeater::class)->handle($uid, $t),
             'lists' => fn () => $this->lists($uid, $t),
             'calendar' => fn () => $this->calendar($uid, $t),
-            'player' => fn () => $this->player($uid, $t),
+            // One typed word with nothing started is talk ("next", "pause"), and goes on to the assistant.
+            'player' => fn () => $only !== null && ! str_contains($t, ' ') && ! Cache::has('jarvis:plays:'.$uid) ? null : $this->player($uid, $t),
             'devices' => fn () => $this->devices($uid, $t),
             'apps' => fn () => $this->apps($uid, $t),
             'panel' => fn () => $this->panel($uid, $t),
@@ -720,8 +728,24 @@ class VoiceCommands
         };
     }
 
+    /** "What time is it", "what day is it": in the time zone and the language of the person. */
+    private function clock(string $t): ?string
+    {
+        $now = now($this->tz);
+
+        return match (true) {
+            $this->lex()->is('clock_time', $t) => __('It is :time.', ['time' => SpokenTime::time($now)]),
+            $this->lex()->is('clock_day', $t) => __('Today is :day.', ['day' => SpokenTime::day($now)]),
+            default => null,
+        };
+    }
+
     private function player(string $uid, string $t): ?string
     {
+        // "Play some music": the songs of the person's own library, in a new order each time.
+        if ($this->lex()->is('player_mix', $t) && ($said = app(\App\Services\Media\SoundTools::class)->mix($uid)) !== null) {
+            return $said;
+        }
         $act = match (true) {
             $this->lex()->is('player_pause', $t) => 'pause',
             $this->lex()->is('player_resume', $t) => 'resume',
@@ -825,6 +849,23 @@ class VoiceCommands
         }
         if ($action === null && $step === 0) {
             return null;
+        }
+        // The sound of the box the person speaks to. A turn of another box takes the change back with the answer.
+        $box = app(\App\Services\Node\BoxVolume::class);
+        $change = match (true) {
+            $step !== 0 => ($step > 0 ? 'up:' : 'down:').abs($step),
+            $action === 'volume' => 'set:'.$value,
+            $action === 'speaker_mute' => $value ? 'mute' : 'unmute',
+            default => null,
+        };
+        if ($change !== null && (self::$away !== null || (! $this->room->allowed($uid) && $box->ready($uid)))) {
+            if (self::$away !== null) {
+                $this->screen($uid, \App\Services\Node\BoxVolume::ACT, $change);
+            } elseif (($no = $box->change($uid, $change)) !== null) {
+                return $no;
+            }
+
+            return $action === 'volume' ? __('Volume :value.', ['value' => $value]) : ($change === 'unmute' ? __('Sound on.') : '');
         }
         if (! $this->room->allowed($uid)) {
             return __('I cannot control the room devices for this account.');

@@ -279,6 +279,30 @@ class BoxControlTest extends TestCase
         $this->assertNull($this->asked());
     }
 
+    public function test_a_spoken_volume_changes_the_box_and_goes_back_with_the_answer_of_another_box(): void
+    {
+        $owner = $this->person(true);
+        $this->helper([], ['sound' => ['available' => true, 'sinks' => [['name' => 'hdmi', 'label' => 'HDMI', 'default' => true]], 'volume' => 40, 'mute' => false]]);
+        $say = fn (User $u, string $words) => app(\App\Services\Assistant\VoiceCommands::class)->handle((string) $u->id, $words, 'UTC', ['devices']);
+        $this->assertSame('', $say($owner, 'volume up'));
+        $this->assertSame(['volume' => 50, 'mute' => false], $this->asked()['sound']);
+        $say($owner, 'turn up the volume');
+        $this->assertSame(60, $this->asked()['sound']['volume'], 'a second change adds to the one that waits');
+        $this->assertSame('Volume 30.', $say($owner, 'set the volume to 30'));
+        $this->assertSame(30, $this->asked()['sound']['volume']);
+        $say($owner, 'mute');
+        $this->assertTrue($this->asked()['sound']['mute']);
+        $this->assertSame('I cannot control the room devices for this account.', $say($this->person(false), 'volume up'));
+
+        // Another box asked: nothing changes here, and the change goes back with the answer.
+        $before = $this->asked();
+        [, $act] = \App\Services\Assistant\VoiceCommands::forOtherBox(fn () => $say($owner, 'volume down'));
+        $this->assertSame(['act' => 'box_volume', 'arg' => 'down:10'], $act);
+        $this->assertSame($before, $this->asked());
+        $this->assertNull(app(\App\Services\Node\BoxVolume::class)->change((string) $owner->id, 'set:20; reboot'));
+        $this->assertSame($before, $this->asked());
+    }
+
     public function test_a_box_with_no_helper_says_so_and_takes_no_choice(): void
     {
         $this->actingAs($this->person(true));

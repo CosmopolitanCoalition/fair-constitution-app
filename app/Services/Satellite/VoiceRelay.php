@@ -380,6 +380,12 @@ class VoiceRelay
             || ($act['act'] === 'nav' && preg_match('#^/(?![/\\\\])[^\s]*$#', $act['arg']) !== 1)) {
             return;
         }
+        // The volume is the one of this box, where the person speaks. No screen has to be open for it.
+        if ($act['act'] === \App\Services\Node\BoxVolume::ACT) {
+            app(\App\Services\Node\BoxVolume::class)->change((string) $by->id, $act['arg']);
+
+            return;
+        }
         \App\Services\Assistant\VoiceCommands::sendToScreen((string) $by->id, $act['act'], $act['arg']);
     }
 

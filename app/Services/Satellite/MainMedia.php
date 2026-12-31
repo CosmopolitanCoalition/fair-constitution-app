@@ -218,6 +218,9 @@ class MainMedia
             $ids = array_slice(array_map('strval', (array) json_decode((string) $queue, true)), 0, self::QUEUE);
             $rows = \Illuminate\Support\Facades\DB::table('music_tracks')->where('user_id', $owner)->whereIn('id', $ids)->pluck('path', 'id');
             $paths = array_values(array_filter(array_map(fn ($id) => $rows[$id] ?? null, $ids)));
+        } elseif ($act['act'] === 'media' && str_starts_with($act['arg'], 'mix:')) {
+            // The list is made here already, without the locked libraries.
+            return ['act' => 'media', 'arg' => 'main:'.substr($act['arg'], 4)];
         } elseif ($act['act'] === 'media' && preg_match('/^open:(audio|video):(.+)$/su', $act['arg'], $m) === 1) {
             // The files after it in the same folder follow, as they do in the player of this box.
             $folder = str_contains($m[2], '/') ? dirname($m[2]) : '';

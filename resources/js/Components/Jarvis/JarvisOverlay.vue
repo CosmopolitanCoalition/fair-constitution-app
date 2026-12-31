@@ -13,7 +13,7 @@ import { ROOM_ACT } from '@/lib/roomActs.js';
 import { CALL_WINDOW_ACT, liveNow } from '@/lib/callWindowActs.js';
 import { followLiveAct } from '@/lib/liveRoomActs.js';
 import { playItem, player } from '@/lib/player';
-import { mainActList } from '@/lib/mainMedia';
+import { mainActList, mixActList } from '@/lib/mainMedia';
 import { boxScreen } from '@/lib/boxScreen.js';
 import { csrfFetch } from '@/lib/csrf';
 import { approveWithPasskey, passkeysSupported } from '@/lib/passkeys';
@@ -95,8 +95,8 @@ function follow(a) {
         onPage(path || here, 'list', what);
     } else if (a.act === 'media') {
         if (a.arg === 'pause' || a.arg === 'close') ducked = [];
-        const far = mainActList(a.arg);
-        if (far.length) { playItem(far[0], far); return; }
+        const list = [...mainActList(a.arg), ...mixActList(a.arg)];
+        if (list.length) { playItem(list[0], list); return; }
         if (player.item) sayToPage('player', a.arg);
         else onPage('/workspace/media', 'media', a.arg);
     } else if (a.act === 'panel') setPanel(a.arg);
