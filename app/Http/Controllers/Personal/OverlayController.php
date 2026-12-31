@@ -14,6 +14,9 @@ class OverlayController extends Controller
     public function state(Request $r, Approvals $approvals)
     {
         $uid = (string) $r->user()->id;
+        if ($r->boolean('film')) {
+            \App\Support\Clock\ScreenFilm::mark();
+        }
         $a = $approvals->pending($uid);
         // A shared display cannot decide a maintenance request, so it does not show one.
         if (\App\Support\DisplaySession::isKiosk($r)) {

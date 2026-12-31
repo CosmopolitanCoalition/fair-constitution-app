@@ -82,7 +82,7 @@ function onPage(path, act, arg) {
 /* One spoken screen command. Only the local display follows it, and only once. */
 function follow(a) {
     // The screen of a box where the person stayed signed in at the first start is a local display too (2026-12-30).
-    if (!(page.props.kiosk || ownScreen) || !a || a.age > 15 || sessionStorage.getItem('jv_act') === a.n) return;
+    if (!(page.props.kiosk || ownScreen) || !a || a.age > 45 || sessionStorage.getItem('jv_act') === a.n) return;
     sessionStorage.setItem('jv_act', a.n);
     const here = page.url.split('?')[0];
     if (a.act === 'nav') router.visit(a.arg);
@@ -131,7 +131,9 @@ function take(j) {
 const EVERY = navigator.deviceMemory && navigator.deviceMemory <= 1 ? 3000 : 1500;
 async function poll() {
     try {
-        const r = await fetch('/workspace/overlay', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        // The screen of the box says that a film plays: a small box then waits with its heavy work (App\\Support\\Clock\\ScreenFilm).
+        const film = (page.props.kiosk || ownScreen) && player.playing && player.item?.kind === 'video';
+        const r = await fetch('/workspace/overlay' + (film ? '?film=1' : ''), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
         if (r.ok) take(await r.json());
     } catch { /* keep what is shown */ }
     now.value = Date.now();

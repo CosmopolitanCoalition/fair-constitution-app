@@ -665,6 +665,32 @@ class ClockTest extends TestCase
         $this->kill($clock->started[4]);
     }
 
+    public function test_a_film_on_the_screen_holds_a_heavy_run_for_half_an_hour_at_the_most(): void
+    {
+        $clock = $this->clockWork($out);
+        $at = Carbon::createFromTimestamp(1_800_000_000 - 1_800_000_000 % 60);
+        $minute = fn (int $n) => $at->copy()->addMinutes($n);
+        $clock->film = true;
+        $clock->step($minute(0));
+        $this->assertCount(1, $clock->started, 'A box whose runs are light runs on during a film.');
+        $this->kill($clock->started[0]);
+        $clock->spent = 30.0;
+        foreach (range(1, 29) as $n) {
+            $clock->step($minute($n));
+        }
+        $this->assertCount(1, $clock->started);
+        $clock->step($minute(30));
+        $this->assertSame([$minute(30)->getTimestamp(), $minute(1)->getTimestamp()], $clock->minutes[1]);
+        $this->kill($clock->started[1]);
+        $clock->spent += 30.0;
+        $clock->step($minute(33));
+        $this->assertCount(2, $clock->started);
+        $clock->film = false;
+        $clock->step($minute(34));
+        $this->assertCount(3, $clock->started, 'The film stopped: the clock runs.');
+        $this->kill($clock->started[2]);
+    }
+
     private function schedule(?ProcessPresence $presence = null): array
     {
         $mutex = new PresenceEventMutex(app('cache'), $presence ?? new ProcessPresence($this->dir.'/proc'), 'array');
@@ -729,6 +755,13 @@ class ClockTest extends TestCase
             public ?int $kills = null;
 
             public float $spent = 0.0;
+
+            public bool $film = false;
+
+            protected function filmPlays(): bool
+            {
+                return $this->film;
+            }
 
             protected function spentSeconds(): float
             {

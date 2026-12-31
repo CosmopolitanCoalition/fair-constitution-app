@@ -1,7 +1,7 @@
 [Unit]
 Description=Compressed swap in memory for a small computer
 DefaultDependencies=no
-After=systemd-modules-load.service local-fs.target
+After=systemd-modules-load.service local-fs.target swap.target
 Before=basic.target docker.service statecraft-kiosk.service
 
 [Service]

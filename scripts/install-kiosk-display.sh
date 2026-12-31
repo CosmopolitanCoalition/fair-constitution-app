@@ -281,7 +281,9 @@ fi
 [ -r "$APP_DIR/kiosk/screen-wait.sh" ] || fail "$(txt S0_1_kiosk_kiosk_screen_wait_sh "kiosk/screen-wait.sh is absent in {APP_DIR}. Run this script from the code folder." '{APP_DIR}' "$APP_DIR")"
 mkdir -p "$root$(dirname "$LIB")"
 put_file "$root$LIB" 644 < "$APP_DIR/kiosk/screen-wait.sh"
-[ ! -r "$APP_DIR/kiosk/screen-keys.py" ] || put_file "$root${LIB%/*}/screen-keys.py" 755 < "$APP_DIR/kiosk/screen-keys.py"
+for f in screen-keys.py screen-size.py; do
+  [ ! -r "$APP_DIR/kiosk/$f" ] || put_file "$root${LIB%/*}/$f" 755 < "$APP_DIR/kiosk/$f"
+done
 [ ! -r "$APP_DIR/kiosk/seal-small.png" ] || put_file "$root${LIB%/*}/seal-small.png" 644 < "$APP_DIR/kiosk/seal-small.png"
 # The words of the start page, in the language of this box. In English the page needs no file.
 words="$SETUP_TXT_DIR/setup_text.${_txt_lang:-en}.env"
@@ -351,7 +353,14 @@ screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
   # A small box (under 2 GB of memory) shows the same pages with no moving parts, as they are for a person who asked
   # for less motion. The moving welcome page took more than one core of a Raspberry Pi 3 (2026-12-30).
-  still=""; [ "$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 9999999)" -ge 2000000 ] || still=--force-prefers-reduced-motion
+  # A box under 1.5 GB also draws at 1280 x 720 (screen-size.py), and the browser starts no spare parts.
+  # The TV makes the picture large again.
+  still=""; mem=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 9999999)
+  [ "$mem" -ge 2000000 ] || still=--force-prefers-reduced-motion
+  if [ "$mem" -lt 1500000 ]; then
+    still="$still --disable-background-networking --disable-component-update --renderer-process-limit=1"
+    python3 "${lib%/*}/screen-size.py" 1280 720 2>/dev/null
+  fi
   exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags $still \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"

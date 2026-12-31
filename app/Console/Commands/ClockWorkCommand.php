@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Clock\ScreenFilm;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,9 @@ use Symfony\Component\Process\Process;
  * rests until that run was at most a quarter of one processor core, at the most five minutes. A
  * box whose run needs under 15 seconds gets a run each minute, as before. The minutes of the rest
  * go to the next run like any other minute with no run, so no entry is dropped.
+ *
+ * A FILM. While the screen of the box plays a film (ScreenFilm), a run that needs more than 15 seconds of
+ * processor time waits until the film stops, at the most FILM_WAIT seconds after the last run.
  *
  * Why here and not as a guard at the top of the run: a guard inside the run needs a full PHP
  * start in every minute only to find that it must not run, and it needs a note on disk of who
@@ -67,6 +71,12 @@ class ClockWorkCommand extends Command
 
     /** Processor seconds of the clock when the run before the live one ended. What its branches did after that counts for the next rest. */
     protected float $spentBefore = 0.0;
+
+    /** The longest time a film holds the next run, in seconds. */
+    protected const FILM_WAIT = 1800;
+
+    /** The processor seconds of the last finished run. */
+    protected float $lastSpent = 0.0;
 
     protected bool $stop = false;
 
@@ -108,6 +118,7 @@ class ClockWorkCommand extends Command
             $this->tick = null;
             $spent = $this->spentSeconds();
             $this->restUntil = (int) $this->tickMinute + $this->restSeconds($spent - $this->spentBefore);
+            $this->lastSpent = $spent - $this->spentBefore;
             $this->spentBefore = $spent;
         }
 
@@ -135,7 +146,8 @@ class ClockWorkCommand extends Command
             return null;
         }
 
-        if ($minute < $this->restUntil) {
+        $film = $this->lastSpent > 15 && $minute < (int) $this->tickMinute + static::FILM_WAIT && $this->filmPlays();
+        if ($minute < $this->restUntil || $film) {
             $this->missedSince ??= $minute;
 
             return null;
@@ -146,6 +158,12 @@ class ClockWorkCommand extends Command
         $this->missedSince = null;
 
         return null;
+    }
+
+    /** True while the screen of this box plays a film. */
+    protected function filmPlays(): bool
+    {
+        return ScreenFilm::plays();
     }
 
     /** Seconds from the start of a run to the next one, so that the run is a quarter of one core. Five minutes at the most. */

@@ -39,6 +39,11 @@
   --target-min: 3rem;
   --ui-scale: 1.5;
 }
+/* A television that is drawn at 1280 x 720 (a small box, or an older TV) is seen from the same distance. Its text
+   takes the same part of the screen as on a larger one: 1.5 at 1920 is 1 at 1280. */
+@media (max-width: 1600px) {
+  [data-device="tv"] { --ui-scale: 1; }
+}
 /* A finger at the length of an arm, in a short look: the largest targets, 90 pixels. */
 [data-device="car"] {
   --target-min: 4.5rem;
