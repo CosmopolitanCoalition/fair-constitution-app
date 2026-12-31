@@ -19,7 +19,7 @@ use Inertia\Inertia;
 class OwnSyncController extends Controller
 {
     /** The stores a person may allow, and the link scope each needs. */
-    private const STORES = ['calendar' => 'calendar', 'tasks' => 'datastore', 'assistant_memory' => 'datastore'];
+    private const STORES = ['calendar' => 'calendar', 'tasks' => 'datastore', 'contacts' => 'datastore', 'assistant_memory' => 'datastore'];
 
     public function __construct(private readonly OwnSync $sync) {}
 
@@ -36,7 +36,7 @@ class OwnSyncController extends Controller
     /** The person allows the other node to sync one store of theirs, under the link. */
     public function allow(Request $r, string $link): JsonResponse
     {
-        $d = $r->validate(['store' => 'required|string|in:calendar,tasks,assistant_memory']);
+        $d = $r->validate(['store' => 'required|string|in:calendar,tasks,contacts,assistant_memory']);
         $ledger = app(ConsentLedger::class);
         // W-0517: an own box approved before the memories took part holds a grant for the voice relay
         // only. That grant gets the verb "sync" beside the verbs it has.

@@ -39,6 +39,7 @@ class OwnBox
     public const GRANTS = [
         'calendar' => ['sync'],
         'tasks' => ['sync'],
+        'contacts' => ['sync'],
         'media_library' => ['read'],
         // W-0517: "sync" lets the memories follow the person to the own box.
         'assistant_memory' => ['call', 'sync'],

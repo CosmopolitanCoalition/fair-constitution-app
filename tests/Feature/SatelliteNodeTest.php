@@ -462,7 +462,7 @@ class SatelliteNodeTest extends TestCase
 
         // One approval wrote own-sync (calendar and tasks), media streaming and the voice relay.
         $grants = DB::table('consent_grants')->where('link_id', $linkA)->where('status', 'active')->orderBy('what_id')->pluck('what_id')->all();
-        $this->assertSame(['assistant_memory', 'calendar', 'media_library', 'tasks'], $grants);
+        $this->assertSame(['assistant_memory', 'calendar', 'contacts', 'media_library', 'tasks'], $grants);
         $ledger = app(ConsentLedger::class);
         $satellite = ConsentLedger::party('person', null, $this->b['server_id']);
         $owner = ConsentLedger::person((string) $this->annA->id);
@@ -524,7 +524,7 @@ class SatelliteNodeTest extends TestCase
         $this->deliverToB();
         $link = DB::table('peer_links')->where('own_box', true)->where('status', 'active')->first();
         $this->assertNotNull($link);
-        $this->assertSame(4, DB::table('consent_grants')->where('link_id', $link->id)->where('status', 'active')->count());
+        $this->assertSame(count(OwnBox::GRANTS), DB::table('consent_grants')->where('link_id', $link->id)->where('status', 'active')->count());
         $this->assertTrue($this->onB(fn () => DB::table('peer_links')->where('own_box', true)->where('status', 'active')->exists()));
 
         // The mark works one time.

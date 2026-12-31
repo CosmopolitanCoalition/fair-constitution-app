@@ -385,6 +385,50 @@ class OwnSyncTest extends TestCase
     }
 
     /**
+     * One pool for every box of the person (2026-12-30): the calendar and the contacts of an outside account show on
+     * each box, and only the box with the sign-in reads the account. A box that reads it too keeps one item, not two.
+     */
+    public function test_outside_events_contacts_and_notes_come_along_and_are_never_doubled(): void
+    {
+        $this->allowOnA();
+        app(ConsentLedger::class)->grant($this->annA, $this->linkA, 'store', 'contacts', ['sync'], null);
+        app(ConsentLedger::class)->grant($this->annA, $this->linkA, 'store', 'assistant_memory', ['sync'], null);
+        $annA = (string) $this->annA->id;
+        [$one, $two] = [$this->addEvent($annA, 'Flight'), $this->addEvent($annA, 'Hotel')];
+        DB::table('personal_events')->where('id', $one)->update(['external_source' => 'google', 'external_id' => 'g1']);
+        DB::table('personal_events')->where('id', $two)->update(['external_source' => 'google', 'external_id' => 'g2']);
+        $row = fn (array $v) => $v + ['id' => (string) Str::uuid(), 'user_id' => $annA, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('crm_contacts')->insert($row(['name' => 'Bo', 'tags' => json_encode(['friend']), 'external_source' => 'google', 'external_id' => 'c1']));
+        DB::table('personal_notes')->insert($row(['section' => 'note', 'body' => 'Key under the mat']));
+        DB::table('personal_notes')->insert($row(['section' => 'note', 'body' => 'Of the house', 'household_id' => $this->aHousehold()]));
+        // The other box reads the same account and has one of the two events already.
+        $this->onB(function () {
+            $id = $this->addEvent($this->annB, 'Hotel');
+            DB::table('personal_events')->where('id', $id)->update(['external_source' => 'google', 'external_id' => 'g2']);
+        });
+
+        for ($i = 0; $i < 2; $i++) {
+            $result = $this->syncFromB();
+            $this->assertIsArray($result, is_string($result) ? $result : '');
+        }
+        $this->assertSame(['calendar', 'tasks', 'notes', 'contacts'], array_values(array_diff($result['stores'], ['assistant_memory'])));
+        $this->assertSame(['Flight', 'Hotel'], $this->onB(fn () => DB::table('personal_events')->orderBy('title')->pluck('title')->all()));
+        $this->assertSame('g1', $this->onB(fn () => DB::table('personal_events')->where('id', $one)->value('external_id')));
+        $this->assertSame([['Bo', '["friend"]']], $this->onB(fn () => DB::table('crm_contacts')->get()->map(fn ($c) => [$c->name, $c->tags])->all()));
+        $this->assertSame(['Key under the mat'], $this->onB(fn () => DB::table('personal_notes')->pluck('body')->all()));
+        $this->assertSame(2, DB::table('personal_events')->count());
+    }
+
+    private function aHousehold(): ?string
+    {
+        if (! Schema::hasColumn('personal_notes', 'household_id')) {
+            Schema::table('personal_notes', fn ($t) => $t->uuid('household_id')->nullable());
+        }
+
+        return (string) Str::uuid();
+    }
+
+    /**
      * The two-box test of 2026-12-18: a task deleted on the task page did not reach the other node.
      * The delete set deleted_at and left updated_at, so a task older than the sync cursor was never
      * read again. The delete now sets the change time too.
@@ -629,7 +673,7 @@ class OwnSyncTest extends TestCase
         $first = $this->syncFromB();
         $this->assertSame(2, $first['received']);
         // Nothing changed in the car: the page counts nothing.
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
 
         // The next run sends nothing back. Home may repeat items of the last two seconds before its
         // cursor (the overlap); they change nothing in the car.
@@ -639,7 +683,7 @@ class OwnSyncTest extends TestCase
         $this->assertSame(0, $second['sent']);
         $this->assertSame(0, $second['received']);
         $this->assertSame([], $this->moved($skip)['sent']);
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
         $this->assertSame('Parents evening', $this->onB(fn () => DB::table('personal_events')->where('id', $event)->value('title')));
         $this->assertSame('Pay the school trip', $this->onB(fn () => DB::table('personal_tasks')->where('id', $task)->value('title')));
     }
@@ -654,7 +698,7 @@ class OwnSyncTest extends TestCase
 
         $this->onB(fn () => $this->edit('personal_events', $event, ['location' => 'School hall']));
         $this->onB(fn () => $this->edit('personal_tasks', $task, ['status' => 'done']));
-        $this->assertSame(['calendar' => 1, 'tasks' => 1], $this->waitingOnB());
+        $this->assertSame(['calendar' => 1, 'tasks' => 1, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
 
         $skip = Http::recorded()->count();
         $result = $this->syncFromB();
@@ -663,7 +707,7 @@ class OwnSyncTest extends TestCase
         $this->assertSame('done', DB::table('personal_tasks')->where('id', $task)->value('status'));
         // Home took both changes and does not answer with them again.
         $this->assertSame([], $this->moved($skip)['answered']);
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
     }
 
     public function test_home_does_not_answer_with_what_it_just_received_and_still_sends_its_own_change(): void
@@ -693,7 +737,7 @@ class OwnSyncTest extends TestCase
         $this->syncFromB();
         $this->assertSame('Dentist, moved', $this->onB(fn () => DB::table('personal_events')->where('id', $event)->value('title')));
         $this->assertSame('Winter tyres', $this->onB(fn () => DB::table('personal_tasks')->where('id', $task)->value('notes')));
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
         $this->assertSame(0, $this->openCards());
     }
 
@@ -716,11 +760,11 @@ class OwnSyncTest extends TestCase
         $this->assertSame('Pay the school trip', DB::table('personal_tasks')->where('id', $task)->value('title'));
 
         // The task edit waits; the event edit went with the tasks run, which read the calendar again.
-        $this->assertSame(['calendar' => 0, 'tasks' => 1], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 1, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
         $this->assertSame('Parents evening, 7 pm', DB::table('personal_events')->where('id', $event)->value('title'));
         $this->syncFromB();
         $this->assertSame('Pay the trip by Friday', DB::table('personal_tasks')->where('id', $task)->value('title'));
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
     }
 
     public function test_a_failed_send_keeps_the_items_waiting_and_the_next_run_sends_them(): void
@@ -734,13 +778,13 @@ class OwnSyncTest extends TestCase
         $task = $this->onB(fn () => $this->addTask($this->annB, 'Buy tyres'));
         $this->aDown = true;
         $this->assertSame('Your other box did not answer. Nothing was lost. Try again when it is in reach.', $this->syncFromB());
-        $this->assertSame(['calendar' => 1, 'tasks' => 1], $this->waitingOnB());
+        $this->assertSame(['calendar' => 1, 'tasks' => 1, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
 
         $this->aDown = false;
         $this->travel(5)->seconds();
         $this->assertSame(2, $this->syncFromB()['sent']);
         $this->assertSame('Bring the form', DB::table('personal_events')->where('id', $event)->value('notes'));
         $this->assertSame('Buy tyres', DB::table('personal_tasks')->where('id', $task)->value('title'));
-        $this->assertSame(['calendar' => 0, 'tasks' => 0], $this->waitingOnB());
+        $this->assertSame(['calendar' => 0, 'tasks' => 0, 'notes' => 0, 'contacts' => 0], $this->waitingOnB());
     }
 }

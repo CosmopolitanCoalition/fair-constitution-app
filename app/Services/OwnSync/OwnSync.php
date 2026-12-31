@@ -132,9 +132,9 @@ class OwnSync
                 }
                 $answer = $response->json();
                 if (! $response->successful() || ! is_array($answer) || ($answer['state'] ?? null) !== 'ok') {
-                    // W-0517: a link approved before the memories took part has no grant for them on the
-                    // other box. The memories then wait, and the calendar and the tasks are not held up.
-                    if ($store === OwnSyncStores::SEALED && is_array($answer) && ($answer['state'] ?? null) === 'not_covered') {
+                    // W-0517: a link approved before this store took part has no grant for it on the
+                    // other box. The store then waits, and the calendar and the tasks are not held up.
+                    if (! empty(OwnSyncStores::STORES[$store]['later']) && is_array($answer) && ($answer['state'] ?? null) === 'not_covered') {
                         continue 2;
                     }
                     $problem = is_array($answer) && ($answer['state'] ?? null) === 'not_covered'
@@ -212,7 +212,7 @@ class OwnSync
         }
         // The grant: the person on this node lets the person on the other node sync this store.
         $grantee = ConsentLedger::party('person', null, (string) $peer->server_id);
-        if (! app(ConsentLedger::class)->allowed($grantee, $store, 'sync', ConsentLedger::person($owner))) {
+        if (! app(ConsentLedger::class)->allowed($grantee, OwnSyncStores::STORES[$store]['grant'] ?? $store, 'sync', ConsentLedger::person($owner))) {
             return [403, ['state' => 'not_covered']];
         }
 

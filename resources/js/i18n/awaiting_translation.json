@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -39,7 +39,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -52,7 +54,7 @@
       ]
     },
     "am": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -89,7 +91,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -102,7 +106,7 @@
       ]
     },
     "ar": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -139,7 +143,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -152,7 +158,7 @@
       ]
     },
     "az": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -189,7 +195,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -202,7 +210,7 @@
       ]
     },
     "bg": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -239,7 +247,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -252,7 +262,7 @@
       ]
     },
     "bn": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -289,7 +299,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -302,7 +314,7 @@
       ]
     },
     "bs": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -339,7 +351,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -352,7 +366,7 @@
       ]
     },
     "ca": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -389,7 +403,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -402,7 +418,7 @@
       ]
     },
     "cs": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -439,7 +455,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -452,7 +470,7 @@
       ]
     },
     "cy": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -489,7 +507,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -502,7 +522,7 @@
       ]
     },
     "da": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -539,7 +559,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -552,7 +574,7 @@
       ]
     },
     "de": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -589,7 +611,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -602,7 +626,7 @@
       ]
     },
     "el": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -639,7 +663,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -652,7 +678,7 @@
       ]
     },
     "es": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -689,7 +715,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -702,7 +730,7 @@
       ]
     },
     "et": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -739,7 +767,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -752,7 +782,7 @@
       ]
     },
     "eu": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -789,7 +819,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -802,7 +834,7 @@
       ]
     },
     "fa": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -839,7 +871,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -852,7 +886,7 @@
       ]
     },
     "fi": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -889,7 +923,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -902,7 +938,7 @@
       ]
     },
     "fil": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -939,7 +975,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -952,7 +990,7 @@
       ]
     },
     "fr": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -989,7 +1027,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1002,7 +1042,7 @@
       ]
     },
     "ga": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1039,7 +1079,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1052,7 +1094,7 @@
       ]
     },
     "gl": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1089,7 +1131,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1102,7 +1146,7 @@
       ]
     },
     "gu": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1139,7 +1183,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1152,7 +1198,7 @@
       ]
     },
     "he": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1189,7 +1235,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1202,7 +1250,7 @@
       ]
     },
     "hi": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1239,7 +1287,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1252,7 +1302,7 @@
       ]
     },
     "hr": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1289,7 +1339,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1302,7 +1354,7 @@
       ]
     },
     "hu": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1339,7 +1391,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1352,7 +1406,7 @@
       ]
     },
     "hy": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1389,7 +1443,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1402,7 +1458,7 @@
       ]
     },
     "id": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1439,7 +1495,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1452,7 +1510,7 @@
       ]
     },
     "is": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1489,7 +1547,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1502,7 +1562,7 @@
       ]
     },
     "it": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1539,7 +1599,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1552,7 +1614,7 @@
       ]
     },
     "ja": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1589,7 +1651,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1602,7 +1666,7 @@
       ]
     },
     "jv": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1639,7 +1703,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1652,7 +1718,7 @@
       ]
     },
     "ka": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1689,7 +1755,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1702,7 +1770,7 @@
       ]
     },
     "kk": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1739,7 +1807,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1752,7 +1822,7 @@
       ]
     },
     "km": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1789,7 +1859,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1802,7 +1874,7 @@
       ]
     },
     "kn": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1839,7 +1911,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1852,7 +1926,7 @@
       ]
     },
     "ko": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1889,7 +1963,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1902,7 +1978,7 @@
       ]
     },
     "lo": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1939,7 +2015,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -1952,7 +2030,7 @@
       ]
     },
     "lt": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1989,7 +2067,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2002,7 +2082,7 @@
       ]
     },
     "lv": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2039,7 +2119,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2052,7 +2134,7 @@
       ]
     },
     "mk": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2089,7 +2171,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2102,7 +2186,7 @@
       ]
     },
     "ml": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2139,7 +2223,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2152,7 +2238,7 @@
       ]
     },
     "mn": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2189,7 +2275,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2202,7 +2290,7 @@
       ]
     },
     "mr": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2239,7 +2327,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2252,7 +2342,7 @@
       ]
     },
     "ms": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2289,7 +2379,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2302,7 +2394,7 @@
       ]
     },
     "mt": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2339,7 +2431,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2352,7 +2446,7 @@
       ]
     },
     "my": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2389,7 +2483,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2402,7 +2498,7 @@
       ]
     },
     "ne": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2439,7 +2535,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2452,7 +2550,7 @@
       ]
     },
     "nl": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2489,7 +2587,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2502,7 +2602,7 @@
       ]
     },
     "no": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2539,7 +2639,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2552,7 +2654,7 @@
       ]
     },
     "pl": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2589,7 +2691,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2602,7 +2706,7 @@
       ]
     },
     "ps": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2639,7 +2743,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2652,7 +2758,7 @@
       ]
     },
     "pt": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2689,7 +2795,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2702,7 +2810,7 @@
       ]
     },
     "ro": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2739,7 +2847,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2752,7 +2862,7 @@
       ]
     },
     "ru": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2789,7 +2899,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2802,7 +2914,7 @@
       ]
     },
     "si": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2839,7 +2951,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2852,7 +2966,7 @@
       ]
     },
     "sk": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2889,7 +3003,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2902,7 +3018,7 @@
       ]
     },
     "sl": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2939,7 +3055,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -2952,7 +3070,7 @@
       ]
     },
     "so": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2989,7 +3107,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3002,7 +3122,7 @@
       ]
     },
     "sq": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3039,7 +3159,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3052,7 +3174,7 @@
       ]
     },
     "sr": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3089,7 +3211,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3102,7 +3226,7 @@
       ]
     },
     "su": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3139,7 +3263,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3152,7 +3278,7 @@
       ]
     },
     "sv": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3189,7 +3315,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3202,7 +3330,7 @@
       ]
     },
     "sw": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3239,7 +3367,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3252,7 +3382,7 @@
       ]
     },
     "ta": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3289,7 +3419,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3302,7 +3434,7 @@
       ]
     },
     "te": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3339,7 +3471,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3352,7 +3486,7 @@
       ]
     },
     "th": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3389,7 +3523,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3402,7 +3538,7 @@
       ]
     },
     "tr": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3439,7 +3575,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3452,7 +3590,7 @@
       ]
     },
     "uk": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3489,7 +3627,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3502,7 +3642,7 @@
       ]
     },
     "ur": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3539,7 +3679,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3552,7 +3694,7 @@
       ]
     },
     "uz": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3589,7 +3731,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3602,7 +3746,7 @@
       ]
     },
     "vi": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3639,7 +3783,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3652,7 +3798,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3689,7 +3835,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],
@@ -3702,7 +3850,7 @@
       ]
     },
     "zu": {
-      "texts": 35,
+      "texts": 37,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3739,7 +3887,9 @@
           "bxc_sound_title_hint",
           "cnn_confirmed_own",
           "cnn_match_other",
-          "cnn_match_own"
+          "cnn_match_own",
+          "hsh_store_contacts",
+          "hsh_store_notes"
         ]
       },
       "root": [],

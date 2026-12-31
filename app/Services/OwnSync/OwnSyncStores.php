@@ -16,9 +16,11 @@ use Illuminate\Support\Str;
  * An item has the same id on every node of the person. That id is the item's stable id, so an
  * item that travels to another node and back is never doubled.
  *
- * Only the person's own items take part: the person's own calendars and task lists, never a
- * household's or an organization's, and never an item copied from an outside account (that
- * account has its own copy on each node). The calendar or task list an item sits in is not sent:
+ * Only the person's own items take part: the person's own calendars, task lists, notes and contacts,
+ * never a household's or an organization's. An event or a contact copied from an outside account takes
+ * part with the mark of that account: only the box where the person signed in there reads the account,
+ * and every box shows the item (2026-12-30). When a second box signs in too, the mark finds the same
+ * item, so it is never doubled. A task from outside stays on its box. The calendar or task list an item sits in is not sent:
  * the ids of those differ on each node. A new item lands in the person's own calendar or with no
  * task list.
  *
@@ -40,6 +42,7 @@ class OwnSyncStores
                 'title' => ['text', 200, false], 'starts_at' => ['time', 0, false], 'ends_at' => ['time', 0, false],
                 'all_day' => ['flag', 0, false], 'location' => ['text', 200, true], 'notes' => ['text', 5000, true],
                 'status' => ['pick', ['confirmed', 'tentative', 'cancelled'], false], 'deleted' => ['flag', 0, false],
+                'external_source' => ['text', 24, true], 'external_id' => ['text', 200, true],
             ],
         ],
         'tasks' => [
@@ -51,11 +54,30 @@ class OwnSyncStores
                 'completed_at' => ['time', 0, true], 'repeat_rule' => ['text', 60, true], 'deleted' => ['flag', 0, false],
             ],
         ],
+        // The notes and the contacts of the person. "grant" names the consent that covers the store, when it is not its own name.
+        'notes' => [
+            'table' => 'personal_notes', 'kind' => 'note', 'scope' => 'datastore', 'container' => null, 'cards' => false, 'later' => true,
+            'grant' => 'assistant_memory', 'required' => ['body'],
+            'fields' => [
+                'section' => ['pick', ['note', 'backlog', 'idea', 'scratch', 'decision'], false], 'title' => ['text', 200, true],
+                'body' => ['text', 200000, false], 'pinned' => ['flag', 0, false], 'status' => ['pick', ['active', 'done', 'archived'], false],
+                'deleted' => ['flag', 0, false],
+            ],
+        ],
+        'contacts' => [
+            'table' => 'crm_contacts', 'kind' => 'contact', 'scope' => 'datastore', 'container' => null, 'cards' => false, 'later' => true,
+            'required' => ['name'],
+            'fields' => [
+                'name' => ['text', 160, false], 'organization' => ['text', 160, true], 'email' => ['text', 255, true], 'phone' => ['text', 40, true],
+                'contact_class' => ['pick', ['standard', 'vip', 'blocked'], false], 'tags' => ['list', 4000, true], 'deleted' => ['flag', 0, false],
+                'external_source' => ['text', 24, true], 'external_id' => ['text', 200, true],
+            ],
+        ],
         // W-0517: what the assistant remembers about the person. The text is sealed with the key of the
         // person on each node: it is opened to send and sealed again where it lands. "cards" false: a
         // field changed on both nodes is settled by a fixed rule, so no open text waits in a card.
         'assistant_memory' => [
-            'table' => 'assistant_memories', 'kind' => 'memory', 'scope' => 'datastore', 'container' => null, 'cards' => false,
+            'table' => 'assistant_memories', 'kind' => 'memory', 'scope' => 'datastore', 'container' => null, 'cards' => false, 'later' => true,
             'required' => ['text'],
             'fields' => [
                 'text' => ['text', 500, false], 'kind' => ['pick', ['preference', 'person', 'place', 'routine', 'fact'], false],
@@ -248,6 +270,11 @@ class OwnSyncStores
                 return false;
             }
         }
+        // This box reads the same outside account itself, so it has this item under its own id.
+        if (($values['external_source'] ?? null) !== null && DB::table($def['table'])->where('user_id', $ownerId)
+            ->where('external_source', $values['external_source'])->where('external_id', $values['external_id'] ?? null)->exists()) {
+            return false;
+        }
         $row = $this->columnsFor($store, $values) + ['id' => $itemId, 'user_id' => $ownerId, 'created_at' => now(), 'updated_at' => now()];
         if ($store === self::SEALED) {
             $row = $this->sealed($row, $ownerId, $itemId, ! empty($values['deleted'])) + ['owner_type' => 'user', 'owner_id' => $ownerId, 'ciphertext' => '', 'wrapped_key' => ''];
@@ -293,17 +320,20 @@ class OwnSyncStores
         return $id;
     }
 
-    /** The items of the person that this sync may read and write: own, not from an outside account, not in a shared list. */
+    /** The items of the person that this sync may read and write: own, not in a shared list, and no outside task. */
     private function scoped(string $store, string $ownerId)
     {
         $def = self::STORES[$store];
         if ($def['container'] === null) {
-            // A store with no lists: every row of the person takes part.
-            return DB::table($def['table'])->where('user_id', $ownerId);
+            // A store with no lists: every row of the person takes part, but not a row a household or an organization owns.
+            $q = DB::table($def['table'])->where('user_id', $ownerId);
+            $this->ownOnly($q, $def['table']);
+
+            return $q;
         }
         [$column, $parent] = $def['container'];
         $q = DB::table($def['table'])->where('user_id', $ownerId);
-        if ($this->column($def['table'], 'external_source')) {
+        if (! isset($def['fields']['external_source']) && $this->column($def['table'], 'external_source')) {
             $q->whereNull('external_source');
         }
         if ($this->column($def['table'], 'organization_id')) {

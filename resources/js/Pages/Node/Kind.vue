@@ -68,7 +68,8 @@ async function setVoice(value) {
 }
 const when = (v) => whenText(v, t('c_personal.sat_never'), locale.value);
 const waitingText = (n, limit) => (n > limit ? t('c_personal.sat_waiting_more', { n: limit }) : String(n));
-const storeName = (s) => (s === 'calendar' ? t('c_personal.sat_store_calendar') : t('c_personal.sat_store_tasks'));
+const STORE_KEYS = { calendar: 'c_personal.sat_store_calendar', contacts: 'c_personal.hsh_store_contacts', notes: 'c_personal.hsh_store_notes', assistant_memory: 'c_personal.hsh_store_memory' };
+const storeName = (s) => t(STORE_KEYS[s] || 'c_personal.sat_store_tasks');
 </script>
 
 <template>
