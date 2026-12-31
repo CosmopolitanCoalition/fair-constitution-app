@@ -385,5 +385,35 @@ class BoxControlTest(unittest.TestCase):
         self.assertEqual({"addresses": [], "gateway": ""}, self.look()["network"])
 
 
+class VolumeKeys(unittest.TestCase):
+    """The volume keys of a remote change the sound of the box (2026-12-31: a remote on a television did nothing)."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("box_control", HELPER)
+        self.bc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.bc)
+
+    def event(self, code, value, kind=1):
+        return self.bc.KEY_EVENT.pack(0, 0, kind, code, value)
+
+    def test_only_a_press_of_a_volume_key_counts(self):
+        data = self.event(115, 1) + self.event(0, 0, 0) + self.event(115, 0) + self.event(115, 2) + self.event(30, 1) + self.event(113, 2)
+        self.assertEqual(self.bc.key_presses(data), [115, 115])
+
+    def test_the_level_moves_stays_in_its_range_and_is_told_to_the_page(self):
+        for start, codes, want, mute in ((40, [115, 115], 50, False), (98, [115], 100, False), (3, [114], 0, False), (40, [113], 40, True)):
+            calls = []
+
+            def pactl(user, *args):
+                calls.append(args)
+                return {"get-sink-volume": "Volume: front-left: 26214 /  %d%% / -23.88 dB" % start, "get-sink-mute": "Mute: no"}.get(args[0], "")
+
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(self.bc, "DIR", d), mock.patch.object(self.bc, "pactl", pactl):
+                self.assertEqual(self.bc.volume_keys(None, codes), (want, mute))
+                told = self.bc.read_json(os.path.join(d, "level.json"))
+                self.assertEqual((told["volume"], told["mute"]), (want, mute))
+            self.assertEqual(("set-sink-mute", "@DEFAULT_SINK@", "1") in calls, mute)
+
+
 if __name__ == "__main__":
     unittest.main()

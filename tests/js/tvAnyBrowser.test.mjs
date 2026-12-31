@@ -24,7 +24,7 @@ const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 test('the app keeps one on-screen keyboard at its root for a page with no frame, on a television and on the screen of the box', async () => {
     const app = await read('resources/js/app.js');
     assert.match(app, /import RootTvKeyboard from '@\/Components\/Display\/RootTvKeyboard\.vue'/);
-    assert.match(app, /render: \(\) => \[h\(NavigationProgress\), h\(App, props\), h\(RootTvKeyboard\)\]/);
+    assert.match(app, /render: \(\) => \[h\(NavigationProgress\), h\(App, props\), h\(BoxAway\), h\(VolumeLevel\), h\(RootTvKeyboard\)\]/);
     const root = await read('resources/js/Components/Display/RootTvKeyboard.vue');
     assert.match(root, /<OnScreenKeyboard v-if="\(isTenFoot \|\| ownScreen\) && pageKeyboards === 0" root \/>/);
     assert.doesNotMatch(root, /innerWidth|matchMedia|kiosk/, 'it reads the device mode only: paired or not makes no difference');

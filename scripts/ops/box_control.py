@@ -41,12 +41,16 @@ full looks while no page reads the answer, default 120).
 """
 import array
 import ipaddress
+import glob
 import json
 import os
 import pwd
 import re
+import select
+import struct
 import subprocess
 import sys
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -373,6 +377,89 @@ def sound_apply(user, ask):
         pactl(user, "set-sink-mute", "@DEFAULT_SINK@", "1" if ask["mute"] else "0")
 
 
+# -- the volume keys of a remote or a keyboard -----------------------------------------------------
+# The screen of a box has no desktop that answers these keys. The helper hears them from the kernel and sets
+# the volume of the box itself, so they work on every page. level.json tells the page what to show.
+KEY_STEP = {113: 0, 114: -5, 115: 5}  # mute, down, up
+KEY_EVENT = struct.Struct("llHHi")
+
+
+def key_devices(root="/sys/class/input"):
+    """The event files of the devices that have a volume key."""
+    out = []
+    for path in glob.glob(os.path.join(root, "event*", "device", "capabilities", "key")):
+        try:
+            with open(path, encoding="ascii") as f:
+                words = f.read().split()
+        except OSError:
+            continue
+        bits = 0
+        for word in words:
+            bits = (bits << (struct.calcsize("l") * 8)) | int(word, 16)
+        if bits >> 115 & 1:
+            out.append("/dev/input/" + path.split(os.sep)[-4])
+    return out
+
+
+def key_presses(data):
+    """The volume keys in the bytes of an input device: pressed (1) or held (2)."""
+    out = []
+    for at in range(0, len(data) - KEY_EVENT.size + 1, KEY_EVENT.size):
+        _, _, kind, code, value = KEY_EVENT.unpack_from(data, at)
+        if kind == 1 and code in KEY_STEP and value in (1, 2) and not (code == 113 and value == 2):
+            out.append(code)
+    return out
+
+
+def volume_keys(user, codes):
+    """Does the presses of one moment in one step, and writes the level that came of them."""
+    m = re.search(r"(\d+)%", pactl(user, "get-sink-volume", "@DEFAULT_SINK@") or "")
+    if not m:
+        return None
+    level = int(m.group(1))
+    mute = "yes" in (pactl(user, "get-sink-mute", "@DEFAULT_SINK@") or "")
+    step = sum(KEY_STEP[c] for c in codes)
+    turn = codes.count(113) % 2 == 1
+    if step:
+        level = max(0, min(100, level + step))
+        pactl(user, "set-sink-volume", "@DEFAULT_SINK@", "%d%%" % level)
+    if turn or (step and mute):
+        mute = not mute
+        pactl(user, "set-sink-mute", "@DEFAULT_SINK@", "1" if mute else "0")
+    write_file(os.path.join(DIR, "level.json"), json.dumps({"volume": level, "mute": mute, "at": time.time()}), 0o644)
+    return level, mute
+
+
+def listen_keys():
+    """Hears the volume keys for as long as the helper runs. A remote that is plugged in later is found within 10 seconds."""
+    held, looked = {}, 0.0
+    while True:
+        try:
+            now = time.monotonic()
+            if now - looked >= 10 or not held:
+                looked = now
+                for path in key_devices():
+                    if path not in held:
+                        held[path] = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+            if not held:
+                time.sleep(10)
+                continue
+            codes = []
+            for fd in select.select(list(held.values()), [], [], 10)[0]:
+                try:
+                    codes += key_presses(os.read(fd, KEY_EVENT.size * 64))
+                except OSError:  # the remote was unplugged
+                    path = next(p for p, f in held.items() if f == fd)
+                    os.close(held.pop(path))
+            user = account()
+            if codes and user is not None:
+                folder(user)
+                volume_keys(user, codes)
+        except Exception as error:  # the keys must go on working
+            print("box_control: volume keys: %s" % error, file=sys.stderr)
+            time.sleep(5)
+
+
 def sound_first(user):
     """Chooses the HDMI output with a screen on it, one time, on a box where nobody chose an output."""
     if user is None or os.path.exists(os.path.join(STATE, "sound-chosen")):
@@ -690,6 +777,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "once":
         look()
         return 0
+    threading.Thread(target=listen_keys, daemon=True).start()
     last = None
     while True:
         try:

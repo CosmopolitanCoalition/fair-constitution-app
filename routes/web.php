@@ -2051,6 +2051,7 @@ Route::get('/settings/box-sound', [\App\Http\Controllers\Node\BoxControlControll
 Route::prefix('api/box-control')->group(function () {
     $bc = \App\Http\Controllers\Node\BoxControlController::class;
     Route::get('/', [$bc, 'state'])->middleware('throttle:120,1,box-control-state')->name('api.box-control');
+    Route::get('/level', [$bc, 'level'])->middleware('throttle:600,1,box-control-level')->name('api.box-control.level');
     Route::post('/remote-login', [$bc, 'remoteLogin'])->middleware('throttle:10,1,box-control-login')->name('api.box-control.remote-login');
     // A computer at home asks to log in, and the person at the box lets it in (LoginDoor).
     Route::post('/listen', [$bc, 'listen'])->middleware('throttle:30,1,box-control-listen')->name('api.box-control.listen');

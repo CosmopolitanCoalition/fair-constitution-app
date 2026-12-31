@@ -124,6 +124,14 @@ class BoxControlController extends Controller
         return $this->answer();
     }
 
+    /** The level after a volume key of a remote on this box, for the small line on its own screen. The helper of the box wrote it. */
+    public function level(Request $r): JsonResponse
+    {
+        abort_unless(StartPointAccess::local($r), 403);
+
+        return response()->json($this->box->level())->header('Cache-Control', 'no-store');
+    }
+
     /** The owner turns the listening of this box on or off. Only a signed-in owner: what is said to the box runs as that person. */
     public function voice(Request $r): JsonResponse
     {

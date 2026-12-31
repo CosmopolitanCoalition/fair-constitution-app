@@ -74,6 +74,8 @@ import {
     Users,
     Vote,
     X,
+    // The player: thirty seconds back and on, and the small window.
+    FastForward, PictureInPicture2, Rewind,
     // Lane R2 (the household pages): sound, speakers, microphones, screens and home devices.
     AudioLines,
     Bluetooth,
@@ -209,7 +211,7 @@ const ICONS = {
     'speaker': Speaker, 'stop': Square, 'thermometer': Thermometer, 'trash': Trash2, 'tv': Tv, 'undo': Undo2, 'usb': Usb,
     'user-plus': UserPlus, 'volume-down': Volume1, 'volume-up': Volume2, 'mute': VolumeX, 'volume': Volume2, 'scene': Wand2,
     /* Polish lane two: names the pages already use, and the state marks of the shared components. */
-    'unlock': LockOpen, 'fullscreen': Maximize, 'check-circle': CircleCheck, 'x-circle': CircleX, 'circle': Circle, 'eye': Eye,
+    'unlock': LockOpen, 'fullscreen': Maximize, 'rewind': Rewind, 'fast-forward': FastForward, 'small-window': PictureInPicture2, 'check-circle': CircleCheck, 'x-circle': CircleX, 'circle': Circle, 'eye': Eye,
     'calendar': Calendar, 'link': LinkGlyph, 'wallet': Wallet, 'database': Database, 'hard-drive': HardDrive, 'cpu': Cpu,
     'call': Phone, 'hang-up': PhoneOff, 'video': Video, 'video-off': VideoOff,
     'record': CircleDot,

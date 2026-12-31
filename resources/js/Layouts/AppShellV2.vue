@@ -41,6 +41,7 @@ import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
 import { useScrollStop } from '@/lib/scrollStop.js';
 import TvInputHost from '@/Components/Display/TvInputHost.vue';
+import RemoteButtons from '@/Components/Shell/RemoteButtons.vue';
 import ConnectionLine from '@/Components/Frame/ConnectionLine.vue';
 import FrameSearch from '@/Components/Frame/FrameSearch.vue';
 import ShortcutsCard from '@/Components/Frame/ShortcutsCard.vue';
@@ -588,6 +589,7 @@ onBeforeUnmount(() => {
                 <TvInputHost />
             </template>
             <Player />
+            <RemoteButtons v-if="boxScreen() !== null" />
             <!-- Work row W-0928: no connection, and a send that did not reach the node. Shown in every device mode. -->
             <ConnectionLine />
             <!-- The notice slot: one notice at a time, the most urgent first (cga/frame.css). -->

@@ -2836,6 +2836,7 @@
   "mdp_quieter": "Quieter",
   "mdp_louder": "Louder",
   "mdp_mute": "Mute",
+  "mdp_volume": "Volume",
   "mdp_seek": "Place in the video",
   "mdp_back30": "Back 30 seconds",
   "mdp_fwd30": "Forward 30 seconds",

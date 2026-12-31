@@ -26,6 +26,13 @@ export function playItem(item, siblings = [], startAt = null) {
     player.startAt = item && (startAt !== null || again) ? { path: item.path, at: Number(startAt) || 0 } : null;
     player.item = item;
     player.mini = false;
+    // A film opens over the whole screen.
+    player.full = item?.kind === 'video';
+}
+/** The item after the one that is open, or null at the end of the list. */
+export function nextItem() {
+    const i = player.list.findIndex(x => x.path === player.item?.path);
+    return i >= 0 ? player.list[i + 1] ?? null : null;
 }
 export function stepItem(n) {
     const i = player.list.findIndex(x => x.path === player.item?.path);

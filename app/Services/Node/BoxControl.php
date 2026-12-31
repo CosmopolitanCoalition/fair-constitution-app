@@ -35,6 +35,20 @@ class BoxControl
     private const SALT = './0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
     /**
+     * The level after the last volume key of a remote, and how old it is in seconds. Null when no key was pressed yet.
+     *
+     * @return array{volume: ?int, mute: bool, age: ?float}
+     */
+    public function level(): array
+    {
+        $j = json_decode((string) @file_get_contents(rtrim((string) config('box_control.dir'), '/').'/level.json'), true);
+
+        return is_array($j) && isset($j['volume'], $j['at'])
+            ? ['volume' => (int) $j['volume'], 'mute' => ($j['mute'] ?? false) === true, 'age' => round(max(0, microtime(true) - (float) $j['at']), 2)]
+            : ['volume' => null, 'mute' => false, 'age' => null];
+    }
+
+    /**
      * What the pages show.
      *
      * helper   none (never seen), silent (it stopped) or on
