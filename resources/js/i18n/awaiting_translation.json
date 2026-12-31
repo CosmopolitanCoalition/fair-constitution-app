@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -57,15 +57,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "am": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -120,15 +122,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ar": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -183,15 +187,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "az": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -246,15 +252,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bg": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -309,15 +317,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bn": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -372,15 +382,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "bs": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -435,15 +447,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ca": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -498,15 +512,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "cs": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -561,15 +577,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "cy": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -624,15 +642,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "da": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -687,15 +707,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "de": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -750,15 +772,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "el": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -813,15 +837,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "es": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -876,15 +902,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "et": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -939,15 +967,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "eu": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1002,15 +1032,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fa": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1065,15 +1097,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fi": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1128,15 +1162,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fil": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1191,15 +1227,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "fr": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1254,15 +1292,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ga": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1317,15 +1357,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "gl": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1380,15 +1422,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "gu": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1443,15 +1487,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "he": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1506,15 +1552,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hi": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1569,15 +1617,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hr": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1632,15 +1682,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hu": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1695,15 +1747,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "hy": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1758,15 +1812,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "id": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1821,15 +1877,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "is": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1884,15 +1942,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "it": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1947,15 +2007,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ja": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2010,15 +2072,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "jv": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2073,15 +2137,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ka": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2136,15 +2202,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "kk": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2199,15 +2267,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "km": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2262,15 +2332,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "kn": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2325,15 +2397,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ko": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2388,15 +2462,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lo": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2451,15 +2527,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lt": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2514,15 +2592,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "lv": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2577,15 +2657,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mk": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2640,15 +2722,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ml": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2703,15 +2787,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mn": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2766,15 +2852,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mr": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2829,15 +2917,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ms": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2892,15 +2982,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "mt": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2955,15 +3047,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "my": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3018,15 +3112,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ne": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3081,15 +3177,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "nl": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3144,15 +3242,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "no": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3207,15 +3307,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "pl": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3270,15 +3372,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ps": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3333,15 +3437,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "pt": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3396,15 +3502,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ro": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3459,15 +3567,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ru": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3522,15 +3632,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "si": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3585,15 +3697,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sk": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3648,15 +3762,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sl": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3711,15 +3827,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "so": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3774,15 +3892,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sq": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3837,15 +3957,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sr": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3900,15 +4022,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "su": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3963,15 +4087,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sv": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4026,15 +4152,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "sw": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4089,15 +4217,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ta": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4152,15 +4282,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "te": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4215,15 +4347,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "th": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4278,15 +4412,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "tr": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4341,15 +4477,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "uk": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4404,15 +4542,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "ur": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4467,15 +4607,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "uz": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4530,15 +4672,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "vi": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4593,15 +4737,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "zh-Hans": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4656,15 +4802,17 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"
       ]
     },
     "zu": {
-      "texts": 48,
+      "texts": 50,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4719,8 +4867,10 @@
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
         "That computer does not ask any more. Start it there again.",
+        "The linked box did not answer. Try again, or type your name.",
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
+        "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
         "validation.attributes.sink"

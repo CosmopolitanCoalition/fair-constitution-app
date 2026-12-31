@@ -12706,6 +12706,8 @@
     "Listening did not turn on. Try again.": "Listening did not turn on. Try again.",
     "This box found no microphone. Plug one in and try again.": "This box found no microphone. Plug one in and try again.",
     "This box has no program that listens.": "This box has no program that listens.",
+    "You said that this is your own box when you approved the link.": "You said that this is your own box when you approved the link.",
+    "The linked box did not answer. Try again, or type your name.": "The linked box did not answer. Try again, or type your name.",
     "This box has a real government. The display demo cannot be turned on.": "This box has a real government. The display demo cannot be turned on.",
     "This box has no :name program. Rebuild the app container.": "This box has no :name program. Rebuild the app container.",
     "This box has no ACME service yet. The request is saved and waits for one.": "This box has no ACME service yet. The request is saved and waits for one.",
