@@ -21,7 +21,9 @@ export const mediaSrc = it => it.src || `/workspace/media/stream?path=${encodeUR
 
 export function playItem(item, siblings = [], startAt = null) {
     player.list = siblings.filter(i => !i.dir && i.kind !== 'image');
-    player.startAt = startAt !== null && item ? { path: item.path, at: Number(startAt) || 0 } : null;
+    // A title that is open already starts again from its beginning: its address does not change, so nothing else starts it.
+    const again = !!item && player.item?.path === item.path;
+    player.startAt = item && (startAt !== null || again) ? { path: item.path, at: Number(startAt) || 0 } : null;
     player.item = item;
     player.mini = false;
 }

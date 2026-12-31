@@ -127,6 +127,8 @@ function take(j) {
     // Work row W-0923: keys and text a phone sent to this screen as a remote. They run through the TV input layer, in order, once.
     if (j.screen_keys?.length && runRemoteActs(j.screen_keys, { doc: document, win: window, ran: ranRemote }).length) remoteUntil = Date.now() + 15000;
 }
+// A box with 1 GB of memory (a Raspberry Pi 3) asks less often: each question costs it a part of the work of a film.
+const EVERY = navigator.deviceMemory && navigator.deviceMemory <= 1 ? 3000 : 1500;
 async function poll() {
     try {
         const r = await fetch('/workspace/overlay', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -134,7 +136,7 @@ async function poll() {
     } catch { /* keep what is shown */ }
     now.value = Date.now();
     // While a phone is used as a remote the screen asks more often, so a key is not felt as late.
-    if (alive) timer = setTimeout(poll, Date.now() < remoteUntil ? 250 : active.value ? 600 : 1500);
+    if (alive) timer = setTimeout(poll, Date.now() < remoteUntil ? 250 : active.value ? 600 : EVERY);
 }
 async function run(fn) {
     if (busy.value) return;
