@@ -1,8 +1,9 @@
 <script setup>
 /*
  * The player of the display. A film opens over the whole screen, with one slim row of controls that goes
- * away while it plays. It can go small in the corner while you use other screens. Back closes it.
- * A song or a picture opens large over the page, and a song can fill the screen too.
+ * away while it plays. A song opens the same way. Small, it is the picture alone: a person drags it to any
+ * place or behind an edge, and its controls show under it when they are wanted. Back closes a film, and
+ * makes a song small. A picture opens large over the page.
  * A video can have several sound tracks and caption languages. The choice is kept for the person.
  * A sound file plays on this screen or on the speaker the person chose under Sound settings.
  * The position of a film or a long sound file is saved for the person (W-0594), so another device
@@ -21,6 +22,8 @@ import { askMain, askPlay, knownDirect, playChoice, liveSrc } from '@/lib/playSo
 import { canStream, openStream } from '@/lib/liveStream';
 import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
 import { mwkDuration } from '@/lib/mediaWorker';
+import { boxVolume, loadBoxVolume, setBoxVolume } from '@/lib/boxVolume';
+import { keepPlace, nearSide, readPlace, settle } from '@/lib/floatPlayer';
 
 const { t } = useI18n();
 const page = usePage();
@@ -44,11 +47,16 @@ const now = ref(0), length = ref(0), volume = ref(1), muted = ref(false);
 const isVideo = computed(() => player.item?.kind === 'video');
 const isAudio = computed(() => player.item?.kind === 'audio');
 // A sound file goes to the chosen speaker. A video keeps its sound on this screen.
-const remote = computed(() => isAudio.value && onSpeaker());
-// A sound file in the small size shows as the now-playing strip only.
-const tucked = computed(() => isAudio.value && player.mini && !player.full);
+// A song of the queue of this screen (the Music page) stays on this screen.
+const toSpeakers = item => item?.kind === 'audio' && !item.here && onSpeaker();
+const remote = computed(() => toSpeakers(player.item));
+// A song on a speaker shows as the now-playing strip only in the small size.
+const tucked = computed(() => remote.value && player.mini && !player.full);
+const small = computed(() => player.mini && !player.full && !tucked.value);
 // The name of a song without its file ending, and its place in the list.
-const songName = computed(() => (player.item?.name || '').replace(/\.[a-z0-9]{2,4}$/i, ''));
+const songName = computed(() => player.item?.title || (player.item?.name || '').replace(/\.[a-z0-9]{2,4}$/i, ''));
+const songBy = computed(() => [player.item?.artist, player.item?.album].filter(Boolean).join(' · '));
+const songArt = computed(() => (player.item?.art && !player.item.src ? mediaSrc({ path: player.item.art }) : null));
 const songPlace = computed(() => {
     const list = player.list.filter(i => !i.dir);
     const at = list.findIndex(i => i.path === player.item?.path);
@@ -166,10 +174,8 @@ async function askOffer(item) {
     const [found] = await Promise.all([loadOffer(item, signedIn.value), loadSound()]);
     // The person moved to another item while the answer came. That item asked for itself.
     if (player.item?.path !== item.path) return;
-    if (!found || (item.kind === 'audio' && onSpeaker())) { held = false; return; }
+    if (!found || toSpeakers(item)) { held = false; return; }
     offer.value = found;
-    // A sound file in the small size has no box. The player opens so the person sees the question.
-    if (item.kind === 'audio') player.mini = false;
     if (!el.value || el.value.paused) stoodStill = true; else el.value.pause();
     nextTick(() => offerBtn.value?.focus());
 }
@@ -190,7 +196,7 @@ function applyStart() {
     if (at === filmTime()) return;
     if (live.value) liveFrom(at); else el.value.currentTime = at;
 }
-function onAudioReady(e) { length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
+function onAudioReady(e) { applyVolume(); readInside(); length.value = e.target.duration || 0; applyStart(); sessionPosition(); }
 const onLeave = () => keep('leave', true);
 const onHidden = () => { if (document.visibilityState === 'hidden') keep('leave', true); };
 
@@ -244,6 +250,7 @@ function syncDub() {
     else if (!v.paused && d.paused) d.play()?.catch(() => {});
 }
 function ready() {
+    applyVolume();
     readInside();
     length.value = live.value ? live.value.seconds : (el.value?.duration || 0);
     applyStart();
@@ -282,13 +289,25 @@ function pause() { if (remote.value) { toSpeaker('pause'); player.playing = fals
 function resume() { if (offer.value) { takeOffer(true); return; } if (remote.value) { toSpeaker('play'); player.playing = true; } else el.value?.play?.()?.catch(() => {}); }
 function seek(by) { if (live.value) { liveFrom(now.value + by, 350); return; } if (el.value?.currentTime !== undefined) { el.value.currentTime = Math.max(0, el.value.currentTime + by); syncDub(); } }
 function seekTo(at) { if (live.value) { liveFrom(Number(at), 350); return; } if (el.value?.currentTime !== undefined) { el.value.currentTime = Number(at); syncDub(); } }
+/* On the screen of a box there is one volume, the one of the box (lib/boxVolume.js). The player itself plays at full level there. */
+const ofBox = computed(() => boxVolume.on && !remote.value);
+const loud = computed(() => (ofBox.value ? boxVolume.volume / 100 : volume.value));
+const silent = computed(() => (ofBox.value ? boxVolume.mute : muted.value));
+// The Music page tells the node this level, so a spoken "louder" starts from it.
+watch(loud, v => { player.level = Math.round(v * 100); }, { immediate: true });
+function applyVolume() { if (el.value) el.value.volume = ofBox.value ? 1 : volume.value; }
+watch(ofBox, on => { if (on) { volume.value = 1; muted.value = false; if (el.value) el.value.muted = !!dubSrc.value; } applyVolume(); });
 function setVolume(level) {
-    volume.value = Math.max(0, Math.min(1, level));
+    const to = Math.max(0, Math.min(1, level));
+    if (ofBox.value) { setBoxVolume(to * 100, false); return; }
+    volume.value = to;
     if (remote.value) { toSpeaker('volume', Math.round(volume.value * 100)); return; }
-    if (el.value) el.value.volume = volume.value;
+    if (muted.value && to > 0) mute(false);
+    applyVolume();
     syncDub();
 }
 function mute(on) {
+    if (ofBox.value) { setBoxVolume(boxVolume.volume, on); return; }
     muted.value = on;
     if (remote.value) { toSpeaker(on ? 'mute' : 'unmute'); return; }
     if (el.value) el.value.muted = on || !!dubSrc.value;
@@ -354,7 +373,7 @@ let between = false;
 // True when the controls were away at the moment of the key. The first press of an arrow then acts on the film.
 let wasQuiet = false;
 let pointerAt = null;
-const mustShow = computed(() => !!(offer.value || copyState.value || error.value));
+const mustShow = computed(() => !!(showList.value || offer.value || copyState.value || error.value));
 function stir(e) {
     if (e?.type === 'keydown') {
         // The volume keys show their own small level (Components/Shell/VolumeLevel.vue).
@@ -382,14 +401,70 @@ watch(() => [!!player.item, player.full], ([open, full], [wasOpen, wasFull]) => 
 });
 /* The browser window can still grow to the whole screen (a computer, not the screen of a box). */
 const canGrow = () => !!document.fullscreenEnabled && !document.fullscreenElement && window.screen.height - window.innerHeight > 40;
-function goSmall() { setFull(false); player.mini = true; }
-/* Back: a film closes, and its place is kept. A song leaves the full screen. */
-function leave() { if (isVideo.value) { setFull(false); closePlayer(); } else setFull(false); }
+function goSmall() { showList.value = false; setFull(false); player.mini = true; }
+/* Back: the list closes first. A film closes, and its place is kept. A song plays on in the small size. */
+function leave() {
+    if (showList.value) { showList.value = false; playBtn.value?.focus(); return; }
+    if (isVideo.value) { setFull(false); closePlayer(); } else goSmall();
+}
+function openList() {
+    showList.value = !showList.value;
+    if (showList.value) nextTick(() => (listBox.value?.querySelector('[aria-current="true"]') || listBox.value?.querySelector('button'))?.focus());
+}
+
+/* The small size. The picture is the handle: a press opens it large, a drag moves it. */
+const place = ref(readPlace());
+const moving = ref(false), fresh = ref(false);
+let grab = null, freshTimer = null;
+const room = () => ({ w: document.documentElement.clientWidth, h: window.innerHeight });
+const boxNow = () => { const r = root.value.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+const away = computed(() => small.value && !!place.value?.side);
+const placeStyle = computed(() => (small.value && place.value ? { inset: `${place.value.y}px auto auto ${place.value.x}px` } : null));
+function grabStart(e) {
+    if (!small.value || e.button > 0 || e.target.closest?.('button, input, select, a')) return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, box: boxNow(), touch: e.pointerType === 'touch' };
+    root.value.setPointerCapture?.(e.pointerId);
+}
+function grabMove(e) {
+    if (grab?.id !== e.pointerId) return;
+    const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+    if (!moving.value && Math.hypot(dx, dy) < 8) return;
+    moving.value = true;
+    place.value = { x: Math.round(grab.box.x + dx), y: Math.round(grab.box.y + dy), side: null };
+}
+function grabEnd(e) {
+    if (grab?.id !== e.pointerId) return;
+    const was = grab, moved = moving.value;
+    grab = null; moving.value = false;
+    if (moved) { place.value = settle(boxNow(), room()); keepPlace(place.value); return; }
+    if (e.type === 'pointercancel') return;
+    // A finger has no hover: the first touch shows the controls, and the next one opens the player large.
+    if (was.touch && !fresh.value) tell(true); else setFull(true);
+}
+function putAway() { const b = boxNow(); place.value = { ...settle(b, room()), side: nearSide(b, room()) }; nextTick(() => tab.value?.focus()); }
+function bringBack() { place.value = { ...place.value, side: null }; tell(true); nextTick(() => root.value?.querySelector('.plw button')?.focus()); }
+const tab = ref(null), touched = ref(false);
+/* The name shows for a moment when an item starts. The controls show with it after a touch only. */
+function tell(withControls = false) {
+    fresh.value = true; touched.value = withControls;
+    clearTimeout(freshTimer);
+    freshTimer = setTimeout(() => { fresh.value = false; touched.value = false; }, 4000);
+}
+const fit = () => { if (small.value && place.value && root.value) place.value = { ...settle(boxNow(), room()), side: place.value.side }; };
+watch(() => [small.value, player.item?.path], ([on]) => { if (on) { tell(); nextTick(fit); } else if (place.value?.side) place.value = { ...place.value, side: null }; });
+onMounted(() => window.addEventListener('resize', fit));
+onBeforeUnmount(() => { window.removeEventListener('resize', fit); clearTimeout(freshTimer); });
 /* The arrows of a remote. With the controls away, left and right move the film and show where it is.
  * With the controls on the screen, the arrows go from control to control. */
-const bar = ref(null), seekBar = ref(null);
+const bar = ref(null), seekBar = ref(null), listBox = ref(null);
 function arrow(key) {
     const at = document.activeElement, side = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+    if (listBox.value?.contains(at)) {
+        // In the list, up and down go through it, and left or right leaves it.
+        const rows = [...listBox.value.querySelectorAll('button')];
+        if (side) { showList.value = false; playBtn.value?.focus(); } else rows[Math.max(0, Math.min(rows.length - 1, rows.indexOf(at) + (key === 'ArrowUp' ? -1 : 1)))]?.focus();
+        return;
+    }
     if (side && (wasQuiet || at === seekBar.value)) { seek(side * 10); seekBar.value?.focus(); return; }
     if (wasQuiet) { playBtn.value?.focus(); return; }
     if (!side) { (key === 'ArrowUp' && at !== seekBar.value ? seekBar.value : playBtn.value)?.focus(); return; }
@@ -407,14 +482,13 @@ onBeforeUnmount(() => {
     clearTimeout(quietTimer);
     document.documentElement.removeAttribute('data-film');
 });
-// The browser left its own full screen (Escape): a film still fills the window, and the next Escape closes it.
-const onFullChange = () => { if (!document.fullscreenElement && player.full && !isVideo.value) player.full = false; };
+// When the browser leaves its own full screen (Escape), the player still fills the window. The next Escape is for the player.
 
 /* Where sound plays. */
 async function pickOutput(id) {
     fail(await setOutput(id));
     if (!isAudio.value || error.value) return;
-    if (onSpeaker()) { fail(await playOnSpeaker(player.item)); player.playing = !error.value; } else player.playing = false;
+    if (remote.value) { fail(await playOnSpeaker(player.item)); player.playing = !error.value; } else player.playing = false;
 }
 
 /* A new item: read its tracks, and send a sound file to the speaker when one is chosen. */
@@ -429,11 +503,12 @@ watch(() => player.item?.path, async () => {
     closeLive(); live.value = null; base = 0; brokeAt = -1; clearTimeout(liveTimer);
     showOnSession(navigator, window.MediaMetadata, item, path => mediaSrc({ path }));
     if (item?.kind === 'video') prepareVideo(item);
-    if (!item) return;
+    if (!item) { showList.value = false; return; }
+    loadBoxVolume();
     askOffer(item);
     await loadSound();
     loadTracks(item);
-    if (item.kind === 'audio' && onSpeaker()) { fail(await playOnSpeaker(item)); player.playing = !error.value; }
+    if (toSpeakers(item)) { fail(await playOnSpeaker(item)); player.playing = !error.value; }
 });
 /* The person chose to resume the item that is open already. The path did not change, so the watch above did not run.
    This watch stands after it: for a new item the watch above takes the start first, and this one sees nothing. */
@@ -458,7 +533,7 @@ function onKey(e) {
     const full = {
         ' ': () => { if (tag !== 'BUTTON') toggle(); else return false; }, k: toggle,
         ArrowLeft: () => arrow(e.key), ArrowRight: () => arrow(e.key), ArrowUp: () => arrow(e.key), ArrowDown: () => arrow(e.key),
-        m: () => mute(!muted.value), c: () => subs(!player.subs), n: () => stepItem(1), p: () => stepItem(-1),
+        m: () => mute(!silent.value), c: () => subs(!player.subs), l: openList, n: () => stepItem(1), p: () => stepItem(-1),
         a: () => { const all = audioChoices.value; if (all.length > 1) useAudio(all[(all.findIndex(x => x.id === audioPick.value) + 1) % all.length].id); },
         f: () => { if (document.fullscreenElement) document.exitFullscreen(); else if (canGrow()) setFull(true); else leave(); }, Escape: leave, Backspace: leave, BrowserBack: leave, GoBack: leave,
     };
@@ -478,15 +553,17 @@ function spoken(e) {
     else if (a === 'subson' || a === 'subsoff') subs(a === 'subson');
     else if (a === 'forward' || a === 'rewind') seek(a === 'forward' ? 30 : -30);
     else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';
+    else if (a.startsWith('volume:')) setVolume(Number(a.slice(7)) / 100);
     else if (a.startsWith('goto:')) seekTo(a.slice(5));
     else if (a.startsWith('open:')) {
         // A title the assistant chose: "open:kind:path".
         const [, kind, ...rest] = a.split(':');
         const path = rest.join(':');
-        player.list = []; player.item = { path, kind, name: path.split('/').pop(), dir: false }; player.mini = false; player.full = kind === 'video';
+        player.list = []; player.item = { path, kind, name: path.split('/').pop(), dir: false }; player.mini = false; player.full = kind !== 'image';
     } else stepItem(a === 'next' ? 1 : -1);
 }
 onMounted(() => {
+    loadBoxVolume();
     window.addEventListener('jarvis:act', spoken);
     window.addEventListener('keydown', onKey);
     // Lane player-gaps (W-0730): play, pause, stop, previous, next and seek from the system media controls.
@@ -496,7 +573,6 @@ onMounted(() => {
         showOnSession(navigator, window.MediaMetadata, player.item, path => mediaSrc({ path }));
         if (player.item.kind === 'video' && !videoSrc.value) prepareVideo(player.item);
     }
-    document.addEventListener('fullscreenchange', onFullChange);
     window.addEventListener('pagehide', onLeave);
     document.addEventListener('visibilitychange', onHidden);
 });
@@ -504,7 +580,6 @@ onBeforeUnmount(() => {
     closeLive();
     window.removeEventListener('jarvis:act', spoken);
     window.removeEventListener('keydown', onKey);
-    document.removeEventListener('fullscreenchange', onFullChange);
     window.removeEventListener('pagehide', onLeave);
     document.removeEventListener('visibilitychange', onHidden);
     keep('stop');
@@ -515,41 +590,39 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section v-if="player.item" ref="root" class="pl" data-tv-layer :data-tv-keys="player.full ? 'own' : null" :class="{ mini: player.mini, full: player.full, tucked, quiet: player.full && quiet && !mustShow }" :aria-label="player.item.name">
-        <div v-show="!tucked && !player.full" class="plh">
+    <section v-if="player.item" ref="root" class="pl" 
+        :data-tv-layer="small ? null : ''" :data-tv-keys="player.full ? 'own' : null" :style="placeStyle" :inert="away || null"
+        @pointerdown="grabStart" @pointermove="grabMove" @pointerup="grabEnd" @pointercancel="grabEnd" @dragstart.prevent
+        :class="{ mini: small, away, moving, fresh, touched, song: isAudio, full: player.full, tucked, quiet: player.full && quiet && !mustShow }" :aria-label="player.item.name">
+        <div v-if="!tucked && !player.full && !small" class="plh">
             <strong>{{ player.item.name }}</strong>
             <button type="button" class="pli" :aria-label="t('c_personal.ws_prev')" :title="t('c_personal.ws_prev')" @click="stepItem(-1)"><Icon name="previous" /></button>
-            <button v-if="player.mini" type="button" class="pli" :aria-label="player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play')" @click="toggle"><Icon :name="player.playing ? 'pause' : 'play'" /></button>
             <button type="button" class="pli" :aria-label="t('c_personal.ws_next')" :title="t('c_personal.ws_next')" @click="stepItem(1)"><Icon name="next" /></button>
-            <button v-if="!isVideo" type="button" class="pli" :aria-label="player.mini ? t('c_personal.pl_big') : t('c_personal.pl_small')" :title="player.mini ? t('c_personal.pl_big') : t('c_personal.pl_small')" @click="player.mini = !player.mini"><Icon name="small-window" /></button>
-            <button v-if="isVideo || (isAudio && !player.mini)" type="button" class="pli" :aria-label="t('c_personal.mdp_full')" :title="t('c_personal.mdp_full')" @click="setFull(true)"><Icon name="fullscreen" /></button>
-            <template v-if="!player.mini">
-                <button type="button" :aria-pressed="player.autoplay" @click="setAutoplay(!player.autoplay)">{{ t('c_personal.pl_autoplay') }}</button>
-                <button type="button" :aria-pressed="showList" @click="showList = !showList">{{ t('c_personal.pl_list') }}</button>
-            </template>
+            <button type="button" class="pli" :aria-label="t('c_personal.pl_small')" :title="t('c_personal.pl_small')" @click="goSmall"><Icon name="small-window" /></button>
+            <button v-if="isVideo || isAudio" type="button" class="pli" :aria-label="t('c_personal.mdp_full')" :title="t('c_personal.mdp_full')" @click="setFull(true)"><Icon name="fullscreen" /></button>
             <button type="button" class="pli" :aria-label="t('c_personal.md_close')" :title="t('c_personal.md_close')" @click="closePlayer"><Icon name="x" /></button>
         </div>
 
         <!-- Track and output choices. They stay in reach in the large size and in full screen. -->
-        <div v-show="!tucked && !player.mini" class="plc">
+        <div v-if="!tucked && !small" class="plc">
             <label v-if="isVideo && tracks.captions.length">{{ t('c_personal.mdp_captions') }}
                 <select :value="capPick" :aria-label="t('c_personal.mdp_captions')" @change="pickCaption($event.target.value)">
                     <option value="off">{{ t('c_personal.mdp_off') }}</option>
                     <option v-for="c in tracks.captions" :key="c.lang" :value="c.lang">{{ c.lang === 'und' ? t('c_personal.mdp_default') : c.label }}</option>
                 </select>
             </label>
-            <label v-if="isVideo && audioChoices.length > 1">{{ t('c_personal.mdp_audio') }}
+            <label v-if="audioChoices.length > 1">{{ t('c_personal.mdp_audio') }}
                 <select :value="audioPick" :aria-label="t('c_personal.mdp_audio')" @change="useAudio($event.target.value)">
                     <option v-for="a in audioChoices" :key="a.id" :value="a.id">{{ a.label }}</option>
                 </select>
             </label>
-            <label v-if="isAudio && player.sound.connected">{{ t('c_personal.mdp_output') }}
+            <label v-if="isAudio && !player.item.here && player.sound.connected">{{ t('c_personal.mdp_output') }}
                 <select :value="player.sound.output" :aria-label="t('c_personal.mdp_output')" :disabled="!player.sound.canChange" @change="pickOutput($event.target.value)">
                     <option :value="SCREEN">{{ t('c_personal.mdp_this_screen') }}</option>
                     <option v-for="s in player.sound.speakers" :key="s.id" :value="s.id">{{ s.name }}{{ s.group ? ' · ' + t('c_personal.mdp_group', { n: s.members }) : '' }}</option>
                 </select>
             </label>
-            <Link v-else-if="isAudio && player.sound.loaded" href="/settings/sound">{{ t('c_personal.mdp_connect_link') }}</Link>
+            <Link v-else-if="isAudio && !player.full && player.sound.loaded" href="/settings/sound">{{ t('c_personal.mdp_connect_link') }}</Link>
         </div>
         <p v-if="error && !tucked" class="ple" role="alert">{{ error }}</p>
         <!-- The person played this item before, here or on another device. -->
@@ -575,12 +648,12 @@ onBeforeUnmount(() => {
             </template>
             <p v-else>{{ copyState.message || t('c_personal.failed') }}</p>
         </div>
-        <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full && !live" autoplay playsinline
-            @error="liveBroke" @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="setFull(!player.full)">
+        <video v-if="isVideo && videoSrc" ref="el" :key="player.item.path" :src="videoSrc" :aria-label="player.item.name" :controls="!player.full && !small && !live" autoplay playsinline
+            @error="liveBroke" @ended="ended" @loadedmetadata="ready" @play="onPlay" @pause="onPause" @timeupdate="onTime" @seeked="syncDub" @ratechange="syncDub" @volumechange="onVolume" @dblclick="small || setFull(!player.full)">
             <track v-for="c in tracks.captions" :key="c.lang" kind="subtitles" :srclang="c.lang" :label="c.lang === 'und' ? t('c_personal.mdp_default') : c.label" :src="subsSrc(player.item, c.lang)">
         </video>
         <!-- The browser knows no length of a film that is changed while it plays, so the player shows its own controls. -->
-        <div v-if="live && !player.full && !player.mini && !copyState" class="pls plv">
+        <div v-if="live && !player.full && !small && !copyState" class="pls plv">
             <button type="button" @click="toggle">{{ player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play') }}</button>
             <span>{{ clock(now) }}</span>
             <input type="range" min="0" :max="length || 0" step="1" :value="now" :aria-label="t('c_personal.mdp_seek')" @input="seekTo($event.target.value)">
@@ -588,12 +661,12 @@ onBeforeUnmount(() => {
         </div>
         <!-- A sound file beside the video in another language. It plays in step with the picture. -->
         <audio v-if="isVideo && dubSrc" ref="dub" :key="dubSrc" :src="dubSrc" :aria-label="t('c_personal.mdp_audio')" preload="auto" @canplay="syncDub"></audio>
-        <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked && !player.full" autoplay
+        <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked && !player.full && !small" autoplay
             @ended="ended" @play="onPlay" @pause="onPause" @timeupdate="onTime" @loadedmetadata="onAudioReady" @volumechange="onVolume"></audio>
         <!-- A sound file that plays on a speaker: the controls ask the speaker. -->
         <div v-else-if="remote && !tucked" class="plr">
             <p role="status">{{ t('c_personal.mdp_on_speaker', { name: player.sound.outputName || '' }) }}</p>
-            <div class="plb">
+            <div v-if="!player.full" class="plb">
                 <button type="button" @click="resume">{{ t('c_personal.mdp_play') }}</button>
                 <button type="button" @click="pause">{{ t('c_personal.mdp_pause') }}</button>
                 <button type="button" class="frame-icon-btn" :aria-label="t('c_personal.mdp_quieter')" :title="t('c_personal.mdp_quieter')" @click="toSpeaker('volume_down')"><Icon name="volume-down" /></button>
@@ -602,11 +675,31 @@ onBeforeUnmount(() => {
         </div>
         <img v-else-if="!isVideo && !isAudio" :src="mediaSrc(player.item)" :alt="player.item.name">
 
-        <!-- A song in full screen (a list can hold films and songs): its name, large. The controls below it stay. -->
-        <div v-if="isAudio && player.full" class="plm">
-            <Icon name="music" />
-            <p>{{ songName }}</p>
-            <span v-if="player.list.length > 1">{{ songPlace }}</span>
+        <!-- A song: its cover or a mark, its name and who plays it. -->
+        <div v-if="isAudio && (player.full || small)" class="plm">
+            <img v-if="songArt" :src="songArt" alt="">
+            <Icon v-else name="music" />
+            <div>
+                <p>{{ songName }}</p>
+                <span v-if="songBy">{{ songBy }}</span>
+                <span v-if="player.full && player.list.length > 1">{{ songPlace }}</span>
+            </div>
+        </div>
+
+        <!-- The small size: the controls stand under the picture. They show while the pointer or the focus is there. -->
+        <div v-if="small" class="plw">
+            <p v-if="!isAudio" class="plt">{{ player.item.name }}</p>
+            <div class="plwb">
+                <input v-if="isVideo || isAudio" type="range" min="0" :max="length || 0" step="1" :value="now" :aria-label="t('c_personal.mdp_seek')" @input="seekTo($event.target.value)">
+                <div class="plb">
+                    <button type="button" class="pli" :aria-label="t('c_personal.ws_prev')" :title="t('c_personal.ws_prev')" @click="stepItem(-1)"><Icon name="previous" /></button>
+                    <button type="button" class="pli" :aria-label="player.playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play')" @click="toggle"><Icon :name="player.playing ? 'pause' : 'play'" /></button>
+                    <button type="button" class="pli" :aria-label="t('c_personal.ws_next')" :title="t('c_personal.ws_next')" @click="stepItem(1)"><Icon name="next" /></button>
+                    <button type="button" class="pli" :aria-label="t('c_personal.pl_big')" :title="t('c_personal.pl_big')" @click="setFull(true)"><Icon name="fullscreen" /></button>
+                    <button type="button" class="pli" :aria-label="t('c_personal.pl_edge')" :title="t('c_personal.pl_edge')" @click="putAway"><Icon name="chevron-right" /></button>
+                    <button type="button" class="pli" :aria-label="t('c_personal.md_close')" :title="t('c_personal.md_close')" @click="closePlayer"><Icon name="x" /></button>
+                </div>
+            </div>
         </div>
 
         <!-- One slim row of controls for the full size. A remote or a keyboard reaches every one. -->
@@ -624,8 +717,9 @@ onBeforeUnmount(() => {
                 <button type="button" class="pli" :aria-label="t('c_personal.mdp_fwd30')" :title="t('c_personal.mdp_fwd30')" @click="seek(30)"><Icon name="fast-forward" /></button>
                 <button type="button" class="pli" :aria-label="t('c_personal.ws_next')" :title="t('c_personal.ws_next')" @click="stepItem(1)"><Icon name="next" /></button>
                 <span class="plz"></span>
-                <button type="button" class="pli" :aria-pressed="muted" :aria-label="t('c_personal.mdp_mute')" :title="t('c_personal.mdp_mute')" @click="mute(!muted)"><Icon :name="muted ? 'mute' : 'volume'" /></button>
-                <input class="plv2" type="range" min="0" max="1" step="0.05" :value="muted ? 0 : volume" :aria-label="t('c_personal.mdp_volume')" @input="muted && mute(false); setVolume(Number($event.target.value))">
+                <button type="button" class="pli" :aria-pressed="silent" :aria-label="t('c_personal.mdp_mute')" :title="t('c_personal.mdp_mute')" @click="mute(!silent)"><Icon :name="silent ? 'mute' : 'volume'" /></button>
+                <input class="plv2" type="range" min="0" max="1" step="0.05" :value="silent ? 0 : loud" :aria-label="t('c_personal.mdp_volume')" @input="setVolume(Number($event.target.value))">
+                <button v-if="player.list.length > 1" type="button" class="pli" :aria-expanded="showList" :aria-label="t('c_personal.pl_list')" :title="t('c_personal.pl_list')" @click="openList"><Icon name="list-checks" /></button>
                 <button v-if="tracks.captions.length" type="button" class="pli" :aria-pressed="player.subs" :aria-label="t('c_personal.pl_subs')" :title="t('c_personal.pl_subs')" @click="subs(!player.subs)"><Icon name="captions" /></button>
                 <button v-if="canGrow()" type="button" class="pli" :aria-label="t('c_personal.mdp_full')" :title="t('c_personal.mdp_full')" @click="setFull(true)"><Icon name="fullscreen" /></button>
                 <button type="button" class="pli" :aria-label="t('c_personal.pl_small')" :title="t('c_personal.pl_small')" @click="goSmall"><Icon name="small-window" /></button>
@@ -633,12 +727,17 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <ol v-if="showList && !player.mini && !player.full" class="plq">
-            <li v-for="it in player.list.filter(i => !i.dir)" :key="it.path">
-                <button type="button" :aria-current="it.path === player.item.path" @click="player.item = it">{{ it.name }}</button>
-            </li>
-        </ol>
+        <div v-if="showList && player.full" ref="listBox" class="plq">
+            <button type="button" class="plqa" :aria-pressed="player.autoplay" @click="setAutoplay(!player.autoplay)">{{ t('c_personal.pl_autoplay') }}</button>
+            <ol>
+                <li v-for="it in player.list.filter(i => !i.dir)" :key="it.path">
+                    <button type="button" :aria-current="it.path === player.item.path" @click="player.item = it">{{ it.title || it.name }}</button>
+                </li>
+            </ol>
+        </div>
     </section>
+    <!-- The small player is behind the edge. This tab brings it back. -->
+    <button v-if="away" ref="tab" type="button" class="pltab" :class="place.side" :style="{ top: place.y + 'px' }" :aria-label="t('c_personal.pl_from_edge')" :title="t('c_personal.pl_from_edge')" @click="bringBack"><Icon :name="place.side === 'left' ? 'chevron-right' : 'chevron-left'" /></button>
     <NowPlaying />
 </template>
 
@@ -646,7 +745,27 @@ onBeforeUnmount(() => {
 /* Under the frame's header, above the touch bar (cga/frame.css) and above the note of the microphone, so its own buttons stay in reach. */
 .pl { position: fixed; z-index: 80; inset: calc(var(--frame-head-h, 4rem) + 0.75rem) 3rem calc(var(--frame-foot-h, 0rem) + 4.25rem); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-lg); }
-.pl.mini { inset-block: auto calc(var(--cmdbar-h, 3.5rem) + 2.5rem); inset-inline: calc(var(--shell-rail-w, 0rem) + 1.5rem) auto; width: min(26rem, 90vw); }
+.pl.mini { inset-block: auto calc(var(--cmdbar-h, 3.5rem) + 1rem); inset-inline: calc(var(--shell-rail-w, 0rem) + 1.5rem) auto; inline-size: min(24rem, 80vw); gap: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; }
+.pl.mini > * { pointer-events: auto; }
+.pl.mini video, .pl.mini > img, .pl.mini .plm { cursor: grab; touch-action: none; user-select: none; border-radius: 0.9rem; box-shadow: var(--shadow-lg); }
+.pl.mini video { flex: none; block-size: auto; aspect-ratio: auto 16 / 9; max-block-size: 45vh; background: var(--cc-black); }
+.pl.mini.moving :is(video, img, .plm) { cursor: grabbing; }
+.pl.mini.away { visibility: hidden; }
+.plw { margin-block-start: 0.35rem; }
+.plw .plt, .plwb { border-radius: 0.9rem; background: color-mix(in oklch, var(--cc-black) 85%, transparent); color: var(--cc-white); transition: opacity 0.15s; }
+.plw .plt { margin: 0 0 0.25rem; padding: 0.2rem 0.75rem; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plwb { padding: 0.15rem 0.5rem; }
+.plwb input { display: block; inline-size: 100%; block-size: 1rem; }
+.pl.mini .plb { flex-wrap: nowrap; gap: 0; justify-content: space-between; }
+.pl.mini .plb button { min-height: 2.5rem; min-width: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--cc-white); }
+.pl.mini .plb button:hover { background: color-mix(in oklch, var(--cc-white) 18%, transparent); }
+/* Out of use, only the picture stays. The name comes for a moment with a new item, the controls with the pointer or the focus. */
+.pl.mini:not(:hover, .touched, :has(:focus-visible)) .plwb, .pl.mini:not(:hover, .fresh, :has(:focus-visible)) .plw .plt { opacity: 0; }
+.pl.mini:not(:hover, .touched, :has(:focus-visible)) .plw, .pl.mini.moving .plw { pointer-events: none; }
+.pltab { position: fixed; z-index: 80; display: grid; place-items: center; inline-size: 2.75rem; block-size: 5.5rem; border: 1px solid color-mix(in oklch, var(--cc-white) 25%, transparent); background: color-mix(in oklch, var(--cc-black) 85%, transparent); color: var(--cc-white); cursor: pointer; }
+.pltab.left { left: 0; border-radius: 0 0.9rem 0.9rem 0; }
+.pltab.right { right: 0; border-radius: 0.9rem 0 0 0.9rem; }
+.pltab:focus-visible { outline: 3px solid var(--cc-gold-400); outline-offset: 2px; }
 /* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */
 .pl.tucked { inset-block: auto 0; inset-inline: 0 auto; width: 0; height: 0; padding: 0; border: 0; box-shadow: none; overflow: hidden; }
 .pl.full { inset: 0; z-index: 200; border-radius: 0; border: 0; padding: 0; gap: 0; background: var(--cc-black); color: var(--cc-white); }
@@ -670,14 +789,20 @@ onBeforeUnmount(() => {
 .pl.full .plo button { min-height: 4rem; padding: 0.5rem 1.6rem; font-size: 1.35rem; border: 2px solid var(--cc-white); background: var(--cc-gray-950); color: var(--cc-white); }
 .pl.full .plo button.main { background: var(--cc-white); color: var(--cc-black); }
 .pl.full .ple { position: absolute; z-index: 2; inset-block: 1rem auto; inset-inline: 1rem auto; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--cc-black); color: var(--status-danger-fg); }
-.pl video, .pl img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-.pl.mini video, .pl.mini img { flex: none; max-height: 14rem; }
+.pl video, .pl > img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .pl audio { width: 100%; }
 .plr p { margin: 0 0 0.5rem; }
 .plb .frame-icon-btn { padding-inline: 0.6rem; min-width: 2.6rem; justify-content: center; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
 .plm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 2rem 9rem; text-align: center; }
 .plm :deep(svg) { inline-size: min(9rem, 20vh); block-size: min(9rem, 20vh); color: var(--cc-gold-400); }
+.plm img { inline-size: min(20rem, 45vh); block-size: min(20rem, 45vh); object-fit: cover; border-radius: 1rem; }
+.plm span { display: block; }
+.pl.mini .plm { flex: none; flex-direction: row; justify-content: flex-start; gap: 0.75rem; padding: 0.6rem 0.9rem; text-align: start; background: var(--cc-gray-900); color: var(--cc-white); outline: 1px solid color-mix(in oklch, var(--cc-white) 25%, transparent); }
+.pl.mini .plm > div { min-inline-size: 0; }
+.pl.mini .plm :deep(svg), .pl.mini .plm img { flex: none; inline-size: 3rem; block-size: 3rem; border-radius: 0.5rem; }
+.pl.mini .plm p { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl.mini .plm span { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plm p { margin: 0; font-size: clamp(1.6rem, 4vw, 3.2rem); font-weight: 700; overflow-wrap: anywhere; }
 .plm span { font-size: 1.35rem; color: var(--cc-gray-300); font-variant-numeric: tabular-nums; }
 .plf { position: absolute; z-index: 1; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.15rem; padding: 2.5rem 1.25rem 0.6rem; background: linear-gradient(to top, color-mix(in oklch, var(--cc-black) 88%, transparent), transparent); transition: opacity 0.2s; }
@@ -705,9 +830,13 @@ onBeforeUnmount(() => {
 .plg progress { width: 100%; height: 1rem; }
 .plg button { align-self: flex-start; min-height: 2.8rem; padding: 0.4rem 1rem; border-radius: 0.6rem; border: 1px solid var(--gov-border-strong, currentColor); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .pl.full .plg { margin: auto; max-width: 40rem; font-size: 1.35rem; border-color: var(--cc-white); }
-.plq { max-height: 30%; overflow-y: auto; margin: 0; }
-.plq button { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0.35rem; text-align: start; }
-.plq button[aria-current="true"] { font-weight: 700; text-decoration: underline; }
+.plq { position: absolute; z-index: 2; inset-block: 1rem 8.5rem; inset-inline: auto 1rem; inline-size: min(26rem, 90vw); overflow-y: auto; padding: 0.75rem; border-radius: 1rem; background: color-mix(in oklch, var(--cc-black) 88%, transparent); }
+.plq ol { margin: 0; padding: 0; list-style: none; }
+.plq button { inline-size: 100%; min-height: 2.6rem; padding: 0.35rem 0.6rem; border: 0; border-radius: 0.6rem; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.plq button:hover { background: color-mix(in oklch, var(--cc-white) 14%, transparent); }
+.plq button[aria-current="true"] { font-weight: 700; color: var(--cc-gold-400); }
+.plq .plqa { margin-block-end: 0.5rem; border: 1px solid var(--cc-white); text-align: center; }
+.plq .plqa[aria-pressed="true"] { background: var(--cc-white); color: var(--cc-black); }
 </style>
 <style>
 html[data-film] :is(.app-header, .frame-spaces) { visibility: hidden; }

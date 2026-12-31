@@ -426,8 +426,52 @@ def volume_keys(user, codes):
     if turn or (step and mute):
         mute = not mute
         pactl(user, "set-sink-mute", "@DEFAULT_SINK@", "1" if mute else "0")
-    write_file(os.path.join(DIR, "level.json"), json.dumps({"volume": level, "mute": mute, "at": time.time()}), 0o644)
+    level_write(level, mute, time.time())
     return level, mute
+
+
+def level_write(level, mute, at):
+    write_file(os.path.join(DIR, "level.json"), json.dumps({"volume": level, "mute": mute, "at": at}), 0o644)
+
+
+def level_ask(user, ask):
+    """Sets the level that the volume line of the player asked for. Anything else in the file is left alone."""
+    volume, mute = (ask or {}).get("volume"), (ask or {}).get("mute")
+    if type(volume) is not int or type(mute) is not bool:
+        return False
+    volume = max(0, min(100, volume))
+    pactl(user, "set-sink-volume", "@DEFAULT_SINK@", "%d%%" % volume)
+    pactl(user, "set-sink-mute", "@DEFAULT_SINK@", "1" if mute else "0")
+    level_write(volume, mute, time.time())
+    return True
+
+
+def level_seen(sound):
+    """The page reads the level from level.json. A level that changed in another way goes there too, with no fresh mark."""
+    if sound.get("volume") is None:
+        return
+    now = read_json(os.path.join(DIR, "level.json")) or {}
+    if time.time() - now.get("at", 0) > 2 and (now.get("volume"), now.get("mute")) != (sound["volume"], bool(sound["mute"])):
+        level_write(sound["volume"], bool(sound["mute"]), 0)
+
+
+def listen_level():
+    """Hears the volume line of the player. One look at the time of one file, four times in a second."""
+    path, last = os.path.join(DIR, "level-ask.json"), None
+    while True:
+        try:
+            try:
+                now = os.stat(path).st_mtime_ns
+            except OSError:
+                now = 0
+            if last is not None and now != last:
+                user = account()
+                if user is not None:
+                    level_ask(user, read_json(path))
+            last = now
+        except Exception as error:  # the line must go on working
+            print("box_control: volume line: %s" % error, file=sys.stderr)
+        time.sleep(0.25)
 
 
 def listen_keys():
@@ -712,6 +756,7 @@ def look():
     seen = {"at": int(time.time()), "done": done, "remote_login": login_state(user), "sound": sound_state(user),
             "voice": voice_state(user), "network": network_state()}
     write_file(os.path.join(DIR, "seen.json"), json.dumps(seen), 0o644)
+    level_seen(seen["sound"])
     try:
         mic_first(user)  # it takes some seconds, so the app gets its answer first
     except Exception as error:
@@ -778,6 +823,7 @@ def main():
         look()
         return 0
     threading.Thread(target=listen_keys, daemon=True).start()
+    threading.Thread(target=listen_level, daemon=True).start()
     last = None
     while True:
         try:

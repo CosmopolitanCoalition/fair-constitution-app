@@ -7,6 +7,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
+import { takeLevel } from '@/lib/boxVolume.js';
 
 const { t } = useI18n({ useScope: 'global' });
 const FRESH = 1.5; // seconds
@@ -21,6 +22,7 @@ async function read() {
         const j = r.ok ? await r.json() : null;
         if (j && j.age !== null && j.age <= FRESH) {
             shown.value = j;
+            takeLevel(j);
             clearTimeout(hide);
             hide = setTimeout(() => { shown.value = null; }, 1800);
         }

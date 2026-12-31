@@ -425,6 +425,10 @@ class MusicLibraryTest extends TestCase
         // The display reports where it is. A report does not move the version, so the display does not jump back.
         $this->postJson('/workspace/music/queue/report', ['position' => 0, 'state' => 'playing'])->assertOk();
         $this->getJson('/workspace/music/queue?room=screen')->assertJsonPath('position', 0)->assertJsonPath('version', $v + 3);
+        // It reports its level too, and "louder" starts from there.
+        $this->postJson('/workspace/music/queue/report', ['position' => 0, 'state' => 'playing', 'volume' => 25])->assertOk();
+        $this->postJson('/workspace/music/control', ['action' => 'volume_up', 'where' => 'porch'])->assertOk();
+        $this->getJson('/workspace/music/queue?room=screen')->assertJsonPath('volume', 35);
 
         // A place that is no room, no speaker and not this screen is named in the answer.
         $this->postJson('/workspace/music/play', ['tracks' => $tracks, 'where' => 'garage'])->assertStatus(422)->assertJsonPath('message', 'I do not know a room called garage.');

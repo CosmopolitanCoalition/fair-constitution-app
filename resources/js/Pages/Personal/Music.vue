@@ -5,14 +5,13 @@
  * The library is the sound files of the person's media folder, described by the tags read from
  * each file. The person searches their own music and the music their household shares with them,
  * keeps playlists and shares one with a household, names rooms and the speaker in each, and plays
- * a list in a room. A room with no speaker plays on this screen. The player of this screen has a
- * full-screen view and a choice of sound track when a file holds several.
+ * a list in a room. A room with no speaker plays on this screen, in the one player of the app.
  *
  * Lane R1 redesign: a lean-back page for a TV as well as a phone. One head; the player and the
  * controls first; then search, playlists, rooms and the library, each a card of rows with a large
  * Play at the row end. The arrow keys of a TV reach every button (lib/tvFocus.js).
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
@@ -33,7 +32,7 @@ const open = ref(null), newList = ref('');
 const roomForm = ref({ id: null, name: '', speaker_id: '', household_id: '' });
 const where = ref('');
 const screen = ref({ tracks: [], position: 0, state: 'stopped', volume: null, version: 0 });
-const player = ref(null);
+const player = ref(null), ready = ref(false);
 const canChange = computed(() => st.value.can_change !== false);
 const places = computed(() => [{ value: '', label: t('c_personal.mus_this_screen') }, ...st.value.rooms.map(r => ({ value: r.name, label: r.name }))]);
 
@@ -102,8 +101,8 @@ async function readScreen() {
         if (j.version !== screen.value.version) screen.value = j;
     } catch { /* keep what plays */ }
 }
-async function report({ position, state }) {
-    try { await csrfFetch('/workspace/music/queue/report', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify({ position, state }) }); } catch { /* the next read puts it right */ }
+async function report({ position, state, volume = null }) {
+    try { await csrfFetch('/workspace/music/queue/report', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify({ position, state, ...(volume === null ? {} : { volume }) }) }); } catch { /* the next read puts it right */ }
 }
 const fmt = s => (s ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
 const scanWord = s => t(`c_personal.mus_scan_${s}`);
@@ -126,6 +125,8 @@ const voiceLines = computed(() => {
 onMounted(async () => {
     await load();
     await readScreen();
+    await nextTick();
+    ready.value = true;
     timer = setInterval(readScreen, 3000);
     // Sent here by a spoken "play it" for a room with no speaker: the player opens in full screen.
     if (new URLSearchParams(window.location.search).get('play') === 'screen' && screen.value.tracks.length) player.value?.setFull(true);
@@ -147,7 +148,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
         <section class="frame-card" aria-labelledby="mus-now">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="music" size="sm" /></span><h2 id="mus-now">{{ t('c_personal.mus_now_title') }}</h2></div>
-            <MusicPlayer ref="player" :tracks="screen.tracks" :position="screen.position" :state="screen.state" :volume="screen.volume" :version="screen.version" :can-change="canChange" @report="report" />
+            <MusicPlayer ref="player" :tracks="screen.tracks" :position="screen.position" :state="screen.state" :volume="screen.volume" :version="screen.version" :ready="ready" :can-change="canChange" @report="report" />
         </section>
 
         <section class="frame-card" aria-labelledby="mus-where">

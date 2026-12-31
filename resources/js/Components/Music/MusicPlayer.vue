@@ -1,17 +1,19 @@
 <script setup>
 /**
- * Lane music-library (W-0621, W-0554): the music player of this screen.
+ * Lane music-library (W-0621, W-0554): what plays from the queue of this screen, on the Music page.
  *
- * It plays the queue of this screen. The queue comes from the server, so a spoken "next" or
- * "pause" reaches this player too: the page reads the queue again and passes the new state in.
- * The player has a full-screen view with large controls for a remote or a keyboard.
- * When a file holds several sound tracks, the person chooses one. A browser that cannot switch
- * the sound tracks of a file plays the first one and says so.
+ * The sound comes from the one player of the app (Components/Jarvis/Player.vue), so a song has the same controls
+ * as a film: full size, small size, the list, the remote. It plays on when the person leaves this page.
+ * The queue comes from the server, so a spoken "next" or "pause" reaches the player too: the page reads the
+ * queue again and passes the new state in, and this part gives it to the player.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
-import { setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
+import Icon from '@/Components/Ui/Icon.vue';
+import { playItem, player } from '@/lib/player';
+import { sayToPage } from '@/lib/spokenAct';
+import { queueCommand, queueItems } from '@/lib/musicQueue.js';
 
 const props = defineProps({
     tracks: { type: Array, default: () => [] },
@@ -20,147 +22,77 @@ const props = defineProps({
     volume: { type: Number, default: null },
     version: { type: Number, default: 0 },
     canChange: { type: Boolean, default: true },
+    /** False until the page has read the queue one time. */
+    ready: { type: Boolean, default: true },
 });
 const emit = defineEmits(['report']);
 const { t } = useI18n();
 
-const root = ref(null), el = ref(null), playBtn = ref(null);
-const at = ref(0), full = ref(false), playing = ref(false), level = ref(0.6);
-const inside = ref([]), pick = ref(0), noSwitch = ref(false);
+const items = computed(() => queueItems(props.tracks));
+// The song of this queue that the player has now, or null.
+const mine = computed(() => items.value.find(i => i.path === player.item?.path) || null);
+const at = computed(() => mine.value?.place ?? Math.max(0, Math.min(props.tracks.length - 1, props.position)));
 const now = computed(() => props.tracks[at.value] || null);
 const audible = computed(() => !!now.value && !now.value.hidden && !!now.value.src);
-
+const playing = computed(() => !!mine.value && player.playing);
+// A browser that cannot switch the sound tracks of a file plays the first one, and the page says so.
+const noSwitch = computed(() => (now.value?.audio_streams || 1) > 1 && !('audioTracks' in HTMLMediaElement.prototype));
 const fmt = s => (s ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
 
-/* The server state wins when it changes: a spoken command or another page moved the queue. */
+function start(place) {
+    const item = items.value.find(i => i.place >= place) || items.value[0];
+    if (item) playItem(item, items.value);
+}
+function toggle() { if (mine.value) sayToPage('player', playing.value ? 'pause' : 'resume'); else start(at.value); }
+function go(n) { if (mine.value) sayToPage('player', n > 0 ? 'next' : 'previous'); else start(Math.max(0, at.value + n)); }
+function setFull(on) { if (!mine.value) start(at.value); else sayToPage('player', on ? 'full' : 'small'); }
+
+/* A new version of the queue is a command: a spoken one, or one of another page. */
+let before = null;
 watch(() => props.version, () => {
-    at.value = Math.max(0, Math.min(props.tracks.length - 1, props.position));
-    if (props.volume !== null) setLevel(props.volume / 100, false);
-    nextTick(() => { if (props.state === 'playing') start(); else el.value?.pause(); });
+    const what = queueCommand(before, { state: props.state, volume: props.volume, position: props.position }, mine.value, items.value);
+    before = props.ready ? { volume: props.volume } : null;
+    if (what.volume !== null) sayToPage('player', `volume:${what.volume}`);
+    if (what.act === 'start') start(props.position);
+    else if (what.act) { player.list = items.value; sayToPage('player', what.act); }
+    else if (mine.value) report();
 }, { immediate: true });
+watch(() => props.ready, () => { before ??= { volume: props.volume }; });
 
-function start() { if (audible.value) el.value?.play?.()?.catch(() => {}); }
-function toggle() { if (!el.value) return; if (el.value.paused) start(); else el.value.pause(); }
-function go(n) {
-    const next = at.value + n;
-    if (next < 0 || next >= props.tracks.length) return;
-    at.value = next;
-    report('playing');
-    nextTick(start);
+/* The node hears what plays now, so a spoken "next" or "louder" starts from the right place. */
+let timer = null;
+function report() {
+    if (!props.canChange || !mine.value) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (mine.value) emit('report', { position: mine.value.place, state: player.playing ? 'playing' : 'paused', volume: player.level }); }, 300);
 }
-function setLevel(v, keep = true) {
-    level.value = Math.max(0, Math.min(1, v));
-    if (el.value) el.value.volume = level.value;
-    if (keep) report(playing.value ? 'playing' : 'paused');
-}
-/* Lane display (W-0730): the play and pause buttons of a headset, and the media controls of the system.
-   They act on the player that started last, so this player takes them each time it starts. */
-let unwire = null;
-function onPlay() {
-    playing.value = true;
-    const hands = { play: start, pause: () => el.value?.pause(), stop: () => el.value?.pause(), next: () => go(1), previous: () => go(-1),
-        seekBy: s => { if (el.value) el.value.currentTime = Math.max(0, el.value.currentTime + s); }, seekTo: s => { if (el.value) el.value.currentTime = s; } };
-    if (unwire) unwire.take(); else unwire = wireMediaSession(navigator, hands);
-    showOnSession(navigator, window.MediaMetadata, now.value);
-    setSessionState(navigator, true);
-    report('playing');
-}
-function onPause() {
-    playing.value = false;
-    if (unwire?.holds()) setSessionState(navigator, false);
-    report('paused');
-}
-function report(state) { if (props.canChange) emit('report', { position: at.value, state }); }
-const ended = () => { if (at.value + 1 < props.tracks.length) go(1); else { playing.value = false; report('stopped'); } };
-
-/* The sound tracks inside one file. Only some browsers can switch them. */
-function readInside() {
-    inside.value = []; pick.value = 0; noSwitch.value = false;
-    if (el.value) el.value.volume = level.value;
-    const want = now.value?.audio_streams || 1;
-    const list = el.value?.audioTracks;
-    if (list && list.length > 1) {
-        for (let i = 0; i < list.length; i++) {
-            inside.value.push({ i, label: list[i].label || list[i].language || t('c_personal.mus_sound_n', { n: i + 1 }) });
-            if (list[i].enabled) pick.value = i;
-        }
-    } else if (want > 1) noSwitch.value = true;
-}
-function useInside(i) {
-    const list = el.value?.audioTracks;
-    pick.value = Number(i);
-    if (list) for (let n = 0; n < list.length; n++) list[n].enabled = n === pick.value;
-}
-
-/* Full screen: the player covers the display, and the browser's own full screen is asked for too. */
-function setFull(on) {
-    full.value = on;
-    if (on) {
-        root.value?.requestFullscreen?.()?.catch(() => {});
-        nextTick(() => playBtn.value?.$el?.focus?.());
-    } else if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
-}
-const onFullChange = () => { if (!document.fullscreenElement && full.value) full.value = false; };
-function onKey(e) {
-    if (e.defaultPrevented) return;
-    // A media key acts on one player: the one that started last. Before its first start, this player takes a key only while no other player shows an item.
-    if (e.key.startsWith('Media') ? (unwire ? !unwire.holds() : !!navigator.mediaSession?.metadata) : !full.value) return;
-    const keys = {
-        ' ': toggle, MediaPlayPause: toggle, MediaPlay: start, MediaPause: () => el.value?.pause(), MediaStop: () => el.value?.pause(), MediaTrackNext: () => go(1), MediaTrackPrevious: () => go(-1),
-        ArrowRight: () => go(1), ArrowLeft: () => go(-1), ArrowUp: () => setLevel(level.value + 0.1), ArrowDown: () => setLevel(level.value - 0.1),
-        Escape: () => setFull(false), BrowserBack: () => setFull(false),
-    };
-    if (!keys[e.key] || (e.target.tagName === 'SELECT' && e.key.startsWith('Arrow'))) return;
-    e.preventDefault();
-    keys[e.key]();
-}
-onMounted(() => { document.addEventListener('fullscreenchange', onFullChange); window.addEventListener('keydown', onKey, true); });
-onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', onFullChange); window.removeEventListener('keydown', onKey, true); unwire?.(); });
+watch(() => [mine.value?.path, player.playing, player.level], report);
+watch(mine, (is, was) => { if (was && !is && props.canChange) emit('report', { position: was.place, state: 'stopped' }); });
+onBeforeUnmount(() => clearTimeout(timer));
 defineExpose({ setFull });
 </script>
 
 <template>
-    <section ref="root" class="mus-player" :class="{ full }" :aria-label="t('c_personal.mus_player')">
+    <section class="mus-player" :aria-label="t('c_personal.mus_player')">
         <p v-if="!tracks.length" class="muted">{{ t('c_personal.mus_queue_empty') }}</p>
         <template v-else>
-            <div class="mus-now">
-                <p class="mus-title">{{ audible ? now.title : t('c_personal.mus_hidden') }}</p>
-                <p v-if="audible && (now.artist || now.album)" class="mus-sub">{{ [now.artist, now.album].filter(Boolean).join(' · ') }}</p>
-                <p class="muted">{{ t('c_personal.mus_of', { n: at + 1, total: tracks.length }) }}<template v-if="audible && now.duration"> · {{ fmt(now.duration) }}</template></p>
-            </div>
-            <audio v-if="audible" ref="el" :key="now.id" :src="now.src" :aria-label="now.title" :controls="!full" preload="auto"
-                @loadedmetadata="readInside" @ended="ended" @play="onPlay" @pause="onPause"></audio>
+            <p class="mus-title">{{ audible ? now.title : t('c_personal.mus_hidden') }}</p>
+            <p v-if="audible && (now.artist || now.album)" class="mus-sub">{{ [now.artist, now.album].filter(Boolean).join(' · ') }}</p>
+            <p class="muted">{{ t('c_personal.mus_of', { n: at + 1, total: tracks.length }) }}<template v-if="audible && now.duration"> · {{ fmt(now.duration) }}</template></p>
             <div class="mus-controls cluster">
-                <Btn variant="secondary" :disabled="at === 0" @click="go(-1)">{{ t('c_personal.mus_prev') }}</Btn>
-                <Btn ref="playBtn" variant="primary" :disabled="!audible" @click="toggle">{{ playing ? t('c_personal.mus_pause') : t('c_personal.mus_play') }}</Btn>
-                <Btn variant="secondary" :disabled="at + 1 >= tracks.length" @click="go(1)">{{ t('c_personal.mus_next') }}</Btn>
-                <label class="mus-vol">{{ t('c_personal.mus_volume') }}
-                    <input type="range" min="0" max="100" :value="Math.round(level * 100)" @change="setLevel($event.target.value / 100)">
-                </label>
-                <Btn variant="secondary" @click="setFull(!full)">{{ full ? t('c_personal.mus_full_leave') : t('c_personal.mus_full') }}</Btn>
+                <Btn variant="secondary" :disabled="at === 0" @click="go(-1)"><Icon name="previous" size="sm" />{{ t('c_personal.mus_prev') }}</Btn>
+                <Btn variant="primary" :disabled="!items.length" @click="toggle"><Icon :name="playing ? 'pause' : 'play'" size="sm" />{{ playing ? t('c_personal.mus_pause') : t('c_personal.mus_play') }}</Btn>
+                <Btn variant="secondary" :disabled="at + 1 >= tracks.length" @click="go(1)"><Icon name="next" size="sm" />{{ t('c_personal.mus_next') }}</Btn>
+                <Btn variant="secondary" :disabled="!items.length" @click="setFull(true)"><Icon name="fullscreen" size="sm" />{{ t('c_personal.mus_full') }}</Btn>
             </div>
-            <label v-if="inside.length" class="mus-sound">{{ t('c_personal.mus_sound_track') }}
-                <select class="select" :value="pick" @change="useInside($event.target.value)">
-                    <option v-for="a in inside" :key="a.i" :value="a.i">{{ a.label }}</option>
-                </select>
-            </label>
-            <p v-else-if="noSwitch" class="muted">{{ t('c_personal.mus_sound_no_switch', { n: now.audio_streams }) }}</p>
-            <div v-if="full" tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="mus-up"><ol>
-                <li v-for="(tr, i) in tracks" :key="i" :aria-current="i === at ? 'true' : undefined">{{ tr.hidden ? t('c_personal.mus_hidden') : tr.title }}</li>
-            </ol></div>
+            <p v-if="noSwitch" class="muted">{{ t('c_personal.mus_sound_no_switch', { n: now.audio_streams }) }}</p>
         </template>
     </section>
 </template>
 
 <style scoped>
 .mus-player { padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--gov-border-strong, currentColor); }
-.mus-player.full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem;
-    background: var(--gov-surface); color: var(--gov-fg); border: 0; border-radius: 0; font-size: 1.5rem; overflow: auto; }
-.mus-player.full .btn { font-size: 1.4rem; min-height: 3.5rem; min-width: 6rem; }
 .mus-title { font-size: 1.4em; font-weight: 700; margin: 0; }
 .mus-sub { margin: 0.25rem 0; }
 .mus-controls { flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
-.mus-vol, .mus-sound { display: inline-flex; gap: 0.5rem; align-items: center; }
-.mus-up { max-height: 30vh; overflow: auto; }
-.mus-up li[aria-current="true"] { font-weight: 700; }
 </style>

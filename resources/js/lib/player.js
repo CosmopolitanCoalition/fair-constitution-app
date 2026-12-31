@@ -9,6 +9,8 @@ export const player = reactive({
     item: null, list: [], mini: false, subs: false, autoplay: localStorage.getItem('jv_autoplay') !== '0',
     // Full screen mode with large controls, and whether sound is playing now.
     full: false, playing: false,
+    // The volume that a person hears now, 0 to 100 (Player.vue keeps it).
+    level: null,
     // Where sound plays and the track choices of the person. Filled by loadSound().
     sound: { loaded: false, connected: false, canChange: true, speakers: [], output: SCREEN, outputName: null, audio: null, cap: null },
     // What the chosen speaker plays now: { name, state, title, volume }, or null.
@@ -26,8 +28,8 @@ export function playItem(item, siblings = [], startAt = null) {
     player.startAt = item && (startAt !== null || again) ? { path: item.path, at: Number(startAt) || 0 } : null;
     player.item = item;
     player.mini = false;
-    // A film opens over the whole screen.
-    player.full = item?.kind === 'video';
+    // A film and a song open over the whole screen.
+    player.full = item?.kind === 'video' || item?.kind === 'audio';
 }
 /** The item after the one that is open, or null at the end of the list. */
 export function nextItem() {

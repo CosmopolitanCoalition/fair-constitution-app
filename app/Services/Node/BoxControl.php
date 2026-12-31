@@ -48,6 +48,19 @@ class BoxControl
             : ['volume' => null, 'mute' => false, 'age' => null];
     }
 
+    /** Asks the helper for a level now: the volume line of the player on the box's own screen. The helper looks four times in a second. */
+    public function askLevel(int $volume, bool $mute): bool
+    {
+        $dir = rtrim((string) config('box_control.dir'), '/');
+        $new = $dir.'/.level.'.Str::random(12);
+        if (is_dir($dir) && @file_put_contents($new, (string) json_encode(['volume' => max(0, min(100, $volume)), 'mute' => $mute])) !== false && @rename($new, $dir.'/level-ask.json')) {
+            return true;
+        }
+        @unlink($new);
+
+        return false;
+    }
+
     /**
      * What the pages show.
      *

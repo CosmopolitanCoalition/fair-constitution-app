@@ -132,6 +132,15 @@ class BoxControlController extends Controller
         return response()->json($this->box->level())->header('Cache-Control', 'no-store');
     }
 
+    /** The volume line of the player on the box's own screen sets the volume of the box, as the volume keys of its remote do. A signed-in person at home only. */
+    public function setLevel(Request $r): JsonResponse
+    {
+        abort_unless($r->user() !== null && StartPointAccess::local($r), 403);
+        $d = $r->validate(['volume' => ['required', 'integer', 'between:0,100'], 'mute' => ['required', 'boolean']]);
+
+        return response()->json(['asked' => $this->box->askLevel((int) $d['volume'], (bool) $d['mute'])]);
+    }
+
     /** The owner turns the listening of this box on or off. Only a signed-in owner: what is said to the box runs as that person. */
     public function voice(Request $r): JsonResponse
     {

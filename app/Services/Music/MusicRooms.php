@@ -344,7 +344,7 @@ class MusicRooms
     }
 
     /** The display reports what it plays now, so a spoken "next" starts from the right place. */
-    public function report(string $viewerId, int $position, string $state): ?string
+    public function report(string $viewerId, int $position, string $state, ?int $volume = null): ?string
     {
         if (! $this->ready() || ! in_array($state, ['playing', 'paused', 'stopped'], true)) {
             return __('That is not a state of the player.');
@@ -355,7 +355,9 @@ class MusicRooms
             return __('Nothing is playing on this screen.');
         }
         $count = count((array) json_decode((string) $row->items, true));
-        DB::table(self::QUEUES)->where('id', $row->id)->update(['position' => max(0, min(max(0, $count - 1), $position)), 'state' => $state, 'updated_at' => now()]);
+        DB::table(self::QUEUES)->where('id', $row->id)->update(['position' => max(0, min(max(0, $count - 1), $position)), 'state' => $state, 'updated_at' => now()]
+            // A spoken "louder" starts from the level that the screen has now.
+            + ($volume !== null ? ['volume' => max(0, min(100, $volume))] : []));
 
         return null;
     }

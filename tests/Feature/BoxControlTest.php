@@ -387,6 +387,19 @@ class BoxControlTest extends TestCase
         $this->assertSame(30, $this->asked()['sound']['volume']);
     }
 
+    public function test_the_volume_line_of_the_player_sets_the_box_for_a_signed_in_person_at_home_only(): void
+    {
+        $this->helper();
+        $file = rtrim((string) config('box_control.dir'), '/').'/level-ask.json';
+        $this->postJson(self::URL.'/level', ['volume' => 55, 'mute' => false])->assertForbidden();
+        $this->actingAs($this->person(false));
+        $this->postJson(self::URL.'/level', ['volume' => 55, 'mute' => false], self::OUTSIDE)->assertForbidden();
+        $this->postJson(self::URL.'/level', ['volume' => 101, 'mute' => false])->assertStatus(422);
+        $this->assertFileDoesNotExist($file);
+        $this->postJson(self::URL.'/level', ['volume' => 55, 'mute' => false])->assertOk()->assertJsonPath('asked', true);
+        $this->assertSame(['volume' => 55, 'mute' => false], json_decode((string) file_get_contents($file), true));
+    }
+
     public function test_a_guest_is_refused_when_the_box_has_an_account(): void
     {
         $this->helper();

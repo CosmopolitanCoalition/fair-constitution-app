@@ -26054,10 +26054,6 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "mus_full_leave": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "mus_guest": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
@@ -26271,19 +26267,11 @@
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
-  "mus_sound_n": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
   "mus_sound_no_switch": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
   "mus_sound_settings": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "mus_sound_track": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },
@@ -26300,10 +26288,6 @@
     "provider": "plan:claude-sonnet-5-6"
   },
   "mus_voice_title": {
-    "status": "machine",
-    "provider": "plan:claude-sonnet-5-6"
-  },
-  "mus_volume": {
     "status": "machine",
     "provider": "plan:claude-sonnet-5-6"
   },

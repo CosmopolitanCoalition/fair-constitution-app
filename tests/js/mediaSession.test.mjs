@@ -100,9 +100,9 @@ test('the headset buttons act on the player that started last, and go back when 
     assert.deepEqual(Object.keys(nav.handlers), []);
     assert.deepEqual([nav.mediaSession.metadata, nav.mediaSession.playbackState], [null, 'none']);
     const vue = readFileSync(new URL('../../resources/js/Components/Music/MusicPlayer.vue', import.meta.url), 'utf8');
-    assert.match(vue, /@play="onPlay" @pause="onPause"/);
-    assert.match(vue, /unwire\.take\(\); else unwire = wireMediaSession\(navigator, hands\)/);
-    assert.match(vue, /MediaPlay: start, MediaPause:/);
+    // Since 2026-12-31 the Music page has no player of its own: its songs play in the one player, which holds the buttons.
+    assert.doesNotMatch(vue, /<audio|wireMediaSession/);
+    assert.match(vue, /playItem\(item, items\.value\)/);
     assert.match(readFileSync(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8').split('function onPlay() {')[1].split('\n}')[0], /unwireSession\.take\?\.\(\);/);
 });
 

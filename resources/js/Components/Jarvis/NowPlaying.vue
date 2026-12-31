@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The now-playing strip of the display. It shows what plays while you use other screens:
- * a sound file of this screen that is in the small size, or what the chosen speaker plays.
+ * what the chosen speaker plays. A song that plays on this screen has the small player.
  * Pause, play and next are on the strip. Opening it brings the player back.
  *
  * Lane R2: the strip stands at the inline end, clear of the rail and of the touch bar
@@ -19,8 +19,8 @@ const { t } = useI18n();
 const page = usePage();
 let timer = null;
 
-// A sound file of this screen in the small size.
-const local = computed(() => (player.item?.kind === 'audio' && player.mini && !player.full ? player.item : null));
+// A sound file that this screen sent to a speaker, in the small size. One that plays here is in the small player itself.
+const local = computed(() => (player.item?.kind === 'audio' && !player.item.here && onSpeaker() && player.mini && !player.full ? player.item : null));
 // What the chosen speaker plays, when this screen does not show its own strip.
 const speaker = computed(() => (!local.value && onSpeaker() && player.remote && (player.remote.title || ['playing', 'paused'].includes(player.remote.state)) ? player.remote : null));
 const title = computed(() => local.value?.name || speaker.value?.title || t('c_personal.mdp_strip_unknown'));
@@ -39,7 +39,7 @@ async function next() {
     await speakerAct('next');
     setTimeout(loadNow, 1500);
 }
-const open = () => sayToPage('player', 'big');
+const open = () => sayToPage('player', 'full');
 
 onMounted(() => {
     if (!page.props.auth?.user) return;

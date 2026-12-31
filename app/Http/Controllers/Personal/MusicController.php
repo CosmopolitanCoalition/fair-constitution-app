@@ -256,8 +256,9 @@ class MusicController extends Controller
     public function report(Request $request): JsonResponse
     {
         DisplaySession::refuseGuestWrite($request);
-        $data = $request->validate(['position' => ['required', 'integer', 'min:0', 'max:100000'], 'state' => ['required', Rule::in(['playing', 'paused', 'stopped'])]]);
-        $said = $this->rooms->report((string) $request->user()->id, (int) $data['position'], (string) $data['state']);
+        $data = $request->validate(['position' => ['required', 'integer', 'min:0', 'max:100000'], 'state' => ['required', Rule::in(['playing', 'paused', 'stopped'])],
+            'volume' => ['sometimes', 'nullable', 'integer', 'between:0,100']]);
+        $said = $this->rooms->report((string) $request->user()->id, (int) $data['position'], (string) $data['state'], isset($data['volume']) ? (int) $data['volume'] : null);
         abort_if($said !== null, 422, (string) $said);
 
         return response()->json(['ok' => true]);

@@ -396,6 +396,16 @@ class VolumeKeys(unittest.TestCase):
     def event(self, code, value, kind=1):
         return self.bc.KEY_EVENT.pack(0, 0, kind, code, value)
 
+    def test_the_volume_line_of_the_player_sets_the_box_and_nothing_else_in_the_file_does(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(self.bc, "DIR", d), mock.patch.object(self.bc, "pactl", lambda user, *a: calls.append(a)):
+            self.assertTrue(self.bc.level_ask(None, {"volume": 130, "mute": False}))
+            self.assertEqual(calls, [("set-sink-volume", "@DEFAULT_SINK@", "100%"), ("set-sink-mute", "@DEFAULT_SINK@", "0")])
+            self.assertEqual(self.bc.read_json(os.path.join(d, "level.json"))["volume"], 100)
+            for bad in (None, {}, {"volume": "50; reboot", "mute": False}, {"volume": True, "mute": False}, {"volume": 5}):
+                self.assertFalse(self.bc.level_ask(None, bad))
+            self.assertEqual(len(calls), 2)
+
     def test_only_a_press_of_a_volume_key_counts(self):
         data = self.event(115, 1) + self.event(0, 0, 0) + self.event(115, 0) + self.event(115, 2) + self.event(30, 1) + self.event(113, 2)
         self.assertEqual(self.bc.key_presses(data), [115, 115])

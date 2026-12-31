@@ -29,7 +29,7 @@ test('the buttons work on the screen of a box only', () => {
     assert.match(read('resources/js/Layouts/AppShellV2.vue'), /<RemoteButtons v-if="boxScreen\(\) !== null" \/>/);
 });
 test('a film opens over the whole screen, and the next one shows no controls', () => {
-    assert.match(read('resources/js/lib/player.js'), /player\.full = item\?\.kind === 'video';/);
+    assert.match(read('resources/js/lib/player.js'), /player\.full = item\?\.kind === 'video' \|\| item\?\.kind === 'audio';/);
     const p = read('resources/js/Components/Jarvis/Player.vue');
     assert.match(p, /between = true; if \(tracked\(next\)\) player\.startAt = \{ path: next\.path, at: 0 \}; player\.item = next;/);
     assert.match(p, /else if \(!between && !el\.value\?\.ended\) stir\(\);/);

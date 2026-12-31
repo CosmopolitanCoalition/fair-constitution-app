@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -64,7 +64,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -93,7 +95,7 @@
       ]
     },
     "am": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -155,7 +157,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -184,7 +188,7 @@
       ]
     },
     "ar": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -246,7 +250,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -275,7 +281,7 @@
       ]
     },
     "az": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -337,7 +343,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -366,7 +374,7 @@
       ]
     },
     "bg": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -428,7 +436,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -457,7 +467,7 @@
       ]
     },
     "bn": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -519,7 +529,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -548,7 +560,7 @@
       ]
     },
     "bs": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -610,7 +622,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -639,7 +653,7 @@
       ]
     },
     "ca": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -701,7 +715,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -730,7 +746,7 @@
       ]
     },
     "cs": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -792,7 +808,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -821,7 +839,7 @@
       ]
     },
     "cy": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -883,7 +901,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -912,7 +932,7 @@
       ]
     },
     "da": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -974,7 +994,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1003,7 +1025,7 @@
       ]
     },
     "de": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1065,7 +1087,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1094,7 +1118,7 @@
       ]
     },
     "el": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1156,7 +1180,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1185,7 +1211,7 @@
       ]
     },
     "es": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1247,7 +1273,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1276,7 +1304,7 @@
       ]
     },
     "et": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1338,7 +1366,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1367,7 +1397,7 @@
       ]
     },
     "eu": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1429,7 +1459,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1458,7 +1490,7 @@
       ]
     },
     "fa": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1520,7 +1552,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1549,7 +1583,7 @@
       ]
     },
     "fi": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1611,7 +1645,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1640,7 +1676,7 @@
       ]
     },
     "fil": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1702,7 +1738,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1731,7 +1769,7 @@
       ]
     },
     "fr": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1793,7 +1831,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1822,7 +1862,7 @@
       ]
     },
     "ga": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1884,7 +1924,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1913,7 +1955,7 @@
       ]
     },
     "gl": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1975,7 +2017,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2004,7 +2048,7 @@
       ]
     },
     "gu": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2066,7 +2110,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2095,7 +2141,7 @@
       ]
     },
     "he": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2157,7 +2203,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2186,7 +2234,7 @@
       ]
     },
     "hi": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2248,7 +2296,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2277,7 +2327,7 @@
       ]
     },
     "hr": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2339,7 +2389,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2368,7 +2420,7 @@
       ]
     },
     "hu": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2430,7 +2482,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2459,7 +2513,7 @@
       ]
     },
     "hy": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2521,7 +2575,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2550,7 +2606,7 @@
       ]
     },
     "id": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2612,7 +2668,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2641,7 +2699,7 @@
       ]
     },
     "is": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2703,7 +2761,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2732,7 +2792,7 @@
       ]
     },
     "it": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2794,7 +2854,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2823,7 +2885,7 @@
       ]
     },
     "ja": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2885,7 +2947,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2914,7 +2978,7 @@
       ]
     },
     "jv": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2976,7 +3040,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3005,7 +3071,7 @@
       ]
     },
     "ka": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3067,7 +3133,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3096,7 +3164,7 @@
       ]
     },
     "kk": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3158,7 +3226,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3187,7 +3257,7 @@
       ]
     },
     "km": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3249,7 +3319,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3278,7 +3350,7 @@
       ]
     },
     "kn": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3340,7 +3412,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3369,7 +3443,7 @@
       ]
     },
     "ko": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3431,7 +3505,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3460,7 +3536,7 @@
       ]
     },
     "lo": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3522,7 +3598,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3551,7 +3629,7 @@
       ]
     },
     "lt": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3613,7 +3691,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3642,7 +3722,7 @@
       ]
     },
     "lv": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3704,7 +3784,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3733,7 +3815,7 @@
       ]
     },
     "mk": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3795,7 +3877,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3824,7 +3908,7 @@
       ]
     },
     "ml": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3886,7 +3970,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3915,7 +4001,7 @@
       ]
     },
     "mn": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3977,7 +4063,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4006,7 +4094,7 @@
       ]
     },
     "mr": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4068,7 +4156,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4097,7 +4187,7 @@
       ]
     },
     "ms": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4159,7 +4249,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4188,7 +4280,7 @@
       ]
     },
     "mt": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4250,7 +4342,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4279,7 +4373,7 @@
       ]
     },
     "my": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4341,7 +4435,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4370,7 +4466,7 @@
       ]
     },
     "ne": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4432,7 +4528,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4461,7 +4559,7 @@
       ]
     },
     "nl": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4523,7 +4621,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4552,7 +4652,7 @@
       ]
     },
     "no": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4614,7 +4714,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4643,7 +4745,7 @@
       ]
     },
     "pl": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4705,7 +4807,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4734,7 +4838,7 @@
       ]
     },
     "ps": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4796,7 +4900,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4825,7 +4931,7 @@
       ]
     },
     "pt": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4887,7 +4993,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4916,7 +5024,7 @@
       ]
     },
     "ro": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4978,7 +5086,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5007,7 +5117,7 @@
       ]
     },
     "ru": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5069,7 +5179,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5098,7 +5210,7 @@
       ]
     },
     "si": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5160,7 +5272,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5189,7 +5303,7 @@
       ]
     },
     "sk": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5251,7 +5365,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5280,7 +5396,7 @@
       ]
     },
     "sl": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5342,7 +5458,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5371,7 +5489,7 @@
       ]
     },
     "so": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5433,7 +5551,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5462,7 +5582,7 @@
       ]
     },
     "sq": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5524,7 +5644,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5553,7 +5675,7 @@
       ]
     },
     "sr": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5615,7 +5737,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5644,7 +5768,7 @@
       ]
     },
     "su": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5706,7 +5830,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5735,7 +5861,7 @@
       ]
     },
     "sv": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5797,7 +5923,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5826,7 +5954,7 @@
       ]
     },
     "sw": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5888,7 +6016,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5917,7 +6047,7 @@
       ]
     },
     "ta": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5979,7 +6109,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6008,7 +6140,7 @@
       ]
     },
     "te": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6070,7 +6202,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6099,7 +6233,7 @@
       ]
     },
     "th": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6161,7 +6295,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6190,7 +6326,7 @@
       ]
     },
     "tr": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6252,7 +6388,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6281,7 +6419,7 @@
       ]
     },
     "uk": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6343,7 +6481,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6372,7 +6512,7 @@
       ]
     },
     "ur": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6434,7 +6574,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6463,7 +6605,7 @@
       ]
     },
     "uz": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6525,7 +6667,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6554,7 +6698,7 @@
       ]
     },
     "vi": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6616,7 +6760,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6645,7 +6791,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6707,7 +6853,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6736,7 +6884,7 @@
       ]
     },
     "zu": {
-      "texts": 72,
+      "texts": 74,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6798,7 +6946,9 @@
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
-          "mdp_volume"
+          "mdp_volume",
+          "pl_edge",
+          "pl_from_edge"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
