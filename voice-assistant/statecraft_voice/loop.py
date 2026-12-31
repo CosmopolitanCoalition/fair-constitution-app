@@ -23,6 +23,7 @@ import json
 import os
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -240,10 +241,18 @@ def clean(text):
     return t
 
 
+def recorder(source):
+    """The program that gives the sound of a microphone. parec needs a thirtieth of the processor time of ffmpeg
+    (a Raspberry Pi 3, 2026-12-31: 0.6 % of a core against 20 %). A box without it takes ffmpeg."""
+    if shutil.which("parec"):
+        return ["parec", "--raw", "--format=s16le", "--channels=1", "--rate=" + str(RATE), "--latency-msec=60"] + ([] if source == "default" else ["--device=" + source])
+    return ["ffmpeg", "-loglevel", "quiet", "-f", "pulse", "-i", source, "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"]
+
+
 class Mic:
-    """ffmpeg reads the source through PipeWire. A thread keeps the pipe empty and queues 64 ms chunks.
+    """The recorder reads the source through PipeWire. A thread keeps the pipe empty and queues 64 ms chunks.
     Each chunk carries the time its sound was made, not the time the thread read it. Sound can wait in
-    PipeWire, in ffmpeg and in the pipe before the thread reads it. A read that waits for its sound is at
+    PipeWire, in the recorder and in the pipe before the thread reads it. A read that waits for its sound is at
     the live edge. A read that does not wait took sound from a buffer, 64 ms after the chunk before it.
     t_got is the time of the chunk get() returned last."""
     def __init__(self, start=True):
@@ -268,7 +277,7 @@ class Mic:
     def _run(self):
         while True:
             try:
-                p = subprocess.Popen(["ffmpeg", "-loglevel", "quiet", "-f", "pulse", "-i", audio.mic_source(), "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"],
+                p = subprocess.Popen(recorder(audio.mic_source()),
                                      stdout=subprocess.PIPE, env=audio.ENV)
                 self.pump(p.stdout)
             except Exception as e:
@@ -287,7 +296,7 @@ class Mic:
         LIVE_READS reads waited for sound for at least half of the sound they gave. Each read counts at
         most two chunks of wait, so one long read (the reader stopped inside it) cannot make the reader
         look live. At the live edge origin moves to the earliest edge of those reads.
-        ffmpeg may give sound in blocks. Blocks up to two chunks keep the half; larger blocks were not measured."""
+        The recorder may give sound in blocks. Blocks up to two chunks keep the half; larger blocks were not measured."""
         step = chunk_s()
         origin, n = None, 0
         waits = collections.deque(maxlen=self.LIVE_READS)

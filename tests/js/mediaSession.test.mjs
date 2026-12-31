@@ -146,6 +146,6 @@ test('a started item gives up its autoplay mark, and "full screen" by voice fill
     const src = readFileSync(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8');
     assert.match(src.split('function onPlay() {')[1].split('\n}')[0], /el\.value\.autoplay = false;/);
     const spoken = src.split('function spoken(e) {')[1].split('\n}')[0];
-    assert.match(spoken, /a === 'full'\) \{ if \(isVideo\.value\) setFull\(true\); else player\.mini = false; \}/);
+    assert.match(spoken, /a === 'full'\) \{ if \(isVideo\.value \|\| isAudio\.value\) setFull\(true\); else player\.mini = false; \}/);
     assert.match(spoken, /a === 'big'\) \{ setFull\(false\); player\.mini = false; \}/);
 });

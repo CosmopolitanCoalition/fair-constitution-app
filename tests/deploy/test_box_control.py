@@ -327,6 +327,44 @@ class BoxControlTest(unittest.TestCase):
             self.assertEqual("192.168.1.1", self.look()["network"]["gateway"])
         quiet.close()
 
+    def test_the_helper_rests_while_nobody_reads_and_nothing_is_asked(self):
+        self.assertTrue(self.bc.waits(None, 1000.0), "the first look is a full one")
+        self.look()
+        self.assertFalse(self.bc.waits(1000.0, 1010.0))
+        self.assertTrue(self.bc.waits(1000.0, 1000.0 + self.bc.REST))
+        # A page reads the answer: the app touches this file.
+        Path(self.dir, "wanted").touch()
+        now = os.stat(os.path.join(self.dir, "wanted")).st_mtime
+        self.assertTrue(self.bc.waits(now - 1, now + 5))
+        self.assertFalse(self.bc.waits(now - 1, now + 60))
+        # A new choice never waits.
+        self.ask(1, sound={"volume": 10})
+        self.assertTrue(self.bc.waits(now - 1, now + 60))
+        self.look()
+        self.assertFalse(self.bc.waits(now - 1, now + 60))
+        # The app still learns that the helper runs.
+        at = json.loads(Path(self.dir, "seen.json").read_text(encoding="utf-8"))["at"]
+        self.assertTrue(self.bc.still_here(at + 30))
+        self.assertEqual(at + 30, json.loads(Path(self.dir, "seen.json").read_text(encoding="utf-8"))["at"])
+
+    def test_a_container_that_docker_does_not_know_is_ended_at_the_second_look(self):
+        known, lost = "a" * 64, "b" * 64
+        with tempfile.TemporaryDirectory() as scopes:
+            for number in (known, lost):
+                os.makedirs(os.path.join(scopes, "docker-%s.scope" % number))
+            ended = lambda number: os.path.exists(os.path.join(scopes, "docker-%s.scope" % number, "cgroup.kill"))
+            self.bc.SCOPES = scopes
+            self.bc.run = lambda *a, **k: None
+            self.bc.lost_parts()
+            self.bc.lost_parts()
+            self.assertFalse(ended(lost), "Docker did not answer")
+            self.bc.run = lambda *a, **k: known + "\n"
+            self.bc.lost_parts()
+            self.assertFalse(ended(lost), "one look is not enough")
+            self.bc.lost_parts()
+            self.assertTrue(ended(lost))
+            self.assertFalse(ended(known))
+
     def test_the_network_part_of_the_report(self):
         self.box.routes = ("default via 172.18.0.1 dev docker0\n"
                            "default via 172.19.0.1 dev br-1a2b3c4d5e6f\n"

@@ -34,7 +34,8 @@ down here or on the main box of the person. The app makes the voice key at that 
 voice program and takes it out of ask.json. With voice off the program stops and the key stays, so on works again.
 
 Settings (environment): BOX_CONTROL_DIR (the folder), BOX_CONTROL_ACCOUNT (the account of the box),
-BOX_CONTROL_EVERY (seconds between two looks, default 5).
+BOX_CONTROL_EVERY (seconds between two looks, default 5), BOX_CONTROL_REST (the longest time between two
+full looks while no page reads the answer, default 120).
   python3 box_control.py          run until stopped
   python3 box_control.py once     look one time, write seen.json, and end
 """
@@ -52,6 +53,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
 DIR = os.environ.get("BOX_CONTROL_DIR") or os.path.join(APP, "storage", "app", "box-control")
 EVERY = max(2, int(os.environ.get("BOX_CONTROL_EVERY", "5") or 5))
+# A full look starts about ten programs. It is done when a new choice waits, while a page of the app reads the
+# answer (the app touches the file "wanted"), and else once in REST seconds (Discovery, 2026-12-30: a full look
+# every 5 seconds took a Raspberry Pi 3 a third of a processor core and its card, day and night).
+REST = max(EVERY, int(os.environ.get("BOX_CONTROL_REST", "120") or 120))
+WANTED = 20
 STATE = "/var/lib/statecraft-box-control"
 SSHD_CONF = "/etc/ssh/sshd_config.d/10-statecraft.conf"
 SUDOERS = "/etc/sudoers.d/statecraft-remote-login"
@@ -625,6 +631,58 @@ def look():
         print("box_control: microphone: %s" % error, file=sys.stderr)
 
 
+# -- parts that Docker lost -----------------------------------------------------------------------
+
+SCOPES = "/sys/fs/cgroup/system.slice"
+LOST = set()
+
+
+def lost_parts():
+    """Ends a container that runs and that Docker does not know any more. On a busy small box Docker lost one while
+    it made the clock again. Two clocks then ran, each job was done two times, and a film stood still (Discovery,
+    2026-12-31). A container is ended only when two looks one after the other miss it."""
+    global LOST
+    try:
+        here = {m.group(1) for m in (re.match(r"^docker-([0-9a-f]{64})\.scope$", n) for n in os.listdir(SCOPES)) if m}
+    except OSError:
+        return
+    known = set((run(["docker", "ps", "-a", "-q", "--no-trunc"]) or "").split()) if here else set()
+    if not known:  # Docker does not answer: nothing is known to be lost
+        LOST = set()
+        return
+    gone = here - known
+    for number in gone & LOST:
+        try:
+            with open(os.path.join(SCOPES, "docker-%s.scope" % number, "cgroup.kill"), "w", encoding="utf-8") as f:
+                f.write("1")
+            print("box_control: the container %s ran without Docker. It is ended." % number[:12], file=sys.stderr)
+        except OSError:
+            pass
+    LOST = gone
+
+
+def waits(last, now):
+    """True when a full look is due: the first one, a new choice, a page that reads the answer, or the rest is over."""
+    ask = read_json(os.path.join(DIR, "ask.json"))
+    if last is None or now - last >= REST or now < last or (ask and isinstance(ask.get("id"), int) and ask["id"] != done_id()):
+        return True
+    try:
+        return abs(now - os.stat(os.path.join(DIR, "wanted")).st_mtime) <= WANTED
+    except OSError:
+        return False
+
+
+def still_here(now):
+    """Tells the app that the helper runs, with the answer of the last full look."""
+    seen = read_json(os.path.join(DIR, "seen.json"))
+    if not seen:
+        return False
+    if now - seen.get("at", 0) >= 10:
+        seen["at"] = int(now)
+        write_file(os.path.join(DIR, "seen.json"), json.dumps(seen), 0o644)
+    return True
+
+
 def main():
     if os.geteuid() != 0:
         print("box_control: run this as root (the service statecraft-box-control does).", file=sys.stderr)
@@ -632,9 +690,14 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "once":
         look()
         return 0
+    last = None
     while True:
         try:
-            look()
+            now = time.time()
+            if waits(last, now) or not still_here(now):
+                last = now
+                look()
+                lost_parts()
         except Exception as error:  # the helper must go on: one bad look is not the end
             print("box_control: %s" % error, file=sys.stderr)
         time.sleep(EVERY)

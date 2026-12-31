@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
  */
 class BoxControl
 {
-    /** The helper writes about every 5 seconds. With nothing newer than this it does not run. */
+    /** The helper writes about every 10 seconds. With nothing newer than this it does not run. */
     public const SILENT_AFTER = 30;
 
     public const PASSWORD_MIN = 10;
@@ -269,6 +269,11 @@ class BoxControl
     /** The file of the helper, with values of a known shape only. Null when there is none. */
     private function seen(): ?array
     {
+        // The helper looks at the box again while somebody reads this, and rests else (box_control.py).
+        $wanted = config('box_control.dir').'/wanted';
+        if (is_dir(dirname($wanted)) && (int) @filemtime($wanted) < time() - 3) {
+            @touch($wanted);
+        }
         $raw = $this->read('seen.json');
         if (! is_int($raw['at'] ?? null)) {
             return null;

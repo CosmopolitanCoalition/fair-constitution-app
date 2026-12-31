@@ -397,7 +397,7 @@ function onKey(e) {
         a: () => { const all = audioChoices.value; if (all.length > 1) useAudio(all[(all.findIndex(x => x.id === audioPick.value) + 1) % all.length].id); },
         f: () => setFull(false), Escape: () => setFull(false), Backspace: () => setFull(false), BrowserBack: () => setFull(false),
     };
-    const run = media[e.key] || (player.full ? full[e.key] : (e.key === 'f' && !player.mini && isVideo.value ? () => setFull(true) : null));
+    const run = media[e.key] || (player.full ? full[e.key] : (e.key === 'f' && !player.mini && (isVideo.value || isAudio.value) ? () => setFull(true) : null));
     if (run && run() !== false) e.preventDefault();
 }
 
@@ -409,7 +409,7 @@ function spoken(e) {
     else if (a === 'close') { if (remote.value) toSpeaker('stop'); closePlayer(); }
     else if (a === 'small') { setFull(false); player.mini = true; }
     else if (a === 'big') { setFull(false); player.mini = false; }
-    else if (a === 'full') { if (isVideo.value) setFull(true); else player.mini = false; }
+    else if (a === 'full') { if (isVideo.value || isAudio.value) setFull(true); else player.mini = false; }
     else if (a === 'subson' || a === 'subsoff') subs(a === 'subson');
     else if (a === 'forward' || a === 'rewind') seek(a === 'forward' ? 30 : -30);
     else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';
@@ -455,7 +455,7 @@ onBeforeUnmount(() => {
             <button type="button" @click="stepItem(-1)">{{ t('c_personal.ws_prev') }}</button>
             <button type="button" @click="stepItem(1)">{{ t('c_personal.ws_next') }}</button>
             <button type="button" @click="player.mini = !player.mini">{{ player.mini ? t('c_personal.pl_big') : t('c_personal.pl_small') }}</button>
-            <button v-if="isVideo && !player.mini" type="button" @click="setFull(true)">{{ t('c_personal.mdp_full') }}</button>
+            <button v-if="(isVideo || isAudio) && !player.mini" type="button" @click="setFull(true)">{{ t('c_personal.mdp_full') }}</button>
             <button type="button" :aria-pressed="player.autoplay" @click="setAutoplay(!player.autoplay)">{{ t('c_personal.pl_autoplay') }}</button>
             <button type="button" :aria-pressed="showList" @click="showList = !showList">{{ t('c_personal.pl_list') }}</button>
             <button type="button" @click="closePlayer">{{ t('c_personal.md_close') }}</button>
@@ -573,8 +573,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Under the frame's header and above the touch bar (cga/frame.css), so its own buttons stay in reach. */
-.pl { position: fixed; z-index: 80; inset: calc(var(--frame-head-h, 4rem) + 0.75rem) 3rem calc(var(--frame-foot-h, 0rem) + 1.5rem); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
+/* Under the frame's header, above the touch bar (cga/frame.css) and above the note of the microphone, so its own buttons stay in reach. */
+.pl { position: fixed; z-index: 80; inset: calc(var(--frame-head-h, 4rem) + 0.75rem) 3rem calc(var(--frame-foot-h, 0rem) + 4.25rem); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 1px solid var(--gov-border-strong, currentColor); box-shadow: var(--shadow-lg); }
 .pl.mini { inset-block: auto calc(var(--cmdbar-h, 3.5rem) + 2.5rem); inset-inline: calc(var(--shell-rail-w, 0rem) + 1.5rem) auto; width: min(26rem, 90vw); }
 /* A sound file in the small size: only the sound element stays, with no box. The strip shows it. */
@@ -636,4 +636,6 @@ onBeforeUnmount(() => {
 html[data-film] :is(.app-header, .frame-spaces) { visibility: hidden; }
 html[data-film], html[data-film] :is(body, main, .app-main, .frame-main) { scrollbar-width: none; }
 html[data-film] ::-webkit-scrollbar { display: none; }
+/* A mark that moves behind the film made the screen draw twice as often as the film needs (a Raspberry Pi 3). */
+html[data-film] :not(.pl, .pl *), html[data-film] :not(.pl, .pl *)::before, html[data-film] :not(.pl, .pl *)::after { animation: none !important; }
 </style>

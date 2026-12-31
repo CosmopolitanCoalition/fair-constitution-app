@@ -17,6 +17,9 @@ mb=$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)
 # Compressed memory is fast, so the system uses it early and reads single pages.
 echo 150 > "${MEMORY_SWAP_VM:-/proc/sys/vm}/swappiness"
 echo 0 > "${MEMORY_SWAP_VM:-/proc/sys/vm}/page-cluster"
+# The screen comes first: a film stood still while a background part started its programs. The system then keeps the
+# memory of the screen and takes it from the other parts.
+[ "$mb" -ge 1500 ] || systemctl set-property --runtime user.slice CPUWeight=800 IOWeight=800 "MemoryLow=$((mb * 47 / 100))M" 2>/dev/null || true
 want=$mb; [ "$mb" -ge 1500 ] || want=$((mb * 2))
 have=$(awk '/^\/dev\/zram/ { n += $3 } END { print int(n / 1024) }' "${MEMORY_SWAP_LIST:-/proc/swaps}")
 more=$((want - have))
