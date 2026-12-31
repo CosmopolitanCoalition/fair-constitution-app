@@ -22,6 +22,8 @@ import array
 import io
 import math
 import operator
+import os
+import shutil
 import sys
 import threading
 import wave
@@ -168,6 +170,53 @@ def audio_filter(rate_tempo, gain):
         if gain > 0:
             parts.append("alimiter=limit=0.89")   # the raised peaks are held under full scale
     return ",".join(parts)
+
+
+def light():
+    """The small player of the sound system. It starts in a fraction of a second; ffplay needs up to 6 s
+    on a box with 1 GB of memory, and the first words after the wake word are lost in that time."""
+    return shutil.which("paplay")
+
+
+def sound_player(path):
+    """The command line for one of the short sounds of the box, which are WAV files."""
+    small = light() if path.endswith(".wav") else None
+    return [small, path] if small else player(path)
+
+
+def small_box():
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") < 1.5 * 1024 ** 3
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
+def light_wav(raw, cfg=None):
+    """The command line of the small player and the samples for its input, or None when ffplay is needed:
+    with another speaking rate, or when the raised speech needs the limiter. A box with 1 GB of memory
+    raises the speech only as far as it fits without the limiter."""
+    try:
+        cfg = cfg or settings()
+        if not light() or abs(tempo(None, cfg) - 1.0) > 0.005:
+            return None
+        with wave.open(io.BytesIO(raw), "rb") as w:
+            if w.getsampwidth() != 2:
+                return None
+            kind = ["--format=s16le", "--rate=%d" % w.getframerate(), "--channels=%d" % w.getnchannels()]
+            raw_pcm = w.readframes(w.getnframes())
+        pcm = array.array("h", raw_pcm)
+        if sys.byteorder == "big":
+            pcm.byteswap()
+        peak = max(max(pcm), -min(pcm)) if pcm else 0
+        gain, room = gain_db(wav_level(raw), None, cfg), 20 * math.log10(0.89 * 32768 / peak) if peak else 0.0
+        if gain > room:
+            if not small_box():
+                return None
+            gain = min(gain, max(0.0, room))
+        # The volume of the sound system is cubic: 65536 is the level as it is.
+        return [os.path.join(os.path.dirname(light()), "pacat"), "--volume=%d" % round(65536 * 10 ** (gain / 60.0))] + kind, raw_pcm
+    except Exception:
+        return None
 
 
 def player(source, af=""):

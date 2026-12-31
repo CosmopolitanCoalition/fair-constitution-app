@@ -83,8 +83,8 @@ def play(name, wait=True):
     if p is None:
         return False
     try:
-        from . import audio   # loaded here: audio.py needs the PipeWire session of a Linux account
-        pr = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", p], env=audio.play_env())
+        from . import audio, speechout   # loaded here: audio.py needs the PipeWire session of a Linux account
+        pr = subprocess.Popen(speechout.sound_player(p), env=audio.play_env())
     except Exception:
         return False
     if wait:

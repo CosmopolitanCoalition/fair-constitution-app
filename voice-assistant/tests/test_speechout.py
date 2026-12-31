@@ -8,6 +8,7 @@ import sys
 import time
 import unittest
 import wave
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -94,6 +95,20 @@ class SpeechOutTest(unittest.TestCase):
     def test_the_player_reads_a_file_or_its_input(self):
         self.assertEqual(speechout.player("/x/speak.wav"), ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "/x/speak.wav"])
         self.assertEqual(speechout.player("pipe:0", "volume=3.0dB")[-4:], ["-af", "volume=3.0dB", "-i", "pipe:0"])
+
+    def test_the_small_player_takes_short_sounds_and_speech_that_needs_no_limiter(self):
+        with mock.patch.object(speechout, "light", return_value="/usr/bin/paplay"), mock.patch.object(speechout, "small_box", return_value=False):
+            self.assertEqual(speechout.sound_player("/x/wake.wav"), ["/usr/bin/paplay", "/x/wake.wav"])
+            self.assertEqual(speechout.sound_player("/x/old.flac")[0], "ffplay")
+            cmd, pcm = speechout.light_wav(wav_of(tone(0.05)), CFG)
+            self.assertEqual((os.path.basename(cmd[0]), cmd[2:], pcm), ("pacat", ["--format=s16le", "--rate=22050", "--channels=1"], tone(0.05)))
+            self.assertAlmostEqual(int(cmd[1].split("=")[1]), 65536 * 10 ** (12 / 60.0), delta=700)
+            self.assertIsNone(speechout.light_wav(b"not a wav", CFG))
+            speechout.take({"speech_style": {"speed": "quick", "length_scale": 0.78, "base_length_scale": 1.0}})
+            self.assertIsNone(speechout.light_wav(wav_of(tone(0.05)), CFG))
+        with mock.patch.object(speechout, "light", return_value=None):
+            self.assertEqual(speechout.sound_player("/x/wake.wav")[0], "ffplay")
+            self.assertIsNone(speechout.light_wav(wav_of(tone(0.05)), CFG))
 
     def test_a_wav_from_the_node_is_measured(self):
         raw = wav_of(tone(0.05))

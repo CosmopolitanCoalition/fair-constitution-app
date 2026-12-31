@@ -106,7 +106,8 @@ def _pid():
         with open(SPEAK_PID) as f:
             pid = int(f.read().strip())
         with open("/proc/%d/cmdline" % pid, "rb") as f:
-            return pid if b"ffplay" in f.read() else 0
+            line = f.read()
+            return pid if b"ffplay" in line or b"pacat" in line else 0
     except (OSError, ValueError):
         return 0
 
@@ -141,7 +142,8 @@ def play_wav(wav):
     Nothing is written to disk but the player's process id, which stop_speech reads."""
     os.makedirs(STATE_DIR, exist_ok=True)
     # Lane voice-quality: the speaking rate, the level and the volume of the speech (speechout.py).
-    pr = subprocess.Popen(speechout.player("pipe:0", speechout.filter_for_wav(wav)), stdin=subprocess.PIPE, env=play_env())
+    cmd, wav = speechout.light_wav(wav) or (speechout.player("pipe:0", speechout.filter_for_wav(wav)), wav)
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, env=play_env())
     try:
         with open(SPEAK_PID, "w") as f:
             f.write(str(pr.pid))
