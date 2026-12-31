@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -60,8 +60,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -95,7 +93,7 @@
       ]
     },
     "am": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -153,8 +151,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -188,7 +184,7 @@
       ]
     },
     "ar": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -246,8 +242,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -281,7 +275,7 @@
       ]
     },
     "az": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -339,8 +333,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -374,7 +366,7 @@
       ]
     },
     "bg": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -432,8 +424,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -467,7 +457,7 @@
       ]
     },
     "bn": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -525,8 +515,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -560,7 +548,7 @@
       ]
     },
     "bs": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -618,8 +606,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -653,7 +639,7 @@
       ]
     },
     "ca": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -711,8 +697,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -746,7 +730,7 @@
       ]
     },
     "cs": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -804,8 +788,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -839,7 +821,7 @@
       ]
     },
     "cy": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -897,8 +879,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -932,7 +912,7 @@
       ]
     },
     "da": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -990,8 +970,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1025,7 +1003,7 @@
       ]
     },
     "de": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1083,8 +1061,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1118,7 +1094,7 @@
       ]
     },
     "el": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1176,8 +1152,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1211,7 +1185,7 @@
       ]
     },
     "es": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1269,8 +1243,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1304,7 +1276,7 @@
       ]
     },
     "et": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1362,8 +1334,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1397,7 +1367,7 @@
       ]
     },
     "eu": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1455,8 +1425,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1490,7 +1458,7 @@
       ]
     },
     "fa": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1548,8 +1516,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1583,7 +1549,7 @@
       ]
     },
     "fi": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1641,8 +1607,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1676,7 +1640,7 @@
       ]
     },
     "fil": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1734,8 +1698,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1769,7 +1731,7 @@
       ]
     },
     "fr": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1827,8 +1789,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1862,7 +1822,7 @@
       ]
     },
     "ga": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1920,8 +1880,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -1955,7 +1913,7 @@
       ]
     },
     "gl": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2013,8 +1971,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2048,7 +2004,7 @@
       ]
     },
     "gu": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2106,8 +2062,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2141,7 +2095,7 @@
       ]
     },
     "he": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2199,8 +2153,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2234,7 +2186,7 @@
       ]
     },
     "hi": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2292,8 +2244,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2327,7 +2277,7 @@
       ]
     },
     "hr": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2385,8 +2335,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2420,7 +2368,7 @@
       ]
     },
     "hu": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2478,8 +2426,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2513,7 +2459,7 @@
       ]
     },
     "hy": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2571,8 +2517,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2606,7 +2550,7 @@
       ]
     },
     "id": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2664,8 +2608,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2699,7 +2641,7 @@
       ]
     },
     "is": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2757,8 +2699,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2792,7 +2732,7 @@
       ]
     },
     "it": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2850,8 +2790,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2885,7 +2823,7 @@
       ]
     },
     "ja": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2943,8 +2881,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -2978,7 +2914,7 @@
       ]
     },
     "jv": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3036,8 +2972,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3071,7 +3005,7 @@
       ]
     },
     "ka": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3129,8 +3063,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3164,7 +3096,7 @@
       ]
     },
     "kk": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3222,8 +3154,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3257,7 +3187,7 @@
       ]
     },
     "km": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3315,8 +3245,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3350,7 +3278,7 @@
       ]
     },
     "kn": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3408,8 +3336,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3443,7 +3369,7 @@
       ]
     },
     "ko": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3501,8 +3427,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3536,7 +3460,7 @@
       ]
     },
     "lo": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3594,8 +3518,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3629,7 +3551,7 @@
       ]
     },
     "lt": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3687,8 +3609,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3722,7 +3642,7 @@
       ]
     },
     "lv": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3780,8 +3700,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3815,7 +3733,7 @@
       ]
     },
     "mk": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3873,8 +3791,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -3908,7 +3824,7 @@
       ]
     },
     "ml": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3966,8 +3882,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4001,7 +3915,7 @@
       ]
     },
     "mn": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4059,8 +3973,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4094,7 +4006,7 @@
       ]
     },
     "mr": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4152,8 +4064,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4187,7 +4097,7 @@
       ]
     },
     "ms": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4245,8 +4155,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4280,7 +4188,7 @@
       ]
     },
     "mt": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4338,8 +4246,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4373,7 +4279,7 @@
       ]
     },
     "my": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4431,8 +4337,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4466,7 +4370,7 @@
       ]
     },
     "ne": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4524,8 +4428,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4559,7 +4461,7 @@
       ]
     },
     "nl": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4617,8 +4519,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4652,7 +4552,7 @@
       ]
     },
     "no": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4710,8 +4610,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4745,7 +4643,7 @@
       ]
     },
     "pl": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4803,8 +4701,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4838,7 +4734,7 @@
       ]
     },
     "ps": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4896,8 +4792,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -4931,7 +4825,7 @@
       ]
     },
     "pt": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4989,8 +4883,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5024,7 +4916,7 @@
       ]
     },
     "ro": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5082,8 +4974,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5117,7 +5007,7 @@
       ]
     },
     "ru": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5175,8 +5065,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5210,7 +5098,7 @@
       ]
     },
     "si": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5268,8 +5156,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5303,7 +5189,7 @@
       ]
     },
     "sk": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5361,8 +5247,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5396,7 +5280,7 @@
       ]
     },
     "sl": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5454,8 +5338,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5489,7 +5371,7 @@
       ]
     },
     "so": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5547,8 +5429,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5582,7 +5462,7 @@
       ]
     },
     "sq": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5640,8 +5520,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5675,7 +5553,7 @@
       ]
     },
     "sr": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5733,8 +5611,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5768,7 +5644,7 @@
       ]
     },
     "su": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5826,8 +5702,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5861,7 +5735,7 @@
       ]
     },
     "sv": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5919,8 +5793,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -5954,7 +5826,7 @@
       ]
     },
     "sw": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6012,8 +5884,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6047,7 +5917,7 @@
       ]
     },
     "ta": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6105,8 +5975,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6140,7 +6008,7 @@
       ]
     },
     "te": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6198,8 +6066,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6233,7 +6099,7 @@
       ]
     },
     "th": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6291,8 +6157,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6326,7 +6190,7 @@
       ]
     },
     "tr": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6384,8 +6248,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6419,7 +6281,7 @@
       ]
     },
     "uk": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6477,8 +6339,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6512,7 +6372,7 @@
       ]
     },
     "ur": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6570,8 +6430,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6605,7 +6463,7 @@
       ]
     },
     "uz": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6663,8 +6521,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6698,7 +6554,7 @@
       ]
     },
     "vi": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6756,8 +6612,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6791,7 +6645,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6849,8 +6703,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
@@ -6884,7 +6736,7 @@
       ]
     },
     "zu": {
-      "texts": 74,
+      "texts": 72,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6942,8 +6794,6 @@
           "hsh_store_notes",
           "lrn_settings_box_sound_learn",
           "lrn_settings_box_sound_not",
-          "lrn_settings_box_sound_s1_detail",
-          "lrn_settings_box_sound_s1_do",
           "lrn_settings_box_sound_s2_detail",
           "lrn_settings_box_sound_s2_do",
           "lrn_settings_box_sound_s3_detail",
