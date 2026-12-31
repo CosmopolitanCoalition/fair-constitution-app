@@ -20,6 +20,11 @@ echo 0 > "${MEMORY_SWAP_VM:-/proc/sys/vm}/page-cluster"
 # The screen comes first: a film stood still while a background part started its programs. The system then keeps the
 # memory of the screen and takes it from the other parts.
 [ "$mb" -ge 1500 ] || systemctl set-property --runtime user.slice CPUWeight=800 IOWeight=800 "MemoryLow=$((mb * 47 / 100))M" 2>/dev/null || true
+# A program that is needed again is read from the SD card. The card gave 128 KB for each piece of 4 KB, and that pushed
+# other programs out: 20 MB each second for the whole film. With 24 KB it is 3 MB, and the film starts in 5 seconds.
+if [ "$mb" -lt 1500 ]; then
+  for f in "${MEMORY_SWAP_BLOCK:-/sys/block}"/mmcblk*/queue/read_ahead_kb; do [ ! -w "$f" ] || echo 24 > "$f"; done
+fi
 want=$mb; [ "$mb" -ge 1500 ] || want=$((mb * 2))
 have=$(awk '/^\/dev\/zram/ { n += $3 } END { print int(n / 1024) }' "${MEMORY_SWAP_LIST:-/proc/swaps}")
 more=$((want - have))

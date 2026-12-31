@@ -542,7 +542,7 @@ onBeforeUnmount(() => {
 
         <!-- Large controls for full screen. A remote or a keyboard reaches every one. -->
         <div v-if="player.full" class="plf">
-            <p class="plt">{{ player.item.name }}</p>
+            <p v-if="!isAudio" class="plt">{{ player.item.name }}</p>
             <div class="pls">
                 <span>{{ clock(now) }}</span>
                 <input type="range" min="0" :max="length || 0" step="1" :value="now" :aria-label="t('c_personal.mdp_seek')" @input="seekTo($event.target.value)">
@@ -606,7 +606,7 @@ onBeforeUnmount(() => {
 .plb .frame-icon-btn { padding-inline: 0.6rem; min-width: 2.6rem; justify-content: center; }
 .pl.full .plb button.frame-icon-btn { min-width: 4rem; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
-.plm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem 2rem 14rem; text-align: center; }
+.plm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 2rem 15rem; text-align: center; }
 .plm :deep(svg) { inline-size: min(9rem, 20vh); block-size: min(9rem, 20vh); color: var(--cc-gold-400); }
 .plm p { margin: 0; font-size: clamp(1.6rem, 4vw, 3.2rem); font-weight: 700; overflow-wrap: anywhere; }
 .plm span { font-size: 1.35rem; color: var(--cc-gray-300); font-variant-numeric: tabular-nums; }
