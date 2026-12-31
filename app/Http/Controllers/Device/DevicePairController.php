@@ -76,6 +76,10 @@ class DevicePairController extends Controller
         // chose "Keep this device signed in" at the first start is signed in here already, and may have no
         // other device that can approve a code. A signed-in screen goes to its pages and shows no code.
         if (trim($text('name')) !== '' && $request->user() !== null) {
+            // A box that was switched off in the middle of the first start goes on at the same question (2026-12-30).
+            if (\App\Services\FirstStart\FirstStart::midRun($request->user())) {
+                return redirect(BoxScreen::with($request, \App\Services\FirstStart\FirstStart::PATH));
+            }
             return redirect(BoxScreen::with($request, DevicePairing::layout($text('layout')) === 'car' ? '/car' : '/workspace'));
         }
         $kind = $text('kind', 'tv');

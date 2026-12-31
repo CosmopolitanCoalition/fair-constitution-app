@@ -262,6 +262,17 @@ class FirstStartHandoverTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_box_switched_off_in_the_middle_of_the_first_start_goes_on_at_its_question(): void
+    {
+        [$id] = $this->ownerMadeOnThePhone();
+        $owner = \App\Models\User::query()->findOrFail($id);
+        // The box opens this address, with its name, at every start.
+        $this->assertStringContainsString('/first-start', (string) $this->actingAs($owner)->get('/pair?name=stickbox&kind=tv')->assertRedirect()->headers->get('Location'));
+
+        DB::table('flow_runs')->update(['finished_at' => now()]);
+        $this->assertStringContainsString('/workspace', (string) $this->actingAs($owner)->get('/pair?name=stickbox&kind=tv')->assertRedirect()->headers->get('Location'));
+    }
+
     public function test_the_language_of_the_installer_is_the_language_of_the_first_start(): void
     {
         config(['app.setup_locale' => 'es']);
