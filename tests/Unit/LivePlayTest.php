@@ -35,11 +35,17 @@ class LivePlayTest extends TestCase
         $this->assertNull(LivePlay::fromProbe('not json', false));
     }
 
+    public function test_a_large_film_needs_more_memory(): void
+    {
+        $need = fn (string $video, int $width) => LivePlay::needsMb(LivePlay::fromProbe($this->probe('matroska,webm', $video, 'ac3', 'yuv420p', $width), false));
+        $this->assertSame([40, 180, 360], [$need('h264', 3840), $need('hevc', 1920), $need('hevc', 3840)]);
+    }
+
     public function test_the_command_starts_at_the_asked_point_and_keeps_the_pace_of_a_small_box(): void
     {
         $sound = LivePlay::fromProbe($this->probe('matroska,webm', 'h264', 'ac3'), false);
         $line = implode(' ', LivePlay::command('/m/a.mkv', $sound, 61.0, 4));
-        $this->assertStringContainsString('-noaccurate_seek -ss 61.00 -i /m/a.mkv', $line);
+        $this->assertStringContainsString('-noaccurate_seek -ss 61.00 -threads 2 -i /m/a.mkv', $line);
         $this->assertStringContainsString('-c:v copy', $line);
         $this->assertStringContainsString('-c:a aac', $line);
         $this->assertStringNotContainsString('scale=', $line);
@@ -47,7 +53,7 @@ class LivePlayTest extends TestCase
         $picture = LivePlay::fromProbe($this->probe('matroska,webm', 'hevc', 'aac'), false);
         $line = implode(' ', LivePlay::command('/m/b.mkv', $picture, 0, 4));
         $this->assertStringNotContainsString('-ss', $line);
-        $this->assertStringContainsString('libx264', $line);
+        $this->assertStringContainsString('libx264 -threads 3', $line);
         $this->assertStringContainsString('scale=1280:-2', $line);
         $this->assertStringContainsString('-c:a copy', $line);
         $this->assertStringNotContainsString('scale=', implode(' ', LivePlay::command('/m/b.mkv', $picture, 0, 8)));

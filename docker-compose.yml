@@ -9,7 +9,9 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     container_name: ${CONTAINER_PREFIX:-fc}_app
-    mem_limit: ${MEM_APP:-1g}
+    # MEM_APP_FILM (written by get-started.sh) is the larger limit of a box that also changes films while they
+    # play (App\Services\Media\Play\LivePlay: 180 MB for a film in 1080p, 360 MB for 4K).
+    mem_limit: ${MEM_APP_FILM:-${MEM_APP:-1g}}
     # THE SWAP BOUND, the same on every part with a memory limit. memswap_limit is memory plus
     # swap. Equal to mem_limit means the part gets NO swap: at its limit the kernel stops one of
     # its programs, and the host swap stays free for the host. Without the bound a part at its
@@ -20,7 +22,7 @@ services:
     # not read it: see ETL_MEMSWAP_LIMIT there. The installed Compose (2.26)
     # takes a size here and not -1. The bound needs a kernel that bounds swap: the installer
     # says so when this box does not ("docker info" prints "No swap limit support").
-    memswap_limit: ${CGA_MEMSWAP:-${MEM_APP:-1g}}
+    memswap_limit: ${CGA_MEMSWAP:-${MEM_APP_FILM:-${MEM_APP:-1g}}}
     restart: unless-stopped
     # G8b: reach host-resident daemons (a Tor SOCKS proxy, or a host-bound overlay relay)
     # from inside the container — federation egress originates here. Docker Desktop provides

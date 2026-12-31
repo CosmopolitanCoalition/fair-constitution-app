@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * are taken over as they are, so an MKV in H.264 costs almost nothing. The player asks again with a new start time
  * when the person moves in the film. Nothing is stored on the disk.
  *
- * A box with less than 2 GB takes this way only when the picture needs no work. CGA_MEDIA_LIVE=0 turns it off;
+ * A web app with little memory takes this way only when the picture needs no work, or is not too large (needsMb). CGA_MEDIA_LIVE=0 turns it off;
  * the copies of the media worker (PlayCopies) then answer as before.
  */
 class LivePlay
@@ -52,7 +52,16 @@ class LivePlay
 
         $plan = self::fromProbe($json, PlayCheck::needsCopyByName($file));
 
-        return $plan === null || (! $plan['direct'] && ! $plan['copy_video'] && $this->host->memoryMb() < 1900) ? null : $plan;
+        return $plan === null || (! $plan['direct'] && self::needsMb($plan) > $this->host->memoryMb() - self::PAGES_MB) ? null : $plan;
+    }
+
+    /** The memory the pages of the web app take beside a film, in MB. */
+    private const PAGES_MB = 220;
+
+    /** The memory the program takes for one film, in MB. Measured 2026-12-30: 155 for 1080p, 353 for 4K with 10 bits. */
+    public static function needsMb(array $plan): int
+    {
+        return $plan['copy_video'] ? 40 : ($plan['width'] > 1920 ? 360 : 180);
     }
 
     /**
@@ -101,11 +110,12 @@ class LivePlay
             // A picture that is taken over starts at a full picture. The sound then starts there too, so both stay together.
             $cmd = [...$cmd, ...($plan['copy_video'] ? ['-noaccurate_seek'] : []), '-ss', sprintf('%.2F', $at)];
         }
-        $cmd = [...$cmd, '-i', $file, '-map', '0:v:0', '-map', '0:a:0?', '-sn', '-dn', '-map_chapters', '-1'];
+        // Two threads read the picture: each more one keeps its own pictures in memory (a film in 4K: 350 MB against 1 GB).
+        $cmd = [...$cmd, '-threads', '2', '-i', $file, '-map', '0:v:0', '-map', '0:a:0?', '-sn', '-dn', '-map_chapters', '-1'];
         if ($plan['copy_video']) {
             $cmd = [...$cmd, '-c:v', 'copy'];
         } else {
-            $cmd = [...$cmd, '-c:v', 'libx264', '-preset', 'superfast', '-tune', 'zerolatency', '-crf', '23', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-g', '60'];
+            $cmd = [...$cmd, '-c:v', 'libx264', '-threads', (string) max(1, min(4, $cores - 1)), '-preset', 'superfast', '-tune', 'zerolatency', '-crf', '23', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-g', '60'];
             // A box with few cores keeps the pace of the film at 1280 wide.
             $most = $cores >= 8 ? 1920 : 1280;
             if ($plan['width'] > $most) {

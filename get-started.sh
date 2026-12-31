@@ -1425,6 +1425,12 @@ VOICE_EOF
     write_derived MEM_NGINX     "${mem_nginx}m"
     write_derived MEM_LIVEKIT   "${mem_livekit}m"
     write_derived MEM_EDGE      "${mem_edge}m"
+    # A film the browser cannot decode is changed in the web app while it plays (LivePlay): 180 MB for 1080p, 360 MB
+    # for 4K, and only then. So a box with 6 GB or more gives the web app a larger limit. It is no part of the plan
+    # above, because the memory is taken only while such a film plays. A larger MEM_APP stays as it is.
+    app_film="$(mem_to_mb "$(get_env MEM_APP)")"
+    [ "$total_mb" -ge 6000 ] && [ "$app_film" -lt 800 ] && app_film=800
+    [ "$app_film" -gt 0 ] && write_derived MEM_APP_FILM "${app_film}m"
     # The speech limits of the plan. A limit set by hand is not written.
     if [ "$run_voice" = "1" ]; then
       while read -r v_svc v_key v_floor v_need; do
