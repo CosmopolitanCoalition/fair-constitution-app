@@ -498,9 +498,10 @@
                 </div>
             </div>
 
-            <!-- The places inside, as a list (phone, tablet, television, car). A tap on a
+            <!-- The places inside, as a list (phone, tablet, car). On a television the map has the room, and
+                 "Places inside" above the map opens the list as a page. A tap on a
                  row moves the map to that place; "Open" goes to its own map. -->
-            <aside v-if="mapTools.readOnlyList && hasChildren" class="jurisdiction-places"
+            <aside v-if="mapTools.readOnlyList && !mapTools.arrowKeyList && hasChildren" class="jurisdiction-places"
                    :aria-label="t('c_personal.mro_places_title')">
                 <ReadOnlyMapList :rows="placeRows"
                                  :title="t('c_personal.mro_places_title')"
@@ -580,6 +581,7 @@ import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { csrfFetch } from '@/lib/csrf'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal, backgroundFileFor, BASEMAP_CREDIT } from '@/lib/protomapsBasemap.js'
+import { MAP_STEPS, attachLabelRoom, floorZoom, labelOn, openingBounds } from '@/lib/mapView'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import { compactText, writtenText } from '@/lib/numberText.js';
@@ -758,7 +760,7 @@ const LS = {
     members: 'jur_label_members',     // renamed from 'sub' to match District Mapper terminology
     raster:  'jur_overlay_raster',
 }
-const showNames   = ref(localStorage.getItem(LS.names)   === '1')
+const showNames   = ref(labelOn(localStorage.getItem(LS.names), mapTools.value.readOnlyList))
 const showPop     = ref(localStorage.getItem(LS.pop)     === '1')
 const showMembers = ref(localStorage.getItem(LS.members) === '1')
 const showRaster  = ref(localStorage.getItem(LS.raster)  === '1')
@@ -1005,7 +1007,7 @@ function fitInitialMap(bounds) {
     initialMapBounds = bounds
     const el = mapInstance?.getContainer()
     if (el?.clientWidth && el?.clientHeight) {
-        mapInstance.fitBounds(bounds, { padding: [40, 40] })
+        mapInstance.fitBounds(openingBounds(bounds) ?? bounds, { padding: [10, 10] })
         initialMapBounds = null
     }
 }
@@ -1014,7 +1016,7 @@ function minimumMapZoom(el) {
     // height-only floor forced it several zoom levels in before anyone panned.
     return compactViewport.matches
         ? Math.max(0, Math.floor(Math.log2(Math.min(el.clientWidth, el.clientHeight) / 256)))
-        : Math.max(0, Math.ceil(Math.log2(el.clientHeight / 256)))
+        : floorZoom(el.clientHeight)
 }
 const mapRequests = new AbortController()
 const fetchMap = (url, options = {}) => fetch(url, { ...options, signal: mapRequests.signal })
@@ -1096,6 +1098,7 @@ onMounted(async () => {
     const dynamicMinZoom = minimumMapZoom(mapEl)
 
     const map = L.map('jurisdiction-map', {
+        ...MAP_STEPS,
         zoomControl:    true,
         // Infinite east-west panning: when the user crosses the antimeridian
         // the view snaps to the equivalent point on the original copy of the
@@ -1116,6 +1119,7 @@ onMounted(async () => {
     mapInstance = map
     // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
     attachMapRemote(map, mapRemoteWords(t))
+    if (mapTools.value.readOnlyList) attachLabelRoom(map)
     nameZoomButtons(map, t)
     mapResizeObserver = new ResizeObserver(() => {
         if (!mapInstance || !mapEl.clientWidth || !mapEl.clientHeight) return
@@ -1325,7 +1329,7 @@ onMounted(async () => {
                   : pop >=  10_000_000   ? 600
                   : pop >=   1_000_000   ? 500
                   : 400
-        let html = `<div class="jurisdiction-name-label" style="font-weight:${fw}">`
+        let html = `<div class="jurisdiction-name-label" data-size="${pop}" style="font-weight:${fw}">`
                  + `${p.name}`
         if (showPop.value && p.population != null) {
             html += `<br><span class="jurisdiction-pop-label">${formatPop(p.population)}</span>`

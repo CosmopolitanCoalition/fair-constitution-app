@@ -440,6 +440,17 @@ class VolumeKeys(unittest.TestCase):
                 self.assertEqual([m["mute"] for m in mics], [muted, muted, False])
             self.assertIsNone(told["network"]["kind"])
 
+    def test_the_clock_takes_only_a_zone_that_the_box_knows(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "Europe"))
+            open(os.path.join(d, "Europe", "Rome"), "w").close()
+            done = []
+            with mock.patch.object(self.bc, "run", lambda c, **k: done.append(c)):
+                for bad in (None, {}, {"zone": 5}, {"zone": "Europe/Nowhere"}, {"zone": "../Europe/Rome"}, {"zone": "Europe"}, {"zone": "--help"}):
+                    self.assertFalse(self.bc.zone_ask(bad, d))
+                self.assertTrue(self.bc.zone_ask({"zone": "Europe/Rome"}, d))
+            self.assertEqual(done, [["timedatectl", "set-timezone", "Europe/Rome"]])
+
     def test_the_battery_of_a_remote_is_not_the_battery_of_the_box(self):
         with tempfile.TemporaryDirectory() as d:
             def supply(name, **files):

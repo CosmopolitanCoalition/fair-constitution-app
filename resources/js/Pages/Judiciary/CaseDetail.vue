@@ -197,7 +197,7 @@ function caseState(s) {
 const stateChip = computed(() => caseState(state.value));
 function longDate(value) {
     if (!value) return '';
-    try { return new Intl.DateTimeFormat(page.props.locale ?? undefined, { dateStyle: 'long' }).format(new Date(value)); } catch { return value; }
+    try { return new Date(value).toLocaleDateString(page.props.locale ?? undefined, { dateStyle: 'long' }); } catch { return value; }
 }
 
 /* ---------------------------------------------- court action forms ----- */

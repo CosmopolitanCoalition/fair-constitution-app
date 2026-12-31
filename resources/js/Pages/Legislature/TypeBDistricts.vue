@@ -1588,7 +1588,7 @@
                      style="display:none; left:0; top:0; width:0; height:0;"></div>
 
                 <!-- Label toggle buttons -->
-                <div class="absolute top-3 right-3 z-[1001] flex flex-col gap-1">
+                <div class="lm-map-buttons absolute top-3 right-3 z-[1001] flex flex-col gap-1">
                     <button @click="toggleSeatsLabels"
                             class="px-2 py-1 rounded text-xs border transition-colors"
                             :class="showSeatsLabels
@@ -1721,6 +1721,7 @@ import { layerRetryDelay } from '@/lib/layerRetry'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal, backgroundFileFor, BASEMAP_CREDIT } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
+import { MAP_STEPS, attachLabelRoom, floorZoom, labelOn, openingBounds } from '@/lib/mapView'
 import { nameZoomButtons } from '@/lib/mapWords.js'
 import 'leaflet/dist/leaflet.css'
 import '@/lib/leafletDraw'
@@ -2528,7 +2529,7 @@ function toggleStatsLabels() {
 }
 
 // Jurisdiction name label layer — subdued text labels for each child jurisdiction polygon
-const showJurisdictionLabels = ref(localStorage.getItem(LS.jurs) === '1')
+const showJurisdictionLabels = ref(labelOn(localStorage.getItem(LS.jurs), !hasEditors.value))
 let   jurisdictionLabelGroup = null
 
 function toggleJurisdictionLabels() {
@@ -2589,7 +2590,7 @@ function buildJursLabelHtml(child) {
         }
     }
 
-    return `<div class="jurisdiction-name-label" style="font-weight:${fw};opacity:${opacity}">`
+    return `<div class="jurisdiction-name-label" data-size="${Number(child.population) || 0}" style="font-weight:${fw};opacity:${opacity}">`
          + `${child.name}<br>`
          + `<span class="jurisdiction-pop-label">${formatPop(child.population)}</span>`
          + `<span class="jurisdiction-rep-label"> · ${fixedText(frac, 2)}</span>`
@@ -2656,7 +2657,7 @@ let _reinitRevision = 0   // incremented on every reinitMapLayers() call; guards
 // Floor zoom so the world fills the container vertically (256·2^z = h → z = log2(h/256)).
 // Extracted so the resize observer can recompute it after the container height changes
 // (device rotation, portrait re-stack). Mirrors the inline calc the map init used.
-function computeMinZoom(h) { return Math.max(0, Math.ceil(Math.log2((h || 700) / 256))) }
+const computeMinZoom = floorZoom
 
 // ── Antimeridian wrap helpers ──────────────────────────────────────────────
 // Leaflet wraps TileLayers automatically across ±180° longitude, but vector
@@ -2853,11 +2854,21 @@ function fitLayersNear(layers) {
         if (!bounds) { bounds = L.latLngBounds(b.getSouthWest(), b.getNorthEast()); continue }
         if (Math.abs(b.getCenter().lng - bounds.getCenter().lng) < 180) bounds.extend(b)
     }
-    if (bounds?.isValid()) _map.fitBounds(bounds, { padding: [30, 30], maxZoom: 10 })
+    if (bounds?.isValid()) showBounds(bounds, { padding: [60, 60], maxZoom: 8 })
 }
 
 // A tap on a row: mark it and move the map to it. Nothing is saved.
-function focusReadOnlyRow(row) {
+// The arrows of a remote only mark the row; the map slides to it when it is out of sight.
+function focusReadOnlyRow(row, pressed = true) {
+    _closer = pressed
+    try { markReadOnlyRow(row) } finally { _closer = true }
+}
+let _closer = true
+function showBounds(bounds, options) {
+    if (_closer) _map.fitBounds(bounds, options)
+    else if (!_map.getBounds().intersects(bounds)) _map.panTo(bounds.getCenter())
+}
+function markReadOnlyRow(row) {
     if (row.placeId) {
         selectedDistrictId.value = null
         readOnlyPlaceId.value = row.placeId
@@ -3986,7 +3997,7 @@ function panMapToDistrict(districtId) {
         const layer = nativeLayer(m.id)
         if (layer) try { bounds.extend(layer.getBounds()) } catch (_) {}
     }
-    if (bounds.isValid()) _map.fitBounds(bounds, { padding: [50, 50], maxZoom: 8 })
+    if (bounds.isValid()) showBounds(bounds, { padding: [60, 60], maxZoom: 8 })
 }
 
 /** Fit map to show all currently-pending jurisdictions. Used when adding from sidebar during draw mode. */
@@ -5977,7 +5988,7 @@ async function reinitMapLayers({ preserveView = false, children = null } = {}) {
                 // keep the current view — no fit (restored explicitly below too)
             } else if (gj.features.length > 0) {
                 const cb = childLayer.getBounds()
-                if (cb.isValid()) _map.fitBounds(cb, { padding: [30, 30] })
+                if (cb.isValid()) _map.fitBounds(openingBounds(cb), { padding: [10, 10] })
             } else if (selfGj && (selfGj.features?.length ?? 0) > 0) {
                 // Leaf giant — render its OWN boundary as the drawing canvas (faint,
                 // non-interactive so map clicks and the draw tool pass through) and fit
@@ -6350,6 +6361,7 @@ onMounted(async () => {
     const mapEl = document.getElementById('legislature-map')
     const dynamicMinZoom = computeMinZoom(mapEl?.clientHeight)
     _map = L.map('legislature-map', {
+        ...MAP_STEPS,
         zoomControl:        true,
         worldCopyJump:      true,
         minZoom:            dynamicMinZoom,
@@ -6359,6 +6371,7 @@ onMounted(async () => {
     _shapeCanvas = shapeCanvasRenderer(L)
     // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
     attachMapRemote(_map, mapRemoteWords(t))
+    if (!hasEditors.value) attachLabelRoom(_map)
     nameZoomButtons(_map, t)
 
     // Re-measure the map on any container size change: device rotation, the

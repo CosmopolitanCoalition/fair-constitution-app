@@ -58,7 +58,8 @@ class GeojsonDurableCache
      */
     public static function rememberTaggedText(string $key, array $tags, ?string $legislatureId, ?string $scopeTag, Closure $build): string
     {
-        return Cache::tags($tags)->rememberForever($key, function () use ($key, $legislatureId, $scopeTag, $build): string {
+        return Cache::tags($tags)->rememberForever($key, fn (): string => self::readText($key) ?? self::alone($key, function () use ($key, $legislatureId, $scopeTag, $build): string {
+            // Another request may have built it while this one waited.
             $stored = self::readText($key);
             if ($stored !== null) {
                 return $stored;
@@ -68,7 +69,21 @@ class GeojsonDurableCache
             self::writeText($key, $text, $legislatureId, $scopeTag);
 
             return $text;
-        });
+        }));
+    }
+
+    /**
+     * One build of a layer at a time. A person who leaves a map and comes back starts a second request
+     * while the first still works; side by side they take the disk of a small box for minutes. The second
+     * one waits and reads the result of the first. A wait that is too long builds it anyway.
+     */
+    private static function alone(string $key, Closure $build): string
+    {
+        try {
+            return Cache::lock('build:'.$key, 600)->block(120, $build);
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            return $build();
+        }
     }
 
     /**

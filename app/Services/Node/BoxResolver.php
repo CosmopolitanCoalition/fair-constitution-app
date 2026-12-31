@@ -2,7 +2,9 @@
 
 namespace App\Services\Node;
 
+use App\Services\Satellite\OwnBox;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
@@ -285,6 +287,13 @@ class BoxResolver
         if (! $listed && $offers) {
             array_unshift($boxes, $self);
         }
+        // The other boxes of the person are linked to this one. They need no place in the tree to be on the list.
+        $known = array_column($boxes, 'server_id');
+        foreach ($this->ownBoxes((string) ($user->id ?? '')) as $box) {
+            if (! in_array($box['server_id'], $known, true) && ($datastore === null || $datastore === '' || in_array($datastore, $box['datastores'], true))) {
+                $boxes[] = $box;
+            }
+        }
 
         return [
             'chain' => $chain,
@@ -294,6 +303,37 @@ class BoxResolver
             'stopped' => $result['stopped'],
             'refused' => $result['refused'],
         ];
+    }
+
+    /**
+     * The boxes this person linked as their own (Services/Satellite/OwnBox), with the name of the link.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function ownBoxes(string $userId): array
+    {
+        if ($userId === '' || ! OwnBox::ready()) {
+            return [];
+        }
+        $links = DB::table('peer_links')->where('kind', 'person')->where('own_box', true)->where('status', 'active')
+            ->where(fn ($q) => $q->where(fn ($w) => $w->where('direction', 'outgoing')->where('requester_user_id', $userId))
+                ->orWhere(fn ($w) => $w->where('direction', 'incoming')->where('target_id', $userId)))
+            ->orderBy('created_at')->limit(50)->get(['peer_server_id', 'peer_name']);
+        $peers = $this->reach->pinnedPeers();
+        $out = [];
+        foreach ($links as $link) {
+            $id = (string) $link->peer_server_id;
+            $peer = $peers[$id] ?? null;
+            if ($peer === null || ! $peer['trusted'] || $peer['url'] === '') {
+                continue;
+            }
+            $out[$id] = [
+                'server_id' => $id, 'name' => (string) ($link->peer_name ?: $peer['name']), 'depth' => 0, 'tier' => 'home',
+                'url' => rtrim($peer['url'], '/'), 'addresses' => $peer['addresses'], 'datastores' => $peer['datastores'], 'trust' => 'pinned', 'vouched' => true,
+            ];
+        }
+
+        return array_values($out);
     }
 
     /**

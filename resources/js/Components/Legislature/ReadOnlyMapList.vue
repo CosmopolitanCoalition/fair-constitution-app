@@ -54,9 +54,10 @@ function onKeydown(event) {
     buttons[next].scrollIntoView?.({ block: 'nearest' });
 }
 
-// On a television the map follows the row that has the focus.
+// On a television the map marks the row that has the focus. Only a press moves it closer: a map that jumps
+// at every arrow is hard to follow.
 function onRowFocus(row) {
-    if (props.arrowKeys) emit('focus', row);
+    if (props.arrowKeys) emit('focus', row, false);
 }
 </script>
 
@@ -78,7 +79,7 @@ function onRowFocus(row) {
                     <button type="button" class="mro-row"
                             :aria-pressed="row.id === selectedId"
                             :title="t('c_personal.mro_show_on_map', { name: row.name })"
-                            @click="emit('focus', row)"
+                            @click="emit('focus', row, true)"
                             @focus="onRowFocus(row)">
                         <!-- The dot carries the district's own map colour, which is data. -->
                         <span v-if="row.color" class="mro-dot" :style="{ background: row.color }" aria-hidden="true"></span>
@@ -116,7 +117,7 @@ function onRowFocus(row) {
 .mro-col-name { flex: 1; min-inline-size: 0; }
 .mro-col-num, .mro-num { inline-size: 3.5rem; text-align: end; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .mro-col-num--wide, .mro-num--wide { inline-size: 6.5rem; }
-.mro-rows { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-block-size: 0; flex: 1; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.mro-rows { position: relative; list-style: none; margin: 0; padding: 0; overflow-y: auto; min-block-size: 0; flex: 1; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .mro-item { display: flex; align-items: stretch; border-block-end: 1px solid var(--gov-border); }
 .mro-item--on { background: var(--gov-surface-subtle); box-shadow: inset 3px 0 0 var(--gov-focus); }
 .mro-row { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--target-min); padding: var(--space-2) var(--space-4); background: transparent; border: 0; color: inherit; font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; }
@@ -138,6 +139,17 @@ function onRowFocus(row) {
 [data-device="tv"] .mro-list .mro-open { font-size: var(--text-lg); min-block-size: calc(var(--target-min) * 1.4); }
 [data-device="tv"] .mro-list .mro-title { font-size: var(--text-xl); }
 [data-device="tv"] .mro-list .mro-cols { font-size: var(--text-sm); }
+/* The map has the screen on a television: a narrow list, no notes, and the spaces of the frame give way.
+   The way back and the home of the space are in the header. */
+[data-screen="tv"] .app-shell--frame:has(.lm-split--readonly, .jurisdiction-explorer) .frame-spaces { display: none; }
+[data-device="tv"] .lm-split.lm-split--readonly .lm-readonly { flex-basis: 21rem; }
+[data-device="tv"] .lm-split--readonly :is(.lm-readonly-kicker, .lm-readonly-map, .lm-readonly-note) { display: none; }
+[data-device="tv"] .lm-split--readonly .lm-readonly-head { padding-block: var(--space-2); }
+[data-device="tv"] .lm-split--readonly .lm-readonly-stats div { padding: var(--space-1); }
+[data-device="tv"] .lm-split--readonly .mro-list .mro-row { padding-inline: var(--space-3); }
+[data-device="tv"] .jurisdiction-explorer .jurisdiction-details { inline-size: 17rem; }
+[data-device="tv"] :is(.lm-map-buttons, .jurisdiction-map-controls) button { font-size: var(--text-sm); min-block-size: 2.5rem; padding-inline: var(--space-3); }
+[data-device="tv"] :is(.jurisdiction-name-label, .district-label-name) { font-size: 15px; }
 [data-device="tv"] .mro-list .mro-col-num,
 [data-device="tv"] .mro-list .mro-num { inline-size: 5rem; }
 [data-device="tv"] .mro-list .mro-col-num--wide,

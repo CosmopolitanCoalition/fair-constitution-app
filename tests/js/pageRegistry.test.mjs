@@ -75,6 +75,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 /* GET routes of routes/web.php that are NOT pages. Keep this list short and
    exact: every entry is one full address with the reason for its group. */
 const NOT_PAGES = new Set([
+    // The time zone of the person and of the box, read by the settings card.
+    '/settings/appearance/clock',
     // The film as a stream for the player, not a page.
     '/workspace/media/play/live',
     // A data read of the waiting screen of a setup: may this screen connect now?

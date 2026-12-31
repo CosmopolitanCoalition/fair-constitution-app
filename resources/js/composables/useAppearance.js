@@ -5,6 +5,7 @@
  *   contrast     'normal' | 'high'
  *   scheme       'standard' | 'blue-orange' | 'magenta-teal' | 'shades'
  *   textSize     'normal' | 'large' | 'largest'
+ *   clock        'language' | 'iso' (how a date and a time are written, lib/timeStyle.js)
  *   screenClass  'touch' | 'monitor' | 'tv' (a fact of this device, see lib/deviceMode.js)
  *
  * The values go on the page root as data-theme (absent for follow the device), data-contrast,
@@ -31,6 +32,7 @@
  */
 import { computed, reactive, readonly, ref } from 'vue';
 import { applyTheme } from '../lib/theme.js';
+import { clockStyle } from '../lib/timeStyle.js';
 import { csrfFetch } from '../lib/csrf.js';
 import { say } from '../lib/say.js';
 import { ensureDeviceMode, setDeviceMode, setTvDisplay, useDeviceMode, screenClassOf, SCREEN_CLASSES } from '../lib/deviceMode.js';
@@ -43,8 +45,9 @@ export const APPEARANCE_OPTIONS = Object.freeze({
     contrast: ['normal', 'high'],
     scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'],
     text: ['normal', 'large', 'largest'],
+    clock: ['language', 'iso'],
 });
-export const APPEARANCE_DEFAULTS = Object.freeze({ theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal' });
+export const APPEARANCE_DEFAULTS = Object.freeze({ theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal', clock: 'language' });
 export const APPEARANCE_KEY = 'cga.appearance';
 export { SCREEN_CLASSES };
 
@@ -86,6 +89,7 @@ export function rootAttributes(look) {
 
 /** Writes the four values on the root (and the browser-bar colour, through lib/theme.js). */
 export function applyAppearance(look, doc = globalThis.document) {
+    clockStyle.value = look?.clock === 'iso' ? 'iso' : 'language';
     const root = doc?.documentElement;
     if (!root) return;
     const attrs = rootAttributes(look);
@@ -133,7 +137,7 @@ export function syncAppearance(props) {
     adopt(props);
 }
 
-const SERVER_NAMES = { theme: 'theme', contrast: 'contrast', scheme: 'scheme', textSize: 'text' };
+const SERVER_NAMES = { theme: 'theme', contrast: 'contrast', scheme: 'scheme', textSize: 'text', clock: 'clock' };
 
 function screenToMode(value) {
     if (value === 'tv') return 'tv';
@@ -220,6 +224,7 @@ export function useAppearance() {
         contrast: computed(() => look.contrast),
         scheme: computed(() => look.scheme),
         textSize: computed(() => look.text),
+        clock: computed(() => look.clock),
         screenClass: computed(() => screenClassOf(device.mode.value)),
         /** The class chosen by hand on this device, or 'auto'. */
         screenChoice: computed(() => (device.chosen.value ? screenClassOf(device.chosen.value) : 'auto')),

@@ -22,6 +22,7 @@ import { askMain, askPlay, knownDirect, playChoice, liveSrc } from '@/lib/playSo
 import { canStream, openStream } from '@/lib/liveStream';
 import { setSessionPosition, setSessionState, showOnSession, wireMediaSession } from '@/lib/mediaSession';
 import { mwkDuration } from '@/lib/mediaWorker';
+import { letSliderGo, pressSlider, sliderHeld } from '@/lib/sliderHold.js';
 import { boxVolume, loadBoxVolume, setBoxVolume } from '@/lib/boxVolume';
 import { keepPlace, nearSide, readPlace, settle } from '@/lib/floatPlayer';
 
@@ -334,7 +335,8 @@ function onPlay() {
     // The person pressed play and did not answer the offer: the item goes on from where it is now.
     if (offer.value && stoodStill) { offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now()); }
 }
-function onPause() {
+function onPause(e) {
+    if (e?.target && e.target !== el.value) return;
     player.playing = false; syncDub();
     setSessionState(navigator, false); sessionPosition();
     if (offer.value) stoodStill = true;
@@ -492,9 +494,18 @@ async function pickOutput(id) {
 }
 
 /* A new item: read its tracks, and send a sound file to the speaker when one is chosen. */
+/* The file that played until now is stopped and let go at once: only one file has the sound, and none loads on unheard. */
+function hush(media) {
+    if (!media) return;
+    media.autoplay = false;
+    media.pause();
+    media.removeAttribute('src');
+    media.load();
+}
 watch(() => player.item?.path, async () => {
     // The item that played until now gets its last save. Then the new item starts with a clean state.
     keep('stop');
+    hush(el.value); hush(dub.value);
     last = null; offer.value = null; held = false; stoodStill = false; wantAt = null; gate = saveGate(Date.now());
     error.value = ''; now.value = 0; length.value = 0;
     const item = player.item;
@@ -530,7 +541,11 @@ function onKey(e) {
     const slider = tag === 'INPUT' && e.target.type === 'range' && player.full;
     if ((tag === 'INPUT' && !slider) || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
     // The volume line moves itself with left and right.
-    if (slider && e.target !== seekBar.value && !wasQuiet && ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    // On a television it does so after OK, so the arrows can go past it (lib/sliderHold.js).
+    const own = slider && e.target !== seekBar.value;
+    if (own && !wasQuiet && sliderHeld(e.target) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    if (own && e.key === 'Enter' && pressSlider(e.target)) { e.preventDefault(); return; }
+    if (own && e.target.dataset.held !== undefined && ['Escape', 'Backspace', 'BrowserBack', 'GoBack'].includes(e.key)) { letSliderGo(e.target); e.preventDefault(); return; }
     const media = { MediaPlayPause: toggle, MediaPlay: resume, MediaPause: pause, MediaStop: closePlayer, MediaTrackNext: () => stepItem(1), MediaTrackPrevious: () => stepItem(-1), MediaFastForward: () => seek(30), MediaRewind: () => seek(-30) };
     const full = {
         ' ': () => { if (tag !== 'BUTTON') toggle(); else return false; }, k: toggle,
@@ -585,6 +600,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('pagehide', onLeave);
     document.removeEventListener('visibilitychange', onHidden);
     keep('stop');
+    hush(el.value); hush(dub.value);
     // Lane player-gaps (W-0745, W-0730)
     unwireSession();
     clearTimeout(copyTimer); clearTimeout(liveTimer);

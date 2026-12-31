@@ -2591,12 +2591,14 @@ class LegislatureController extends Controller
         //   how the giant's budget is further sub-divided into state-level groupings.
         //   depth 2 → dashArray '5 5' in the Vue outline layer style.
         $outlineRows = DB::select("
+            -- The places come first, each one time. A shape is read and simplified after that:
+            -- done per member district, one large country was simplified thousands of times.
+            SELECT o.jurisdiction_id, p.name AS parent_name,
+                   ST_AsGeoJSON(ST_Simplify(p.geom, {$tol})) AS geojson, o.depth
+            FROM (
             -- Branch A: depth-1 giant country outlines via ADM2 members
             SELECT DISTINCT
-                j_giant.id   AS jurisdiction_id,
-                j_giant.name AS parent_name,
-                ST_AsGeoJSON(ST_Simplify(j_giant.geom, {$tol})) AS geojson,
-                1 AS depth
+                j_giant.id AS jurisdiction_id, 1 AS depth
             FROM legislature_districts ld
             JOIN legislature_district_jurisdictions ldj ON ldj.district_id = ld.id
                 -- EMISSION EXCLUSIVITY (2026-07-24): a district emits as DRAWN
@@ -2622,10 +2624,7 @@ class LegislatureController extends Controller
 
             -- Branch B: depth-1 giant country outlines via ADM3 members (deduped)
             SELECT DISTINCT
-                j_giant.id,
-                j_giant.name,
-                ST_AsGeoJSON(ST_Simplify(j_giant.geom, {$tol})),
-                1
+                j_giant.id, 1 AS depth
             FROM legislature_districts ld
             JOIN legislature_district_jurisdictions ldj ON ldj.district_id = ld.id
                 -- EMISSION EXCLUSIVITY (2026-07-24): a district emits as DRAWN
@@ -2653,10 +2652,7 @@ class LegislatureController extends Controller
 
             -- Branch C: depth-2 state outlines (ADM2 parents of ADM3 members within giants)
             SELECT DISTINCT
-                j_state.id,
-                j_state.name,
-                ST_AsGeoJSON(ST_Simplify(j_state.geom, {$tol})) AS geojson,
-                2 AS depth
+                j_state.id, 2 AS depth
             FROM legislature_districts ld
             JOIN legislature_district_jurisdictions ldj ON ldj.district_id = ld.id
                 -- EMISSION EXCLUSIVITY (2026-07-24): a district emits as DRAWN
@@ -2686,10 +2682,7 @@ class LegislatureController extends Controller
             -- revealed through DRAWN subdivisions (rows Branch 4 paints) —
             -- their memberships carry no jurisdictions, so A/B never find them.
             SELECT DISTINCT
-                j_giant.id,
-                j_giant.name,
-                ST_AsGeoJSON(ST_Simplify(j_giant.geom, {$tol})),
-                1
+                j_giant.id, 1 AS depth
             FROM legislature_districts ld
             JOIN legislature_district_jurisdictions ldj ON ldj.district_id = ld.id
                 AND ldj.subdivision_id IS NOT NULL
@@ -2700,6 +2693,8 @@ class LegislatureController extends Controller
                 AND j_giant.id IN ({$giantIn})
             WHERE ld.legislature_id = :leg_id_o4
               AND ld.deleted_at IS NULL
+            ) o
+            JOIN jurisdictions p ON p.id = o.jurisdiction_id
         ", [
             // total_seats_o*/root_pop_o*/giant_threshold_o* removed 2026-08-10:
             // the outline branches gate on {$giantIn} now, not a flat share.
@@ -5607,17 +5602,15 @@ class LegislatureController extends Controller
         if (count($jurIds) >= 2) {
             $jurPlaceholders = implode(',', array_fill(0, count($jurIds), '?'));
             $touchingPairs = DB::select(
-                "SELECT j_a.id AS j_a, j_b.id AS j_b
-                 FROM jurisdictions j_a
-                 JOIN jurisdictions j_b ON j_a.id < j_b.id
-                   AND j_a.geom && j_b.geom
-                 WHERE j_a.id IN ($jurPlaceholders)
-                   AND j_b.id IN ($jurPlaceholders)
-                   AND j_a.deleted_at IS NULL
-                   AND j_b.deleted_at IS NULL
-                   AND j_a.geom IS NOT NULL
-                   AND j_b.geom IS NOT NULL",
-                array_merge($jurIds, $jurIds)
+                // The box of each shape is read one time. A compare on the shapes themselves reads each
+                // large shape from the disk again for every pair (16 minutes for the planet, now seconds).
+                "WITH b AS MATERIALIZED (
+                     SELECT id, ST_Envelope(geom) AS box FROM jurisdictions
+                     WHERE id IN ($jurPlaceholders) AND deleted_at IS NULL AND geom IS NOT NULL
+                 )
+                 SELECT j_a.id AS j_a, j_b.id AS j_b
+                 FROM b j_a JOIN b j_b ON j_a.id < j_b.id AND j_a.box && j_b.box",
+                $jurIds
             );
         }
 

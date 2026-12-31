@@ -24,7 +24,7 @@ watch(() => props.books, (b) => { books.value = b; });
 const base = computed(() => `/organizations/${books.value.organization.id}/open-accounts`);
 const shown = computed(() => books.value.costs !== null);
 
-const day = (text) => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(text + 'T00:00:00Z'));
+const day = (text) => new Date(text + 'T00:00:00Z').toLocaleDateString(locale.value, { dateStyle: 'medium', timeZone: 'UTC' });
 const visit = (more) => router.get(base.value, { year: books.value.year, receipts: books.value.receipts.page, costs: books.value.costs.page, ...more }, { preserveState: true, preserveScroll: true });
 const pickYear = (event) => router.get(base.value, { year: event.target.value }, { preserveState: true, preserveScroll: true });
 

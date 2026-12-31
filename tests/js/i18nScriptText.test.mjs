@@ -69,6 +69,8 @@ const ALLOW = [
     { file: /^lib\/broadcastScenes\.js$/, text: /^(Speaker|Everyone|Screen share)$/, why: 'the defaults of c_personal.bsc_default_*' },
     { file: /^lib\/emptyValue\.js$/, text: /^None$/, why: 'the default of c_plainwords.none' },
 
+    { file: /^Components\/Shell\/PowerMenu\.vue$/, text: /^(Power|Standby|Sleep|Suspend)$/, why: 'the names the browser gives to the keys of a remote' },
+
     // -- shown by a developer build only ---------------------------------------------------------
     { file: /^Pages\/Dev\//, why: 'routes of a developer build (routes/web.php registers them for local use only)' },
 ];

@@ -95,7 +95,7 @@ class AppearanceTest extends TestCase
             ->assertJsonPath('chosen', ['contrast' => 'high', 'scheme' => 'shades'])
             ->assertJsonPath('values.text', 'normal');
         $this->actingAs($ann)->putJson('/settings/appearance', ['text' => 'largest', 'theme' => 'light'])->assertOk();
-        $this->assertSame(['theme' => 'light', 'contrast' => 'high', 'scheme' => 'shades', 'text' => 'largest'], Appearance::effective($ann->id));
+        $this->assertSame(['theme' => 'light', 'contrast' => 'high', 'scheme' => 'shades', 'text' => 'largest', 'clock' => 'language'], Appearance::effective($ann->id));
         // One row holds every look choice, and the theme is the one ThemeChoice reads.
         $this->assertSame(1, DB::table('node_choices')->where('user_id', $ann->id)->where('key', 'display')->count());
         $this->assertSame('light', ThemeChoice::for($ann->id));
@@ -112,6 +112,35 @@ class AppearanceTest extends TestCase
             $this->actingAs($ann)->putJson('/settings/appearance', $body)->assertStatus(422);
         }
         $this->assertSame(0, DB::table('node_choices')->count());
+    }
+
+    public function test_the_time_zone_goes_on_the_record_and_only_the_owner_sets_the_clock_of_the_box(): void
+    {
+        $dir = sys_get_temp_dir().'/clock-'.Str::random(8);
+        mkdir($dir);
+        config(['box_control.dir' => $dir]);
+        $engine = \Mockery::mock(\App\Domain\Engine\ConstitutionalEngine::class);
+        $engine->shouldReceive('file')->twice()->andReturnUsing(function ($form, $user, $payload) {
+            $this->assertSame('F-IND-002', $form);
+            DB::table('users')->where('id', $user->id)->update($payload);
+
+            return (new \ReflectionClass(\App\Domain\Engine\EngineResult::class))->newInstanceWithoutConstructor();
+        });
+        $this->app->instance(\App\Domain\Engine\ConstitutionalEngine::class, $engine);
+        $url = '/settings/appearance/clock';
+        $this->putJson($url, ['timezone' => 'Europe/Rome'])->assertUnauthorized();
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->putJson($url, ['timezone' => 'Europe/Nowhere'])->assertStatus(422);
+        $this->actingAs($ann)->putJson($url, ['timezone' => 'Europe/Rome', 'box' => true])->assertForbidden();
+        $this->actingAs($ann)->putJson($url, ['timezone' => 'Europe/Rome'])->assertOk()->assertJsonPath('zone', 'Europe/Rome')->assertJsonPath('box_zone', null);
+        $this->assertFileDoesNotExist($dir.'/zone-ask.json');
+
+        file_put_contents($dir.'/corner.json', json_encode(['zone' => 'Etc/UTC']));
+        $op = $this->person('op@example.test', true);
+        $this->actingAs($op)->putJson($url, ['timezone' => 'America/New_York', 'box' => true])->assertOk()->assertJsonPath('box_zone', 'Etc/UTC');
+        $this->assertSame(['zone' => 'America/New_York'], json_decode((string) file_get_contents($dir.'/zone-ask.json'), true));
+        array_map('unlink', glob($dir.'/*'));
+        rmdir($dir);
     }
 
     public function test_a_guest_cannot_read_or_save(): void

@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { backTo, cameFrom, goDown, shelf } from '@/lib/mediaTrail';
 import { sayToPage, useSpoken } from '@/lib/spokenAct';
 import { mediaSrc, playItem, player } from '@/lib/player';
 import { useI18n } from 'vue-i18n';
@@ -73,8 +75,27 @@ function pickSource(id) {
 const tiles = ref(localStorage.getItem('jv_media_view') === 'tiles');
 const setTiles = on => { tiles.value = on; localStorage.setItem('jv_media_view', on ? 'tiles' : 'list'); };
 const crumbs = computed(() => path.value ? path.value.split('/') : []);
-const up = () => load(parentPath(path.value));
-const pick = it => { if (it.dir) load(it.path); else if (onMain.value) playMain(it); else playItem(it, items.value); };
+/* A folder has its own address, so Back goes to the folder before (operator, 2026-12-31). The way down is kept in
+   lib/mediaTrail.js: "up" goes back through it, and Back then never leads down again. */
+const address = p => `${window.location.pathname}${p ? `?folder=${encodeURIComponent(p)}` : ''}`;
+function open(p) {
+    const from = path.value;
+    goDown(p);
+    Object.assign(shelf, { library: library.value, source: source.value });
+    router.push({ url: address(p), preserveState: true, preserveScroll: true });
+    load(p).then(() => land(from));
+}
+const up = () => { const to = parentPath(path.value); if (cameFrom(to)) window.history.back(); else open(to); };
+/* On a television the chosen row is the folder the person came out of, else the first row. */
+async function land(from) {
+    if (document.documentElement.dataset.screen !== 'tv' || error.value) return;
+    await nextTick();
+    const rows = [...(listBox.value?.querySelectorAll('[data-md-open]') || [])];
+    const at = from ? items.value.findIndex(i => i.dir && (from === i.path || from.startsWith(`${i.path}/`))) : -1;
+    (rows[Math.max(0, at)] || listBox.value?.querySelector('[data-md-up]'))?.focus();
+}
+const listBox = ref(null);
+const pick = it => { if (it.dir) open(it.path); else if (onMain.value) playMain(it); else playItem(it, items.value); };
 useSpoken('list', cmd => {
     const [verb, n] = cmd.split(':');
     if (verb === 'open' && items.value[Number(n) - 1]) pick(items.value[Number(n) - 1]);
@@ -89,7 +110,11 @@ useSpoken('media', a => {
 const kindOf = it => (it.dir ? 'folder' : it.kind === 'audio' ? 'audio' : it.kind === 'image' ? 'image' : 'video');
 const KIND_ICON = { folder: 'folder', audio: 'music', image: 'image', video: 'film' };
 const folderName = computed(() => crumbs.value.length ? crumbs.value[crumbs.value.length - 1] : t('c_me.md_root'));
-onMounted(() => load());
+onMounted(() => {
+    const p = new URLSearchParams(window.location.search).get('folder') || '', from = backTo(p);
+    if (from !== null && (shelf.source !== MAIN || props.main_box)) { source.value = shelf.source || source.value; library.value = shelf.library; }
+    load(p).then(() => { if (from !== null) land(from); });
+});
 watch(library, () => load(path.value)); // folders-books lane
 </script>
 
@@ -118,20 +143,21 @@ watch(library, () => load(path.value)); // folders-books lane
             <a v-if="!onMain" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>
         </EmptyState>
 
-        <section class="frame-card" aria-labelledby="md-list">
+        <section ref="listBox" class="frame-card" aria-labelledby="md-list">
             <div class="frame-card-head">
                 <span class="frame-mk sp-me" aria-hidden="true"><Icon name="play" size="sm" /></span>
                 <h2 id="md-list">{{ folderName }}<span v-if="crumbs.length > 1" class="frame-row-s md-path">{{ crumbs.join(' / ') }}</span></h2>
-                <Btn v-if="path" variant="ghost" size="sm" @click="up"><Icon name="arrow-up" size="sm" />{{ t('c_personal.md_up') }}</Btn>
             </div>
             <!-- folders-books lane (W-0605) -->
             <GroupingBar v-if="!onMain" kind="media_library" v-model="library" v-model:groupings="libraries" @locked="load(path)" />
+            <!-- The way up stands right over the first row, where an arrow of the remote finds it. -->
+            <Btn v-if="path" variant="row" class="md-row-btn md-up" data-md-up @click="up"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="arrow-up" size="sm" /></span><span class="frame-row-t">{{ t('c_personal.md_up') }}</span></Btn>
             <EmptyState v-if="!items.length && !error" icon="play" :title="t('c_me.md_empty')" :body="t('c_me.md_empty_body')">
                 <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_me.md_pick_folder') }}</a>
             </EmptyState>
             <ul v-else-if="tiles" class="md-tiles">
                 <li v-for="it in items" :key="it.path" class="md-tile">
-                    <Btn class="md-tile-btn" @click="pick(it)">
+                    <Btn class="md-tile-btn" data-md-open @click="pick(it)">
                         <img v-if="!onMain && (it.art || it.kind === 'image')" :src="mediaSrc(it.art ? { path: it.art } : it)" alt="" loading="lazy">
                         <span v-else class="md-art" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" /></span>
                         <span class="md-name">{{ it.name }}</span>
@@ -145,7 +171,7 @@ watch(library, () => load(path.value)); // folders-books lane
             </ul>
             <ul v-else class="frame-list">
                 <li v-for="it in items" :key="it.path" class="frame-row">
-                    <Btn variant="row" class="md-row-btn" @click="pick(it)">
+                    <Btn variant="row" class="md-row-btn" data-md-open @click="pick(it)">
                         <span class="frame-mk sp-me" aria-hidden="true"><Icon :name="KIND_ICON[kindOf(it)]" size="sm" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ it.name }}</span>
@@ -166,6 +192,7 @@ watch(library, () => load(path.value)); // folders-books lane
 
 <style scoped>
 .md-note { justify-self: start; }
+.md-row-btn.md-up { flex: none; inline-size: 100%; padding-block: var(--space-2); border-block-end: 1px solid var(--gov-border); }
 .md-path { display: block; font-weight: 400; }
 .md-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
 [data-screen="tv"] .md-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }

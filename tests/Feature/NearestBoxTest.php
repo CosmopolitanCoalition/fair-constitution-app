@@ -463,4 +463,35 @@ class NearestBoxTest extends TestCase
         $this->assertCount(1, $bare['boxes']);
         $this->assertSame('this_box', $bare['boxes'][0]['tier']);
     }
+
+    public function test_the_boxes_a_person_linked_as_their_own_are_on_the_list_with_no_place_in_the_tree(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        foreach (['peer_links', 'join_requests'] as $table) {
+            Schema::dropIfExists($table);
+            Schema::create($table, function ($t) {
+                $t->uuid('id')->primary();
+                foreach (['kind', 'direction', 'status', 'requester_user_id', 'target_id', 'peer_server_id', 'peer_name'] as $c) {
+                    $t->string($c)->nullable();
+                }
+                $t->boolean('own_box')->default(false);
+                $t->timestampsTz();
+            });
+        }
+        $n = 0;
+        foreach ([['Kitchen', 'outgoing', $ann->id, 'active', true], ['Hall', 'incoming', $ann->id, 'active', true], ['Old', 'outgoing', $ann->id, 'revoked', true],
+            ['Friend', 'outgoing', $ann->id, 'active', false], ['Other', 'incoming', $bo->id, 'active', true]] as [$name, $way, $who, $status, $own]) {
+            $server = (string) Str::uuid();
+            FederationPeer::query()->create(['id' => (string) Str::uuid(), 'server_id' => $server, 'name' => $name, 'url' => 'http://192.0.2.'.(++$n).':8080/', 'public_key' => 'k', 'status' => FederationPeer::STATUS_TRUST_ESTABLISHED]);
+            DB::table('peer_links')->insert(['id' => (string) Str::uuid(), 'kind' => 'person', 'direction' => $way, 'status' => $status, 'own_box' => $own, 'peer_server_id' => $server, 'peer_name' => $name,
+                'requester_user_id' => $way === 'outgoing' ? $who : null, 'target_id' => $way === 'incoming' ? $who : null, 'created_at' => now()->addSeconds($n)]);
+        }
+        $boxes = collect($this->actingAs($ann)->getJson('/settings/boxes/list')->assertOk()->json('boxes'));
+        $this->assertSame('this_box', $boxes[0]['tier']);
+        $this->assertEqualsCanonicalizing(['Kitchen', 'Hall'], $boxes->where('tier', 'home')->pluck('name')->all());
+        $this->assertSame('http://192.0.2.1:8080', $boxes->firstWhere('name', 'Kitchen')['url']);
+        Schema::drop('peer_links');
+        Schema::drop('join_requests');
+    }
 }

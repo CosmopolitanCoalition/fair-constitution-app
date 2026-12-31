@@ -112,6 +112,21 @@ class BoxControl
         return $this->tell('corner-ask.json', ['mic_mute' => $mute]);
     }
 
+    /** The time zone of the box itself, or null when no helper runs here. */
+    public function zone(): ?string
+    {
+        $j = json_decode((string) @file_get_contents(rtrim((string) config('box_control.dir'), '/').'/corner.json'), true);
+        $zone = is_array($j) ? ($j['zone'] ?? null) : null;
+
+        return is_string($zone) && in_array($zone, timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true) ? $zone : null;
+    }
+
+    /** Asks the helper to set the clock of the box to this time zone. Answers false on a box with no helper. */
+    public function askZone(string $zone): bool
+    {
+        return in_array($zone, timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true) && $this->tell('zone-ask.json', ['zone' => $zone]);
+    }
+
     /**
      * True when the browser runs on this box. Its requests come from the box itself: a loopback address, or the address of the
      * host as the containers see it. A phone or a computer at home comes with its own address.

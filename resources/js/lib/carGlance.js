@@ -24,7 +24,7 @@ export function glanceWhen(iso, { allDay = false, locale = 'en', now = new Date(
     if (allDay && at.toDateString() === now.toDateString()) return '';
     const day = { weekday: 'long', day: 'numeric', month: 'long' };
     const time = allDay ? {} : { hour: 'numeric', minute: '2-digit' };
-    try { return new Intl.DateTimeFormat(locale, { ...day, ...time }).format(at); } catch { return at.toISOString(); }
+    try { return at.toLocaleString(locale, { ...day, ...time }); } catch { return at.toISOString(); }
 }
 
 /**

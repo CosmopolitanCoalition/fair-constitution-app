@@ -9,6 +9,7 @@
    in the field. The keyboard asks focusByRemote() when a field takes the focus.
 
    The value of a field is never read into a log and never leaves the field. */
+import { letSliderGo, pressSlider, sliderHeld } from './sliderHold.js';
 import { keyboardWanted } from './displayShell.js';
 import { HOLD_MS, askVoice, isVoiceKey } from './voiceKey.js';
 
@@ -310,8 +311,9 @@ function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
     const sideways = dir === 'left' || dir === 'right';
-    // A slider and a player use left and right themselves.
-    if (sideways && ((tag === 'INPUT' && type === 'range') || tag === 'VIDEO' || tag === 'AUDIO')) return null;
+    // A player uses left and right itself, and a slider does so after OK (lib/sliderHold.js).
+    if (sideways && (sliderHeld(active) || tag === 'VIDEO' || tag === 'AUDIO')) return null;
+    letSliderGo(active);
     const layer = topLayer(doc);
     const scope = layer || doc;
     const all = [...scope.querySelectorAll(FOCUSABLE)].filter(el => canFocus(el, win));
@@ -472,6 +474,7 @@ function activate(e, doc, win) {
         e.preventDefault();
         return 'keyboard';
     }
+    if (pressSlider(el)) { e.preventDefault(); return 'activate'; }
     if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
         e.preventDefault();
         el.click();
@@ -512,6 +515,8 @@ export function goBack(win = globalThis.window) {
 }
 
 function back(e, doc, win) {
+    // Back lets go of a slider first.
+    if (doc.activeElement?.dataset?.held !== undefined) { e.preventDefault(); letSliderGo(doc.activeElement); return 'slider'; }
     const layer = topLayer(doc) || [...doc.querySelectorAll('details.popover[open]')].pop() || null;
     if (!layer) {
         const went = goBack(win);

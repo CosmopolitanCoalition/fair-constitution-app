@@ -176,6 +176,10 @@ class WhoWhereController extends Controller
         $user = $request->user();
         if (! empty($data['timezone']) && \App\Support\CountryZones::unset($user->timezone)) {
             $user->forceFill(['timezone' => $data['timezone']])->save();
+            // The first person sets the clock of the box with it. A new box runs on UTC.
+            if ($user->is_operator) {
+                app(\App\Services\Node\BoxControl::class)->askZone($data['timezone']);
+            }
         }
 
         return response()->json($places->save($user, $data['places']));

@@ -84,7 +84,7 @@ const STATE_TONE = { success: 'ok', info: 'info', warning: 'warn', danger: 'bad'
 function fmtDate(iso) {
     if (!iso) return '';
     try {
-        return new Intl.DateTimeFormat(page.props.locale ?? undefined, { dateStyle: 'long' }).format(new Date(iso));
+        return new Date(iso).toLocaleDateString(page.props.locale ?? undefined, { dateStyle: 'long' });
     } catch {
         return iso;
     }

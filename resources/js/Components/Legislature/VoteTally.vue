@@ -70,7 +70,7 @@ const ownPhone = computed(() => { const own = appProps?.$page?.props?.ownPhone; 
 /* The app locale for the closing time (en-XA is the test locale: it reads as en). */
 const closingFmt = computed(() => {
     const code = locale?.value;
-    return new Intl.DateTimeFormat(!code || code === 'en-XA' ? 'en' : code, { dateStyle: 'medium', timeStyle: 'short' });
+    return { format: d => new Date(d).toLocaleString(!code || code === 'en-XA' ? 'en' : code, { dateStyle: 'medium', timeStyle: 'short' }) };
 });
 const nowMs = ref(Date.now());
 let closingTick = null;

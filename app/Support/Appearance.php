@@ -9,11 +9,12 @@ use Illuminate\Http\Request;
 /**
  * Lane A0 (appearance foundation): how the app looks for one person, and the box default.
  *
- * Four choices, each a closed list:
+ * Five choices, each a closed list:
  *   theme     light, dark, device (follow the device)
  *   contrast  normal, high
  *   scheme    standard, blue-orange, magenta-teal, shades (the last three are safe for colour blindness)
  *   text      normal, large, largest
+ *   clock     language, iso (how a date and a time are written)
  *
  * A person's choices are kept with their other node choices (NodeChoices, key "display"), in the same
  * object that holds the theme of ThemeChoice. A field the person has not chosen is absent there.
@@ -35,9 +36,10 @@ class Appearance
         'contrast' => ['normal', 'high'],
         'scheme' => ['standard', 'blue-orange', 'magenta-teal', 'shades'],
         'text' => ['normal', 'large', 'largest'],
+        'clock' => ['language', 'iso'],
     ];
 
-    public const DEFAULTS = ['theme' => 'device', 'contrast' => 'normal', 'scheme' => 'standard', 'text' => 'normal'];
+    public const DEFAULTS = ['theme' => 'device', 'contrast' => 'normal', 'scheme' => 'standard', 'text' => 'normal', 'clock' => 'language'];
 
     /** The key of the node choice that holds how the app looks (shared with ThemeChoice). */
     private const CHOICE_KEY = 'display';

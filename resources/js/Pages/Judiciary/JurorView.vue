@@ -87,7 +87,7 @@ const finished = computed(() => props.serviceState === 'discharged');
 function longDate(value) {
     if (!value) return '';
     try {
-        return new Intl.DateTimeFormat(page.props.locale ?? undefined, { dateStyle: 'long', timeStyle: String(value).length > 10 ? 'short' : undefined }).format(new Date(value));
+        return new Date(value).toLocaleString(page.props.locale ?? undefined, { dateStyle: 'long', timeStyle: String(value).length > 10 ? 'short' : undefined });
     } catch {
         return value;
     }

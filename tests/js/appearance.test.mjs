@@ -24,8 +24,9 @@ test('the lists are the agreed ones', () => {
         contrast: ['normal', 'high'],
         scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'],
         text: ['normal', 'large', 'largest'],
+        clock: ['language', 'iso'],
     });
-    assert.deepEqual(APPEARANCE_DEFAULTS, { theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal' });
+    assert.deepEqual(APPEARANCE_DEFAULTS, { theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal', clock: 'language' });
     assert.deepEqual(SCREEN_CLASSES, ['touch', 'monitor', 'tv']);
     assert.deepEqual(cleanLook({ theme: 'blue', scheme: 'shades', other: 1, text: 'largest' }), { scheme: 'shades', text: 'largest' });
     assert.deepEqual(cleanLook(null), {});
@@ -34,11 +35,11 @@ test('the lists are the agreed ones', () => {
 test('the person\'s choice wins, then the browser copy, then the box default', () => {
     const prop = { values: { theme: 'light', contrast: 'high', scheme: 'standard', text: 'large' }, chosen: { theme: 'light' }, box: { text: 'large', contrast: 'high' } };
     const kept = { theme: 'dark', scheme: 'shades', text: 'largest' };
-    assert.deepEqual(resolveAppearance(prop, kept), { theme: 'light', contrast: 'high', scheme: 'shades', text: 'largest' });
+    assert.deepEqual(resolveAppearance(prop, kept), { theme: 'light', contrast: 'high', scheme: 'shades', text: 'largest', clock: 'language' });
     // No server prop: the browser copy over the defaults (a guest before the first answer).
     assert.deepEqual(resolveAppearance(null, { contrast: 'high' }), { ...APPEARANCE_DEFAULTS, contrast: 'high' });
     // A shared display keeps no copy of its own.
-    assert.deepEqual(resolveAppearance({ ...prop, display: true }, kept), prop.values);
+    assert.deepEqual(resolveAppearance({ ...prop, display: true }, kept), { ...prop.values, clock: 'language' });
 });
 
 test('the values become the root attributes', () => {
@@ -132,6 +133,7 @@ test('the server, the boot script and the composable hold the same lists', () =>
     assert.deepEqual(list('contrast'), APPEARANCE_OPTIONS.contrast);
     assert.deepEqual(list('scheme'), APPEARANCE_OPTIONS.scheme);
     assert.deepEqual(list('text'), APPEARANCE_OPTIONS.text);
+    assert.deepEqual(list('clock'), APPEARANCE_OPTIONS.clock);
     const blade = read('resources/views/app.blade.php');
     for (const [field, values] of Object.entries(APPEARANCE_OPTIONS)) {
         assert.ok(blade.includes(`${field}: [${values.map((v) => `'${v}'`).join(', ')}]`), `the boot script lists ${field}`);

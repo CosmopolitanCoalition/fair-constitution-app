@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import { boxVolume, loadBoxVolume, setBoxVolume } from '@/lib/boxVolume.js';
 import { csrfFetch } from '@/lib/csrf';
+import { clockStyle } from '@/lib/timeStyle.js';
 
 const { t, locale } = useI18n();
 const st = ref(null), open = ref(false), busy = ref(false), failed = ref(false), now = ref(new Date());
@@ -47,6 +48,8 @@ onMounted(() => {
 onBeforeUnmount(() => { gone = true; clearInterval(clock); clearInterval(look); });
 
 const time = computed(() => now.value.toLocaleTimeString(locale.value, { hour: 'numeric', minute: '2-digit' }));
+// In the ISO form the date stands before the time in the corner itself: 2026-12-31 14:05.
+const line = computed(() => (clockStyle.value === 'iso' ? now.value.toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'short' }) : time.value));
 const date = computed(() => now.value.toLocaleDateString(locale.value, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
 const mic = computed(() => st.value?.mic ?? null);
 const net = computed(() => st.value?.network ?? null);
@@ -62,7 +65,7 @@ const quiet = computed(() => boxVolume.mute || boxVolume.volume === 0);
             <Icon v-if="boxVolume.on" :name="quiet ? 'mute' : 'volume'" size="sm" />
             <Icon v-if="net" :name="netIcon" size="sm" />
             <Icon v-if="st?.battery" name="battery" size="sm" />
-            <span class="sc-time">{{ time }}</span>
+            <span class="sc-time">{{ line }}</span>
         </summary>
         <div class="popover-panel sc-panel">
             <p class="sc-now"><b>{{ time }}</b><span>{{ date }}</span></p>
@@ -79,7 +82,7 @@ const quiet = computed(() => boxVolume.mute || boxVolume.volume === 0);
             </div>
             <p v-if="net" class="sc-row"><Icon :name="netIcon" /><span><b>{{ netText }}</b><small v-if="net.name || net.address">{{ [net.name, net.signal === null ? '' : `${net.signal} %`, net.address].filter(Boolean).join(' · ') }}</small></span></p>
             <p v-if="st?.battery" class="sc-row"><Icon name="battery" /><span><b>{{ t('c_loading.sc_battery', { n: st.battery.percent }) }}</b><small v-if="st.battery.charging">{{ t('c_loading.sc_charging') }}</small></span></p>
-            <a href="/node/controls" class="btn btn--ghost btn--sm">{{ t('c_loading.sc_more') }}</a>
+            <a href="/settings/box-sound" class="btn btn--ghost btn--sm">{{ t('c_loading.sc_more') }}</a>
         </div>
     </details>
 </template>

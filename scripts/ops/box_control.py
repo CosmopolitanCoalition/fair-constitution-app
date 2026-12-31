@@ -581,14 +581,29 @@ def corner_ask(user, ask):
         for mic in microphones(user):
             pactl(user, "set-source-mute", mic["name"], "1" if mute else "0")
     write_file(os.path.join(DIR, "corner.json"), json.dumps({"at": time.time(), "mic": corner_mic(user), "network": corner_network(),
-                                                             "battery": corner_battery()}), 0o644)
+                                                             "battery": corner_battery(), "zone": zone_now()}), 0o644)
+
+
+def zone_now():
+    """The time zone of this box, such as Europe/Rome."""
+    at = os.path.realpath("/etc/localtime")
+    return at.split("/zoneinfo/", 1)[1] if "/zoneinfo/" in at else "UTC"
+
+
+def zone_ask(ask, root="/usr/share/zoneinfo"):
+    """Sets the clock of the box to the time zone that the owner chose. Only a zone that the box knows counts."""
+    zone = ask.get("zone") if isinstance(ask, dict) else None
+    if not isinstance(zone, str) or not re.fullmatch(r"[A-Za-z]+(?:[/_+-][A-Za-z0-9]+)*", zone) or not os.path.isfile(os.path.join(root, zone)):
+        return False
+    run(["timedatectl", "set-timezone", zone])
+    return True
 
 
 def listen_asks():
-    """Hears the volume line of the player, the power menu and the corner. One look at the time of three files, four times in a second."""
+    """Hears the volume line of the player, the power menu, the corner and the time zone. One look at the time of four files, four times in a second."""
     last = {}
     while True:
-        for name in ("level-ask.json", "power-ask.json", "corner-ask.json"):
+        for name in ("level-ask.json", "power-ask.json", "corner-ask.json", "zone-ask.json"):
             path = os.path.join(DIR, name)
             try:
                 try:
@@ -602,6 +617,9 @@ def listen_asks():
                     power_ask(read_json(path))
                 elif name == "corner-ask.json":
                     corner_ask(account(), read_json(path))
+                elif name == "zone-ask.json":
+                    zone_ask(read_json(path))
+                    corner_ask(account(), None)
                 elif account() is not None:
                     level_ask(account(), read_json(path))
             except Exception as error:  # the next choice must go on working

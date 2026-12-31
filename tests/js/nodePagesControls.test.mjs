@@ -90,7 +90,9 @@ test('every page under /node sits in the node frame and names a page of the regi
         const template = templateOf(rel);
         assert.match(template, /<NodeFrame[\s>]/, `${rel} uses NodeFrame`);
         assert.doesNotMatch(template, /<(PageScaffold|SettingsShell|NodeNav)\b/, `${rel} has no frame of its own`);
-        const named = template.match(/<NodeFrame page="([^"]*)"/);
+        // One page can stand for two rows of the registry (:page="a ? 'one' : 'two'"): both must be there.
+        const either = [...(template.match(/<NodeFrame :page="([^"]*)"/)?.[1].matchAll(/[?:] '([^']+)'/g) || [])].map((m) => m[1]);
+        const named = either.length && either.every((id) => ids.has(id)) ? [null, either[0]] : template.match(/<NodeFrame page="([^"]*)"/);
         // The page shown in place of a switched-off kit stands for many pages, so it marks none.
         if (rel !== 'Pages/Node/KitOff.vue') assert.ok(named && ids.has(named[1]), `${rel} names a registry page`);
     }

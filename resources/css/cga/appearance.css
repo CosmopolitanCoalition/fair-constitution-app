@@ -254,3 +254,6 @@ html { font-size: calc(100% * var(--text-scale)); }
 
 /* 7. The mouse pointer is hidden while a person uses a remote (lib/pointerHide.js sets the attribute). */
 :root[data-pointer='hidden'], :root[data-pointer='hidden'] * { cursor: none !important; }
+
+/* 8. A slider that a remote took hold of with OK (lib/sliderHold.js): left and right move its value now. */
+input[type='range'][data-held] { outline: 3px solid var(--gov-gold); outline-offset: 6px; border-radius: var(--radius-md); }

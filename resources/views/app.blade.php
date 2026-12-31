@@ -48,7 +48,7 @@
             (function () {
                 try {
                     var d = document.documentElement, s = window.localStorage;
-                    var lists = { theme: ['light', 'dark', 'device'], contrast: ['normal', 'high'], scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'], text: ['normal', 'large', 'largest'] };
+                    var lists = { theme: ['light', 'dark', 'device'], contrast: ['normal', 'high'], scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'], text: ['normal', 'large', 'largest'], clock: ['language', 'iso'] };
                     if (d.getAttribute('data-appearance-display') !== 'true') {
                         var kept = JSON.parse(s.getItem('cga.appearance') || 'null') || {};
                         var chosen = (d.getAttribute('data-appearance-chosen') || '').split(' ');

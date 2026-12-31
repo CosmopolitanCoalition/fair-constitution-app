@@ -12753,6 +12753,8 @@
     "This box has no rules for that platform, so the post cannot be checked.": "This box has no rules for that platform, so the post cannot be checked.",
     "This box has no saved address.": "This box has no saved address.",
     "This box has no saved public address.": "This box has no saved public address.",
+    "This box cannot set its own clock.": "This box cannot set its own clock.",
+    "Only the owner sets the clock of this box.": "Only the owner sets the clock of this box.",
     "This box has no settings row yet. Finish setup first.": "This box has no settings row yet. Finish setup first.",
     "This box has no signing key yet.": "This box has no signing key yet.",
     "This box has no speaker service. Its operator can add it.": "This box has no speaker service. Its operator can add it.",

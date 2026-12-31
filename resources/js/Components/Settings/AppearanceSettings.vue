@@ -15,6 +15,7 @@ import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useAppearance } from '@/composables/useAppearance.js';
+import ClockZone from '@/Components/Settings/ClockZone.vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -57,6 +58,13 @@ const groups = computed(() => [
         ],
     },
     {
+        field: 'clock', title: t('c_personal.apc_clock_title'), value: look.clock.value,
+        options: [
+            { value: 'language', title: t('c_personal.apc_clock_language'), desc: t('c_personal.apc_clock_language_desc') },
+            { value: 'iso', title: t('c_personal.apc_clock_iso'), desc: t('c_personal.apc_clock_iso_desc') },
+        ],
+    },
+    {
         field: 'screenClass', title: t('c_personal.apc_screen_title'), hint: t('c_personal.apc_screen_hint'), value: look.screenChoice.value,
         options: [
             { value: 'auto', title: t('c_personal.apc_screen_auto'), desc: t('c_personal.apc_screen_auto_desc', { now: t(`c_personal.apc_screen_${look.screenClass.value}`) }) },
@@ -89,12 +97,12 @@ function onKey(e, group, index) {
 
 async function makeBoxDefault() {
     notice.value = '';
-    const saved = await look.setBox({ theme: look.theme.value, contrast: look.contrast.value, scheme: look.scheme.value, textSize: look.textSize.value }, t);
+    const saved = await look.setBox({ theme: look.theme.value, contrast: look.contrast.value, scheme: look.scheme.value, textSize: look.textSize.value, clock: look.clock.value }, t);
     if (saved) notice.value = t('c_personal.apc_box_saved');
 }
 async function clearBoxDefault() {
     notice.value = '';
-    const saved = await look.setBox({ theme: null, contrast: null, scheme: null, textSize: null }, t);
+    const saved = await look.setBox({ theme: null, contrast: null, scheme: null, textSize: null, clock: null }, t);
     if (saved) notice.value = t('c_personal.apc_box_cleared');
 }
 </script>
@@ -130,6 +138,8 @@ async function clearBoxDefault() {
                 </button>
             </div>
         </div>
+
+        <ClockZone v-if="look.signedIn.value && !look.sharedDisplay.value" />
 
         <div class="look-group">
             <h3>{{ t('c_personal.apc_hearing_title') }}</h3>

@@ -38,6 +38,8 @@ export const physical = (text) => [...[...text.replace(/<!--[\s\S]*?-->/g, '').m
 
 const MAP = 'A control or a label that lies on the map. A map is not turned with the language, so its controls keep their corner. left-1/2 with -translate-x-1/2 is the middle.';
 const ALLOWED = {
+    // The small player goes behind the edge of the glass it was dragged to.
+    'resources/js/Components/Jarvis/Player.vue': [2, 'a side of the glass, chosen by the drag'],
     'resources/js/Components/Setup/MiniMap.vue': [3, MAP],
     'resources/js/Pages/Jurisdictions/Show.vue': [2, MAP],
     'resources/js/Pages/Legislature/Districts.vue': [7, MAP],

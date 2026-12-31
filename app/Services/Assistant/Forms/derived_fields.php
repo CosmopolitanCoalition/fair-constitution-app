@@ -21,7 +21,7 @@ return [
             ['name' => 'timezone', 'type' => 'text', 'required' => false, 'label' => 'Timezone', 'source' => 'typed'],
         ],
     ],
-    'F-IND-002' => ['place' => 'community', 'handler' => 'app/Domain/Forms/Handlers/ProfileManagement.php', 'pages' => false, 'fields' => []],
+    'F-IND-002' => ['place' => 'community', 'handler' => 'app/Domain/Forms/Handlers/ProfileManagement.php', 'pages' => true, 'fields' => []],
     'F-IND-003' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/ResidencyDeclaration.php',

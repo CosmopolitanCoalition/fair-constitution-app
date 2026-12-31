@@ -178,6 +178,8 @@ Route::middleware('auth')->prefix('settings/appearance')->group(function () {
     $apc = \App\Http\Controllers\Personal\AppearanceController::class;
     Route::get('/', [$apc, 'show'])->middleware('throttle:60,1,apc-read')->name('settings.appearance');
     Route::put('/', [$apc, 'save'])->middleware('throttle:30,1,apc-save')->name('settings.appearance.save');
+    Route::get('/clock', [$apc, 'clock'])->middleware('throttle:60,1,apc-clock')->name('settings.appearance.clock');
+    Route::put('/clock', [$apc, 'saveClock'])->middleware('throttle:30,1,apc-save-clock')->name('settings.appearance.save-clock');
     Route::put('/box', [$apc, 'saveBox'])->middleware('throttle:30,1,apc-box')->name('settings.appearance.box');
 });
 // Continue here (W-0589): a person's browser keeps where they are, and another of their devices reads it. Each call touches the signed-in person's rows only.

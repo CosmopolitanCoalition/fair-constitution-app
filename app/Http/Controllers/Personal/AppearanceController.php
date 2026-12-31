@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Personal;
 
+use App\Domain\Engine\ConstitutionalEngine;
 use App\Http\Controllers\Controller;
+use App\Services\Node\BoxControl;
 use App\Support\Appearance;
 use App\Support\DisplaySession;
 use App\Support\ReaderLanguage;
@@ -46,6 +48,32 @@ class AppearanceController extends Controller
         }
 
         return $request->expectsJson() ? response()->json($this->state($request)) : back(303);
+    }
+
+    /** The time zone of the person, and for the owner the one of the box. */
+    public function clock(Request $request, BoxControl $box)
+    {
+        $zone = (string) ($request->user()->timezone ?: 'UTC');
+
+        return response()->json(['zone' => $zone, 'time' => now()->setTimezone($zone)->format('Y-m-d H:i'), 'box_zone' => DisplaySession::operator($request) ? $box->zone() : null]);
+    }
+
+    /** Saves the time zone of the person on their record (F-IND-002). With "box", the owner sets the clock of the box to it too. */
+    public function saveClock(Request $request, BoxControl $box, ConstitutionalEngine $engine)
+    {
+        DisplaySession::refuseGuestWrite($request);
+        $data = $request->validate(['timezone' => ['required', 'string', 'timezone:all'], 'box' => ['sometimes', 'boolean']]);
+        $user = $request->user();
+        if ($data['box'] ?? false) {
+            abort_unless(DisplaySession::operator($request), 403, __('Only the owner sets the clock of this box.'));
+            abort_unless($box->askZone($data['timezone']), 409, __('This box cannot set its own clock.'));
+        }
+        if ($data['timezone'] !== $user->timezone) {
+            $engine->file('F-IND-002', $user, ['timezone' => $data['timezone']]);
+            $user->refresh();
+        }
+
+        return $this->clock($request, $box);
     }
 
     /** @return array<string, string|null> */
