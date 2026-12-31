@@ -20,6 +20,7 @@ import io
 import os
 import shutil
 import socket
+import struct
 import sys
 import tempfile
 import threading
@@ -209,6 +210,34 @@ class Drain(Base):
                 contextlib.redirect_stdout(io.StringIO()):
             text, heard, secs = loop.record(mic, 0.3, 200, max_s=1.0)
         self.assertTrue(heard)
+
+
+class RoomNoiseTest(Base):
+    def test_speech_is_never_taken_for_the_noise_of_the_room(self):
+        self.assertIsNone(loop.even([200.0] * 10), "too short to know")
+        self.assertAlmostEqual(loop.even([230.0, 215.0, 250.0] * 8), 231.7, places=1)
+        self.assertIsNone(loop.even([900.0, 2400.0, 150.0] * 8))
+
+    def test_a_request_ends_when_the_noise_is_louder_than_the_room_was_before(self):
+        """The noise level was learned while the microphone still woke up. Its own noise lies above the quiet limit."""
+        def chunk(level):
+            return struct.pack("<h", level) * (loop.CHUNK // 2)
+        mic = loop.Mic(start=False)
+        for level in [3000, 800] * 6 + [230] * 80:
+            mic.put(chunk(level), time.time())
+        clock = {"t": time.time()}
+
+        def tick():
+            clock["t"] += loop.chunk_s() / 4.0   # the loop reads the clock some times for each chunk
+            return clock["t"]
+        loop.FLOOR["v"] = 66.0
+        with self.patches(mock.patch.object(audio, "aec_up", lambda wait=True: False), mock.patch.object(loop.time, "time", tick),
+                          mock.patch.object(loop.wyoming, "transcribe", lambda pcm, language="en", port=None, prompt="": "")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            text, heard, secs = loop.record(mic, 5, 1400, max_s=60)
+        self.assertTrue(heard)
+        self.assertLess(secs, 5.0)
+        self.assertAlmostEqual(loop.FLOOR["v"], 230.0, delta=2)
 
 
 class ScriptedMic:

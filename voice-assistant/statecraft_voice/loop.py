@@ -54,6 +54,8 @@ HISTORY = collections.deque(maxlen=8)
 ROOM = {"turn": None}
 PENDING = {"turn": None, "status": "done"}
 RECENT = collections.deque(maxlen=8)
+EVEN = 24                     # chunks, 1.5 s: speech goes up and down in this time, the noise of a room or a microphone does not
+LEVELS = collections.deque(maxlen=EVEN)
 LEARN = re.compile(r"^(learn my voice|learn who i am|teach you my voice|enrol my voice|enroll my voice)$")
 
 JUNK = re.compile(r"^(thank you|thanks|bye|you|okay|ok|um|uh|hmm|yeah)[.! ]*$", re.I)
@@ -179,6 +181,14 @@ def thresholds():
     if audio.aec_up(wait=False):   # the cached answer: a slow wpctl never delays the start of a recording
         return max(110.0, f * 4.0), max(70.0, f * 2.5)
     return max(300.0, f * 2.6), max(210.0, f * 1.9)
+
+
+def even(levels):
+    """The level of a sound that stays the same for 1.5 s, or None. It is the noise of the room or of the
+    microphone, and never speech: speech has gaps between its words and syllables."""
+    if len(levels) < EVEN or max(levels) > 1.6 * min(levels) + 8:
+        return None
+    return sum(levels) / len(levels)
 
 
 def quiet_zone():
@@ -376,6 +386,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
     t0 = time.time()
     started, loud_run, last_loud = False, 0, 0.0
     SPEECH, QUIET = thresholds()
+    levels = collections.deque(maxlen=EVEN)
     if not before:
         publish(state, window=window)
     # Lane voice-satellite (W-0726): a satellite writes nothing down. The node turns the audio into text.
@@ -391,6 +402,13 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         now = time.time()
         if r > SPEECH and getattr(mic, "t_got", now) < start_after:
             r = 0.0   # the box's own wake sound
+        levels.append(r)
+        noise = even(levels)
+        if noise is not None and max(levels) >= QUIET:
+            # The noise is louder than the room was before the request. Without this the request never ends.
+            FLOOR["v"] = noise
+            SPEECH, QUIET = thresholds()
+            last_loud = min(last_loud, now - EVEN * chunk_s())
         if r > SPEECH:
             loud_run += 1
             if loud_run >= 2:
@@ -1005,7 +1023,9 @@ def main():
         RECENT.append(r)
         if not sp:   # the floor follows steady quiet quickly and loud sound very slowly
             f = FLOOR["v"]
-            FLOOR["v"] = (0.9 * f + 0.1 * r) if r < f else (0.97 * f + 0.03 * r) if r < f * 1.5 else (0.9995 * f + 0.0005 * r)
+            LEVELS.append(r)
+            noise = even(LEVELS)
+            FLOOR["v"] = noise if noise is not None and noise > f else (0.9 * f + 0.1 * r) if r < f else (0.97 * f + 0.03 * r) if r < f * 1.5 else (0.9995 * f + 0.0005 * r)
         finish_room()
         # Lane notifier (W-0736): a notifier line is said when no request runs. The node already held it through quiet hours.
         if not woke and not sp:
