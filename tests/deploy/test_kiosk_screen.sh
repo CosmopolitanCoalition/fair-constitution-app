@@ -80,7 +80,7 @@ assert_absent()   { grep -Fq -- "$3" "$2" 2>/dev/null && fail "$1 (present but s
 assert_eq()       { [[ "$2" == "$3" ]] && pass "$1" || fail "$1 (want '$3' got '$2')"; }
 
 # make_ws CODES...: a temp folder with the stubs. Each code is the answer of one curl call, in order;
-# the last code repeats. 000 = no answer.
+# the last code repeats. 000 = no connection, late = the time-out.
 make_ws() {
   local ws; ws="$(mktemp -d)"
   mkdir -p "$ws/bin"
@@ -104,6 +104,7 @@ echo "CURL $url $code" >> "$STUB_DIR/log"
 echo "$*" > "$STUB_DIR/args"
 printf '%s' "$code"
 [[ "$code" != 000 ]] || exit 7
+[[ "$code" != late ]] || exit 28
 exit 0
 STUB
   cat > "$ws/bin/chromium" <<'STUB'
@@ -140,6 +141,7 @@ STUB
 run_lib() {
   local ws="$1" rounds="$2"
   cat > "$ws/caller.sh" <<EOF
+here="$(dirname "$LIB")"
 . "$LIB"
 screen_target() { SCREEN_URL="http://node.test/pair?kind=tv"; }
 screen_browser() { exec chromium --kiosk "\$1"; }
@@ -215,6 +217,20 @@ run_lib "$WS" 8
 assert_eq "one failed try alone does not change the page" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
 watch=$(grep -c '^SLEEP 15$' "$WS/log")
 [[ "$watch" -ge 1 ]] && pass "an open node page is checked every KIOSK_WATCH_SECONDS (15)" || fail "no watch wait of 15 seconds"
+
+WS=$(make_ws 200 200 200 200 late late late late late late 200)
+run_lib "$WS" 11
+assert_eq "answers that are only late do not close the open page" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv "
+WS=$(make_ws 200 200 200 200 late)
+run_lib "$WS" 25
+assert_eq "twenty late answers in a row close it" "$(browsers "$WS" | tr '\n' ' ')" "http://node.test/pair?kind=tv STARTING "
+
+echo "(4b) the keyboard layout before each start of the browser"
+WS=$(make_ws 200 200 200)
+printf '#!/usr/bin/env bash\necho "KEYS ${1##*/} $2" >> "$STUB_DIR/log"; echo ready\n' > "$WS/bin/python3"; chmod +x "$WS/bin/python3"
+run_lib "$WS" 3
+grep -q "KEYS screen-keys.py 120" "$WS/log" && [ "$(grep -nE '^KEYS' "$WS/log" | head -1 | cut -d: -f1)" -lt "$(grep -nE '^BROWSER' "$WS/log" | head -1 | cut -d: -f1)" ] && pass "the screen gets its keyboard layout before the browser starts" || fail "no keyboard layout before the browser"
+python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$REPO/kiosk/screen-keys.py" && pass "screen-keys.py is a sound program" || fail "screen-keys.py has a fault"
 
 WS=$(make_ws 200 200 000 000 000)
 run_lib "$WS" 6

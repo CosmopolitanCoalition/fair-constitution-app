@@ -15,7 +15,8 @@
 #   3. While the page is open it asks again at every watch (KIOSK_WATCH_SECONDS). After FAILED_CHECKS
 #      failed tries in a row the screen goes back to the starting page. With the defaults that is
 #      about 30 seconds after the first failed try (two more watches of 15 seconds), plus the time-out
-#      of each try. A short stop of the server, such as a container restart in a deploy, does not
+#      of each try. An answer that is only late (the time-out) closes the page after 20 tries, because a
+#      box with much work still runs. A short stop of the server, such as a container restart in a deploy, does not
 #      close the page. The page opens again when the server answers again.
 #      A page counts as open after SETTLED_CHECKS good tries in a row. When a try fails before that, the
 #      page can be the error page of the web server ("502 Bad Gateway"), which stays for ever: the page opens
@@ -131,17 +132,19 @@ esac
 SCREEN_BPID=""
 SCREEN_SHOWING=none
 SCREEN_FIRST_AGAIN=40
+SCREEN_LATE_CHECKS=20     # tries in a row without an answer in time after which an open page closes
 SCREEN_SETTLED_CHECKS=2   # good tries in a row after which the page in the window is a real page
 
-# screen_code URL: the HTTP code of one try. 000 = no answer (connection error or time-out).
+# screen_code URL: the HTTP code of one try. 000 = no connection. late = no answer inside the time-out.
 # With KIOSK_GATE=off there is no try: the answer is always 200.
 screen_code() {
   [ "$SCREEN_GATE" = on ] || { printf '200'; return; }
   _sc=$(curl -s -k -o /dev/null -m "$SCREEN_CHECK_TIMEOUT" -w '%{http_code}' "$1" 2>/dev/null)
+  [ $? != 28 ] || { printf 'late'; return; }
   case "$_sc" in [0-9][0-9][0-9]) printf '%s' "$_sc" ;; *) printf '000' ;; esac
 }
 
-# screen_ready_code CODE: any HTTP answer below 500 means the server runs. 000 and 5xx mean not ready.
+# screen_ready_code CODE: any HTTP answer below 500 means the server runs. 000, late and 5xx mean not ready.
 screen_ready_code() { case "$1" in [1-4][0-9][0-9]) return 0 ;; esac; return 1; }
 
 # screen_word KEY "fallback": a line of the start page in the language of this box. SCREEN_WORDS is a
@@ -198,9 +201,20 @@ screen_stop_browser() {
   SCREEN_BPID=""
 }
 
+# screen_keys: a browser that starts while the screen has no keyboard layout crashes, so it gets one first (screen-keys.py).
+# The program says "ready" and holds the layout for two minutes in the background.
+screen_keys() {
+  _sk="${lib:+${lib%/*}/screen-keys.py}"
+  [ -r "$_sk" ] || _sk="${here:-}/screen-keys.py"
+  [ -r "$_sk" ] && command -v python3 >/dev/null 2>&1 || return 0
+  _sk=$(python3 "$_sk" 120 2>/dev/null &)
+  [ -z "$_sk" ] || screen_log "the screen had no keyboard layout: $_sk"
+}
+
 # screen_show starting|node URL: replace the browser with one on URL.
 screen_show() {
   screen_stop_browser
+  screen_keys
   screen_browser "$2" &
   SCREEN_BPID=$!
   SCREEN_SHOWING="$1"
@@ -226,6 +240,9 @@ screen_supervise() {
     # node is asked: the real page cost a Raspberry Pi 3 more than a second of work at each look.
     case "$SCREEN_SHOWING:$check" in node:*/pair) code=$(screen_code "${check%/pair}/up") ;; *) code=$(screen_code "$check") ;; esac
     if screen_ready_code "$code"; then ok=$((ok + 1)); bad=0; else bad=$((bad + 1)); ok=0; fi
+    # A box with much work answers late. That is no stop: the open page stays, with its music or its film.
+    limit="$SCREEN_FAILED_CHECKS"
+    [ "$code" != late ] || [ "$limit" -ge "$SCREEN_LATE_CHECKS" ] || limit="$SCREEN_LATE_CHECKS"
     if [ "$SCREEN_SHOWING" = node ] && [ "$good" -lt "$SCREEN_SETTLED_CHECKS" ]; then
       if [ "$bad" -gt 0 ]; then good=0; doubt=yes; else good=$((good + 1)); fi
       if [ "$doubt" = yes ] && [ "$ok" -gt 0 ]; then
@@ -244,7 +261,7 @@ screen_supervise() {
       screen_log "the node answers ($code)"
       screen_show node "$(screen_starting_url "$SCREEN_URL")"
       good=0; doubt=no; waited=done
-    elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = stale ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$SCREEN_FAILED_CHECKS" ]; }; then
+    elif { [ "$SCREEN_SHOWING" = none ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = stale ] && [ "$ok" = 0 ]; } || { [ "$SCREEN_SHOWING" = node ] && [ "$bad" -ge "$limit" ]; }; then
       [ "$SCREEN_SHOWING" = none ] || screen_log "the node stopped answering ($code)"
       screen_show starting "$(screen_starting_url)"
     fi
@@ -257,7 +274,7 @@ screen_supervise() {
     if [ "$SCREEN_SHOWING" = node ]; then
       # An open page is asked at every watch, also after a failed try, so a short stop does not close it.
       delay=1
-      [ "$bad" = 0 ] || screen_log "the node at $check did not answer ($code), $bad of $SCREEN_FAILED_CHECKS; next try in $SCREEN_WATCH seconds"
+      [ "$bad" = 0 ] || screen_log "the node at $check did not answer ($code), $bad of $limit; next try in $SCREEN_WATCH seconds"
       screen_pause "$SCREEN_WATCH"
     else
       # A first answer is confirmed at once; no answer waits longer each time, up to KIOSK_POLL_MAX_SECONDS.
