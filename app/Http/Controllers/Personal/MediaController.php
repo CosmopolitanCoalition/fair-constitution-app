@@ -138,7 +138,7 @@ class MediaController extends Controller
         abort_unless($file !== null, 404, __('File not found.'));
         // A film the other box cannot decode is changed here while it plays there.
         $live = app(\App\Services\Media\Play\LivePlay::class);
-        $plan = $live->plan($file);
+        $plan = $live->plan($file, $r->has('most') ? max(320, $r->integer('most')) : null);
         if ($plan !== null && ! $plan['direct']) {
             return $live->stream($file, $plan, (float) $r->query('at', 0));
         }

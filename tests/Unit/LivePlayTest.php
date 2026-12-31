@@ -33,6 +33,16 @@ class LivePlayTest extends TestCase
         $this->assertSame([false, false], [$deep['direct'], $deep['copy_video']]);
 
         $this->assertNull(LivePlay::fromProbe('not json', false));
+
+        // A box with 1 GB of memory gets a wide film made smaller. A film that fits is taken over as it is.
+        $wide = LivePlay::fromProbe($this->probe('mov,mp4,m4a', 'h264', 'aac', 'yuv420p', 1920), false);
+        $this->assertTrue($wide['direct']);
+        $this->assertSame($wide, LivePlay::within($wide, null));
+        $small = LivePlay::within($wide, LivePlay::boxWidth("MemTotal:         926716 kB\n"));
+        $this->assertFalse($small['direct']);
+        $this->assertFalse($small['copy_video']);
+        $this->assertStringContainsString('scale=1280:-2', implode(' ', LivePlay::command('/m/a.mp4', $small, 0, 8)));
+        $this->assertNull(LivePlay::boxWidth("MemTotal:        8000000 kB\n"));
     }
 
     public function test_a_large_film_needs_more_memory(): void

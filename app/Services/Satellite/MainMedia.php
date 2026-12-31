@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Consent\ConsentLedger;
 use App\Services\Federation\FederationClient;
 use App\Services\Media\PersonalMediaFolder;
+use App\Services\Media\Play\LivePlay;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -91,7 +92,9 @@ class MainMedia
      */
     public function play(User $by, string $path): array
     {
-        [$status, $answer, $base] = $this->ask($by, ['op' => 'play', 'path' => $path]);
+        // A box with little memory asks for a picture it can show without a stop.
+        $most = LivePlay::boxWidth();
+        [$status, $answer, $base] = $this->ask($by, ['op' => 'play', 'path' => $path] + ($most === null ? [] : ['most' => $most]));
         if ($status !== 200) {
             return [$status, $answer];
         }
@@ -100,7 +103,7 @@ class MainMedia
             return self::fault(502, 'no_answer');
         }
 
-        return [200, ['address' => rtrim((string) $base, '/').$address, 'kind' => (string) $answer['kind'],
+        return [200, ['address' => rtrim((string) $base, '/').$address.($most === null || $answer['kind'] !== 'video' ? '' : '?most='.$most), 'kind' => (string) $answer['kind'],
             'name' => is_string($answer['name'] ?? null) ? mb_substr($answer['name'], 0, 255) : basename($path),
             'expires_at' => is_string($answer['expires_at'] ?? null) ? mb_substr($answer['expires_at'], 0, 40) : null]
             + (is_numeric($answer['live'] ?? null) ? ['live' => (float) $answer['live']] : [])];
@@ -200,7 +203,7 @@ class MainMedia
         }
         $rel = trim(str_replace('\\', '/', $path), '/');
 
-        return $op === 'list' ? $this->answerList($owner, $root, $rel) : $this->answerPlay($owner, $root, $rel);
+        return $op === 'list' ? $this->answerList($owner, $root, $rel) : $this->answerPlay($owner, $root, $rel, is_int($body['most'] ?? null) ? max(320, $body['most']) : null);
     }
 
     /**
@@ -264,15 +267,15 @@ class MainMedia
      *
      * @return array{live?: float}
      */
-    private function liveSeconds(string $file): array
+    private function liveSeconds(string $file, ?int $most): array
     {
-        $plan = app(\App\Services\Media\Play\LivePlay::class)->plan($file);
+        $plan = app(LivePlay::class)->plan($file, $most);
 
         return $plan === null || $plan['direct'] ? [] : ['live' => $plan['seconds']];
     }
 
     /** @return array{0: int, 1: array<string, mixed>} */
-    private function answerPlay(string $owner, string $root, string $rel): array
+    private function answerPlay(string $owner, string $root, string $rel, ?int $most = null): array
     {
         $file = $rel === '' ? null : $this->folder->resolve($root, $rel);
         $kind = $file !== null && is_file($file) ? PersonalMediaFolder::playKind($file) : null;
@@ -283,6 +286,6 @@ class MainMedia
         $token = $this->folder->outToken($owner, $rel, $seconds);
 
         return [200, ['state' => 'ok', 'address' => PersonalMediaFolder::OUT_PATH.$token, 'kind' => $kind, 'name' => basename($file),
-            'expires_at' => now()->addSeconds($seconds)->toIso8601String()] + $this->liveSeconds($file)];
+            'expires_at' => now()->addSeconds($seconds)->toIso8601String()] + $this->liveSeconds($file, $most)];
     }
 }

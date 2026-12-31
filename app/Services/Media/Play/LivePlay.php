@@ -31,10 +31,11 @@ class LivePlay
 
     /**
      * What this file needs: null when it is no film, cannot be read, or this box is too small for it.
+     * $most: the widest picture the box that plays it can show. A wider film is made smaller.
      *
      * @return array{direct: bool, seconds: float, copy_video: bool, copy_audio: bool, width: int}|null
      */
-    public function plan(string $file): ?array
+    public function plan(string $file, ?int $most = null): ?array
     {
         if (! $this->ready() || PersonalMediaFolder::playKind($file) !== 'video') {
             return null;
@@ -52,7 +53,29 @@ class LivePlay
 
         $plan = self::fromProbe($json, PlayCheck::needsCopyByName($file));
 
+        $plan = $plan === null ? null : self::within($plan, $most);
+
         return $plan === null || (! $plan['direct'] && self::needsMb($plan) > $this->host->memoryMb() - self::PAGES_MB) ? null : $plan;
+    }
+
+    /** The widest picture of a box with little memory, in points. */
+    public const SMALL_BOX_WIDTH = 1280;
+
+    /**
+     * The widest picture this box plays well, or null for no limit. On a Raspberry Pi 3 the pictures of a film in 1080p
+     * take the memory of the programs: 15 pictures a second, against 30 at 1280 wide (Discovery, 2026-12-31).
+     */
+    public static function boxWidth(?string $meminfo = null): ?int
+    {
+        $meminfo ??= (string) @file_get_contents('/proc/meminfo');
+
+        return preg_match('/^MemTotal:\s+(\d+) kB/m', $meminfo, $m) === 1 && (int) $m[1] < 1500 * 1024 ? self::SMALL_BOX_WIDTH : null;
+    }
+
+    /** The plan for a box that shows $most points in the width at the most. */
+    public static function within(array $plan, ?int $most): array
+    {
+        return $most === null || $plan['width'] <= $most ? $plan : ['direct' => false, 'copy_video' => false, 'most' => $most] + $plan;
     }
 
     /** The memory the pages of the web app take beside a film, in MB. */
@@ -117,7 +140,7 @@ class LivePlay
         } else {
             $cmd = [...$cmd, '-c:v', 'libx264', '-threads', (string) max(1, min(4, $cores - 1)), '-preset', 'superfast', '-tune', 'zerolatency', '-crf', '23', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-g', '60'];
             // A box with few cores keeps the pace of the film at 1280 wide.
-            $most = $cores >= 8 ? 1920 : 1280;
+            $most = min($cores >= 8 ? 1920 : 1280, $plan['most'] ?? PHP_INT_MAX);
             if ($plan['width'] > $most) {
                 $cmd = [...$cmd, '-vf', 'scale='.$most.':-2'];
             }
