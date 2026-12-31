@@ -422,6 +422,36 @@ class VolumeKeys(unittest.TestCase):
             self.bc.POWER["pressed"] -= 200
             self.assertFalse(self.bc.power_ask({"do": "off"}))
 
+    def test_the_corner_mutes_every_microphone_and_tells_the_state(self):
+        mics = [{"name": "a", "description": "Table", "mute": False}, {"name": "b", "mute": False}, {"name": "tv.monitor", "mute": False}]
+
+        def pactl(user, *args):
+            for m in mics:
+                if args[:2] == ("set-source-mute", m["name"]):
+                    m["mute"] = args[2] == "1"
+            return "a" if args[0] == "get-default-source" else ""
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(self.bc, "DIR", d), mock.patch.object(self.bc, "pactl", pactl), \
+                mock.patch.object(self.bc, "pactl_json", lambda u, w: mics), mock.patch.object(self.bc, "gateway", lambda: ("", None)):
+            for ask, muted in ((None, False), ({"mic_mute": "yes"}, False), ({"mic_mute": True}, True), ({}, True), ({"mic_mute": False}, False)):
+                self.bc.corner_ask("user", ask)
+                told = self.bc.read_json(os.path.join(d, "corner.json"))
+                self.assertEqual(told["mic"], {"name": "Table", "muted": muted})
+                self.assertEqual([m["mute"] for m in mics], [muted, muted, False])
+            self.assertIsNone(told["network"]["kind"])
+
+    def test_the_battery_of_a_remote_is_not_the_battery_of_the_box(self):
+        with tempfile.TemporaryDirectory() as d:
+            def supply(name, **files):
+                os.makedirs(os.path.join(d, name))
+                for part, text in files.items():
+                    with open(os.path.join(d, name, part), "w", encoding="utf-8") as f:
+                        f.write(text)
+            supply("hid", type="Battery", scope="Device", capacity="50")
+            self.assertIsNone(self.bc.corner_battery(d))
+            supply("BAT0", type="Battery", capacity="80", status="Charging")
+            self.assertEqual(self.bc.corner_battery(d), {"percent": 80, "charging": True})
+
     def test_the_button_on_the_box_is_not_heard_and_a_remote_is(self):
         with tempfile.TemporaryDirectory() as d:
             for name, bus, keys in (("event0", "0019", "10000000000000 0"), ("event1", "0003", "10000000000000 0"), ("event2", "0003", "1")):

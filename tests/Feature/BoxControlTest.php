@@ -417,6 +417,23 @@ class BoxControlTest extends TestCase
         $this->assertSame(['do' => 'restart'], json_decode((string) file_get_contents($dir.'/power-ask.json'), true));
     }
 
+    public function test_the_microphone_is_muted_only_at_the_screen_of_the_box_itself(): void
+    {
+        $this->helper();
+        $dir = rtrim((string) config('box_control.dir'), '/');
+        $this->postJson(self::URL.'/mic', ['mute' => true])->assertForbidden();
+        $this->actingAs($this->person(false));
+        // Another computer at home, also through a proxy on the box.
+        $this->withServerVariables(['REMOTE_ADDR' => '192.168.1.40'])->postJson(self::URL.'/mic', ['mute' => false])->assertForbidden();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->postJson(self::URL.'/mic', ['mute' => false], ['X-Forwarded-For' => '192.168.1.40'])->assertForbidden();
+        $this->getJson(self::URL.'/corner', ['X-Forwarded-For' => '192.168.1.40'])->assertForbidden();
+        $this->assertFileDoesNotExist($dir.'/corner-ask.json');
+        $this->postJson(self::URL.'/mic', ['mute' => true])->assertOk()->assertJsonPath('asked', true);
+        $this->assertSame(['mic_mute' => true], json_decode((string) file_get_contents($dir.'/corner-ask.json'), true));
+        file_put_contents($dir.'/corner.json', json_encode(['at' => 5, 'mic' => ['name' => 'Table', 'muted' => true], 'network' => ['kind' => 'x'], 'battery' => null]));
+        $this->getJson(self::URL.'/corner')->assertOk()->assertJsonPath('mic', ['name' => 'Table', 'muted' => true])->assertJsonPath('network.kind', null)->assertJsonPath('battery', null);
+    }
+
     public function test_a_guest_is_refused_when_the_box_has_an_account(): void
     {
         $this->helper();

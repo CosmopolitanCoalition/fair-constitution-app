@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -43,7 +43,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -105,7 +120,7 @@
       ]
     },
     "am": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -146,7 +161,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -208,7 +238,7 @@
       ]
     },
     "ar": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -249,7 +279,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -311,7 +356,7 @@
       ]
     },
     "az": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -352,7 +397,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -414,7 +474,7 @@
       ]
     },
     "bg": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -455,7 +515,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -517,7 +592,7 @@
       ]
     },
     "bn": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -558,7 +633,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -620,7 +710,7 @@
       ]
     },
     "bs": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -661,7 +751,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -723,7 +828,7 @@
       ]
     },
     "ca": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -764,7 +869,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -826,7 +946,7 @@
       ]
     },
     "cs": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -867,7 +987,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -929,7 +1064,7 @@
       ]
     },
     "cy": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -970,7 +1105,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1032,7 +1182,7 @@
       ]
     },
     "da": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1073,7 +1223,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1135,7 +1300,7 @@
       ]
     },
     "de": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1176,7 +1341,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1238,7 +1418,7 @@
       ]
     },
     "el": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1279,7 +1459,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1341,7 +1536,7 @@
       ]
     },
     "es": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1382,7 +1577,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1444,7 +1654,7 @@
       ]
     },
     "et": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1485,7 +1695,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1547,7 +1772,7 @@
       ]
     },
     "eu": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1588,7 +1813,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1650,7 +1890,7 @@
       ]
     },
     "fa": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1691,7 +1931,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1753,7 +2008,7 @@
       ]
     },
     "fi": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1794,7 +2049,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1856,7 +2126,7 @@
       ]
     },
     "fil": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1897,7 +2167,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -1959,7 +2244,7 @@
       ]
     },
     "fr": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2000,7 +2285,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2062,7 +2362,7 @@
       ]
     },
     "ga": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2103,7 +2403,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2165,7 +2480,7 @@
       ]
     },
     "gl": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2206,7 +2521,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2268,7 +2598,7 @@
       ]
     },
     "gu": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2309,7 +2639,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2371,7 +2716,7 @@
       ]
     },
     "he": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2412,7 +2757,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2474,7 +2834,7 @@
       ]
     },
     "hi": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2515,7 +2875,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2577,7 +2952,7 @@
       ]
     },
     "hr": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2618,7 +2993,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2680,7 +3070,7 @@
       ]
     },
     "hu": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2721,7 +3111,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2783,7 +3188,7 @@
       ]
     },
     "hy": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2824,7 +3229,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2886,7 +3306,7 @@
       ]
     },
     "id": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2927,7 +3347,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -2989,7 +3424,7 @@
       ]
     },
     "is": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3030,7 +3465,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3092,7 +3542,7 @@
       ]
     },
     "it": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3133,7 +3583,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3195,7 +3660,7 @@
       ]
     },
     "ja": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3236,7 +3701,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3298,7 +3778,7 @@
       ]
     },
     "jv": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3339,7 +3819,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3401,7 +3896,7 @@
       ]
     },
     "ka": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3442,7 +3937,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3504,7 +4014,7 @@
       ]
     },
     "kk": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3545,7 +4055,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3607,7 +4132,7 @@
       ]
     },
     "km": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3648,7 +4173,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3710,7 +4250,7 @@
       ]
     },
     "kn": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3751,7 +4291,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3813,7 +4368,7 @@
       ]
     },
     "ko": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3854,7 +4409,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -3916,7 +4486,7 @@
       ]
     },
     "lo": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3957,7 +4527,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4019,7 +4604,7 @@
       ]
     },
     "lt": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4060,7 +4645,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4122,7 +4722,7 @@
       ]
     },
     "lv": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4163,7 +4763,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4225,7 +4840,7 @@
       ]
     },
     "mk": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4266,7 +4881,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4328,7 +4958,7 @@
       ]
     },
     "ml": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4369,7 +4999,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4431,7 +5076,7 @@
       ]
     },
     "mn": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4472,7 +5117,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4534,7 +5194,7 @@
       ]
     },
     "mr": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4575,7 +5235,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4637,7 +5312,7 @@
       ]
     },
     "ms": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4678,7 +5353,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4740,7 +5430,7 @@
       ]
     },
     "mt": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4781,7 +5471,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4843,7 +5548,7 @@
       ]
     },
     "my": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4884,7 +5589,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -4946,7 +5666,7 @@
       ]
     },
     "ne": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4987,7 +5707,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5049,7 +5784,7 @@
       ]
     },
     "nl": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5090,7 +5825,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5152,7 +5902,7 @@
       ]
     },
     "no": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5193,7 +5943,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5255,7 +6020,7 @@
       ]
     },
     "pl": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5296,7 +6061,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5358,7 +6138,7 @@
       ]
     },
     "ps": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5399,7 +6179,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5461,7 +6256,7 @@
       ]
     },
     "pt": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5502,7 +6297,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5564,7 +6374,7 @@
       ]
     },
     "ro": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5605,7 +6415,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5667,7 +6492,7 @@
       ]
     },
     "ru": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5708,7 +6533,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5770,7 +6610,7 @@
       ]
     },
     "si": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5811,7 +6651,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5873,7 +6728,7 @@
       ]
     },
     "sk": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5914,7 +6769,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -5976,7 +6846,7 @@
       ]
     },
     "sl": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6017,7 +6887,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6079,7 +6964,7 @@
       ]
     },
     "so": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6120,7 +7005,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6182,7 +7082,7 @@
       ]
     },
     "sq": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6223,7 +7123,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6285,7 +7200,7 @@
       ]
     },
     "sr": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6326,7 +7241,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6388,7 +7318,7 @@
       ]
     },
     "su": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6429,7 +7359,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6491,7 +7436,7 @@
       ]
     },
     "sv": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6532,7 +7477,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6594,7 +7554,7 @@
       ]
     },
     "sw": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6635,7 +7595,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6697,7 +7672,7 @@
       ]
     },
     "ta": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6738,7 +7713,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6800,7 +7790,7 @@
       ]
     },
     "te": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6841,7 +7831,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -6903,7 +7908,7 @@
       ]
     },
     "th": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6944,7 +7949,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7006,7 +8026,7 @@
       ]
     },
     "tr": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7047,7 +8067,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7109,7 +8144,7 @@
       ]
     },
     "uk": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7150,7 +8185,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7212,7 +8262,7 @@
       ]
     },
     "ur": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7253,7 +8303,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7315,7 +8380,7 @@
       ]
     },
     "uz": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7356,7 +8421,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7418,7 +8498,7 @@
       ]
     },
     "vi": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7459,7 +8539,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7521,7 +8616,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7562,7 +8657,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",
@@ -7624,7 +8734,7 @@
       ]
     },
     "zu": {
-      "texts": 84,
+      "texts": 99,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7665,7 +8775,22 @@
           "pw_restart",
           "pw_sleep",
           "pw_switch",
-          "pw_title"
+          "pw_title",
+          "sc_battery",
+          "sc_cable",
+          "sc_charging",
+          "sc_failed",
+          "sc_mic_mute",
+          "sc_mic_none",
+          "sc_mic_off",
+          "sc_mic_on",
+          "sc_mic_open",
+          "sc_more",
+          "sc_offline",
+          "sc_sound_mute",
+          "sc_title",
+          "sc_volume",
+          "sc_wifi"
         ],
         "c_personal.json": [
           "bxc_knock",

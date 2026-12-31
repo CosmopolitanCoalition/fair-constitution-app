@@ -2055,6 +2055,8 @@ Route::prefix('api/box-control')->group(function () {
     Route::post('/level', [$bc, 'setLevel'])->middleware('throttle:600,1,box-control-set-level')->name('api.box-control.set-level');
     Route::get('/power', [$bc, 'power'])->middleware('throttle:120,1,box-control-power')->name('api.box-control.power');
     Route::post('/power', [$bc, 'setPower'])->middleware('throttle:20,1,box-control-set-power')->name('api.box-control.set-power');
+    Route::get('/corner', [$bc, 'corner'])->middleware('throttle:240,1,box-control-corner')->name('api.box-control.corner');
+    Route::post('/mic', [$bc, 'setMic'])->middleware('throttle:60,1,box-control-mic')->name('api.box-control.mic');
     Route::post('/remote-login', [$bc, 'remoteLogin'])->middleware('throttle:10,1,box-control-login')->name('api.box-control.remote-login');
     // A computer at home asks to log in, and the person at the box lets it in (LoginDoor).
     Route::post('/listen', [$bc, 'listen'])->middleware('throttle:30,1,box-control-listen')->name('api.box-control.listen');

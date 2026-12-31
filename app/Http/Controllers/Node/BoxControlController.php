@@ -132,6 +132,23 @@ class BoxControlController extends Controller
         return response()->json($this->box->level())->header('Cache-Control', 'no-store');
     }
 
+    /** The corner of the box's own screen: microphone, network, battery. Nobody else gets it. */
+    public function corner(Request $r): JsonResponse
+    {
+        abort_unless($r->user() !== null && BoxControl::ownScreen($r), 403);
+
+        return response()->json($this->box->corner($r->boolean('fresh')))->header('Cache-Control', 'no-store');
+    }
+
+    /** Mutes or opens the microphone. Only at the screen of the box itself, so nobody opens the microphone of a room from another place. */
+    public function setMic(Request $r): JsonResponse
+    {
+        abort_unless($r->user() !== null && BoxControl::ownScreen($r), 403);
+        $d = $r->validate(['mute' => ['required', 'boolean']]);
+
+        return response()->json(['asked' => $this->box->askMicMute((bool) $d['mute'])]);
+    }
+
     /** The last press of the power key of a remote. The power menu of the box's own screen reads it. */
     public function power(Request $r): JsonResponse
     {

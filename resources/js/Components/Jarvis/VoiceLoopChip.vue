@@ -19,12 +19,14 @@ const view = computed(() => micView(props.voice));
 const line = computed(() => view.value.key === 'waiting' ? t('c_personal.vlp_state_waiting', { n: view.value.left }) : t(`c_personal.vlp_state_${view.value.key}`));
 const bad = computed(() => !!view.value?.fault || ['offline', 'none', 'error'].includes(view.value?.key));
 const mark = computed(() => (bad.value ? 'alert-triangle' : view.value?.open ? 'mic' : 'mic-off'));
+// At rest there is nothing to say (operator, 2026-12-31). The microphone itself shows in the corner of the box screen.
+const rest = computed(() => view.value?.key === 'closed' && !bad.value);
 const box = ref(null);
 useCornerStack(box, VOICE_CHIP);
 </script>
 
 <template>
-    <div v-if="view" ref="box" class="vlp" :class="{ open: view.open, bad }" role="status" aria-live="polite" :aria-label="t('c_personal.vlp_group')" :data-state="view.key">
+    <div v-if="view && !rest" ref="box" class="vlp" :class="{ open: view.open, bad }" role="status" aria-live="polite" :aria-label="t('c_personal.vlp_group')" :data-state="view.key">
         <span class="dot" aria-hidden="true"><Icon :name="mark" /></span>
         <span class="vlp-line" :title="line">{{ line }}</span>
         <span v-if="view.fault" class="why">{{ t(`c_personal.vlp_fault_${view.fault}`) }}</span>

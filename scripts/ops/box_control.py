@@ -385,13 +385,16 @@ KEY_EVENT = struct.Struct("llHHi")
 
 # -- the power and sleep buttons of a remote -------------------------------------------------------
 # By default the system shuts down at once when a remote or a keyboard sends its power key. A person at the screen
-# gets a small menu in place of that (operator, 2026-12-31). The rule takes these devices away from the power
-# handling of the system. The button on the box itself (bus 0019) is not in the rule and works as before.
+# gets a small menu in place of that (operator, 2026-12-31). The rule leaves the system only the button on the box
+# itself (bus 0019), which works as before.
 POWER_KEYS = {116, 142, 205, 356}  # power, sleep, suspend, power2
-POWER_RULE = "/etc/udev/rules.d/72-statecraft-remote-power.rules"
-POWER_RULE_TEXT = """# Written by scripts/ops/box_control.py. The power key of a remote or a keyboard opens a menu on the screen.
-SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_BUS}=="usb|bluetooth", TAG-="power-switch"
-SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/bustype}=="0003|0005|001e", TAG-="power-switch"
+POWER_RULE = "/etc/udev/rules.d/70-power-switch.rules"
+POWER_RULE_TEXT = """# Written by scripts/ops/box_control.py. It takes the place of the file of the system with the same name.
+# Only the button on the box itself (bus 0019) shuts down at once. The power key of a remote or a keyboard opens a menu.
+ACTION=="remove", GOTO="power_switch_end"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_SWITCH}=="1", ATTRS{id/bustype}=="0019", TAG+="power-switch"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEY}=="1", ATTRS{id/bustype}=="0019", TAG+="power-switch"
+LABEL="power_switch_end"
 """
 POWER_DO = {"off": "poweroff", "restart": "reboot", "sleep": "suspend"}
 POWER_WAIT = 130  # seconds: a choice counts only this long after a real press
@@ -524,11 +527,68 @@ def level_seen(sound):
         level_write(sound["volume"], bool(sound["mute"]), 0)
 
 
+# -- the corner of the screen: microphone, network, battery ----------------------------------------
+
+
+def microphones(user):
+    return [s for s in pactl_json(user, "sources") or [] if s.get("name") and not str(s["name"]).endswith(".monitor")]
+
+
+def corner_mic(user):
+    """The microphone the box listens with, and whether it is muted. None when the box has none."""
+    mics = microphones(user) if user is not None else []
+    default = (pactl(user, "get-default-source") or "").strip() if mics else ""
+    mic = next((m for m in mics if m["name"] == default), mics[0] if mics else None)
+    return None if mic is None else {"name": str(mic.get("description") or mic["name"])[:80], "muted": mic.get("mute") is True}
+
+
+def corner_network(root="/sys/class/net"):
+    """How the box reaches its router: by cable or by Wi-Fi, and the name and strength of the Wi-Fi when the box tells them."""
+    router, device = gateway()
+    if device is None:
+        return {"kind": None, "name": "", "signal": None, "address": ""}
+    wifi = os.path.isdir(os.path.join(root, device, "wireless"))
+    name, signal = "", None
+    if wifi:
+        for line in (run(["nmcli", "-t", "-f", "ACTIVE,SIGNAL,SSID", "device", "wifi", "list", "--rescan", "no"]) or "").splitlines():
+            part = line.split(":", 2)
+            if len(part) == 3 and part[0] == "yes":
+                signal, name = int(part[1]) if part[1].isdigit() else None, part[2].replace("\\:", ":")[:64]
+                break
+    return {"kind": "wifi" if wifi else "cable", "name": name, "signal": signal, "address": (addresses(device) or [""])[0]}
+
+
+def corner_battery(root="/sys/class/power_supply"):
+    """The battery of the box itself, or None. The batteries of a mouse or a remote do not count."""
+    def word(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return f.read().strip()
+        except OSError:
+            return ""
+    for path in sorted(glob.glob(os.path.join(root, "*"))):
+        level = word(os.path.join(path, "capacity"))
+        if word(os.path.join(path, "type")) == "Battery" and word(os.path.join(path, "scope")) != "Device" and level.isdigit():
+            return {"percent": min(100, int(level)), "charging": word(os.path.join(path, "status")) in ("Charging", "Full", "Not charging")}
+    return None
+
+
+def corner_ask(user, ask):
+    """Mutes or opens the microphones when the page asked for it, and writes what the corner shows."""
+    mute = ask.get("mic_mute") if isinstance(ask, dict) else None
+    if isinstance(mute, bool) and user is not None:
+        # The voice program can listen with another one than the default, so muted means all of them.
+        for mic in microphones(user):
+            pactl(user, "set-source-mute", mic["name"], "1" if mute else "0")
+    write_file(os.path.join(DIR, "corner.json"), json.dumps({"at": time.time(), "mic": corner_mic(user), "network": corner_network(),
+                                                             "battery": corner_battery()}), 0o644)
+
+
 def listen_asks():
-    """Hears the volume line of the player and the power menu. One look at the time of two files, four times in a second."""
+    """Hears the volume line of the player, the power menu and the corner. One look at the time of three files, four times in a second."""
     last = {}
     while True:
-        for name in ("level-ask.json", "power-ask.json"):
+        for name in ("level-ask.json", "power-ask.json", "corner-ask.json"):
             path = os.path.join(DIR, name)
             try:
                 try:
@@ -540,6 +600,8 @@ def listen_asks():
                     continue
                 if name == "power-ask.json":
                     power_ask(read_json(path))
+                elif name == "corner-ask.json":
+                    corner_ask(account(), read_json(path))
                 elif account() is not None:
                     level_ask(account(), read_json(path))
             except Exception as error:  # the next choice must go on working
@@ -744,8 +806,8 @@ def mic_first(user):
     except OSError:
         pass
     mics = [s for s in pactl_json(user, "sources") or [] if s.get("name") and not str(s["name"]).endswith(".monitor")]
-    if chosen not in [m["name"] for m in mics]:
-        return
+    if chosen not in [m["name"] for m in mics] or any(m["name"] == chosen and m.get("mute") is True for m in mics):
+        return  # a microphone that a person muted is not broken: no other one takes its place
     try:
         if silent_mic() == chosen and time.time() - os.path.getmtime(os.path.join(STATE, "voice-mic-silent")) < MIC_AGAIN:
             return

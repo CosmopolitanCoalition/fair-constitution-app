@@ -2,7 +2,10 @@
 
 namespace App\Services\Node;
 
+use App\Services\FirstStart\StartPointAccess;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * Remote login (SSH), the sound and the voice of this box, as the owner chooses them.
@@ -79,12 +82,69 @@ class BoxControl
         return $age !== null && $age <= self::POWER_OPEN && $this->tell('power-ask.json', ['do' => $do]);
     }
 
+    /**
+     * What the corner of the box's own screen shows: microphone, network, battery. $fresh asks the helper to look again.
+     *
+     * @return array<string, mixed>
+     */
+    public function corner(bool $fresh = false): array
+    {
+        $j = json_decode((string) @file_get_contents(rtrim((string) config('box_control.dir'), '/').'/corner.json'), true);
+        if ($fresh || ! is_array($j)) {
+            $this->tell('corner-ask.json', []);
+        }
+        $j = is_array($j) ? $j : [];
+        $text = fn ($x) => is_string($x) ? mb_substr($x, 0, 80) : '';
+        [$mic, $net, $bat] = [$j['mic'] ?? null, $j['network'] ?? null, $j['battery'] ?? null];
+
+        return [
+            'at' => (float) ($j['at'] ?? 0),
+            'mic' => is_array($mic) ? ['name' => $text($mic['name'] ?? ''), 'muted' => ($mic['muted'] ?? false) === true] : null,
+            'network' => is_array($net) ? ['kind' => in_array($net['kind'] ?? null, ['cable', 'wifi'], true) ? $net['kind'] : null, 'name' => $text($net['name'] ?? ''),
+                'signal' => is_int($net['signal'] ?? null) ? max(0, min(100, $net['signal'])) : null, 'address' => $text($net['address'] ?? '')] : null,
+            'battery' => is_array($bat) && is_int($bat['percent'] ?? null) ? ['percent' => $bat['percent'], 'charging' => ($bat['charging'] ?? false) === true] : null,
+        ];
+    }
+
+    /** Mutes or opens the microphones of this box. */
+    public function askMicMute(bool $mute): bool
+    {
+        return $this->tell('corner-ask.json', ['mic_mute' => $mute]);
+    }
+
+    /**
+     * True when the browser runs on this box. Its requests come from the box itself: a loopback address, or the address of the
+     * host as the containers see it. A phone or a computer at home comes with its own address.
+     */
+    public static function ownScreen(Request $r): bool
+    {
+        $host = null;
+        foreach (@file('/proc/net/route') ?: [] as $line) {
+            $p = preg_split('/\s+/', trim($line));
+            if (($p[1] ?? '') === '00000000' && preg_match('/^[0-9A-F]{8}$/', $p[2] ?? '')) {
+                $host = implode('.', array_reverse(array_map('hexdec', str_split($p[2], 2))));
+                break;
+            }
+        }
+        $all = [(string) $r->server('REMOTE_ADDR')];
+        foreach (['X-Forwarded-For', 'X-Real-IP'] as $header) {
+            array_push($all, ...array_filter(array_map('trim', explode(',', (string) $r->headers->get($header, '')))));
+        }
+        foreach ($all as $ip) {
+            if ($ip !== $host && ! IpUtils::checkIp($ip, ['127.0.0.0/8', '::1'])) {
+                return false;
+            }
+        }
+
+        return StartPointAccess::local($r);
+    }
+
     /** @param  array<string, mixed>  $what */
     private function tell(string $name, array $what): bool
     {
         $dir = rtrim((string) config('box_control.dir'), '/');
         $new = $dir.'/.ask.'.Str::random(12);
-        if (is_dir($dir) && @file_put_contents($new, (string) json_encode($what)) !== false && @rename($new, $dir.'/'.$name)) {
+        if (is_dir($dir) && @file_put_contents($new, (string) json_encode((object) $what)) !== false && @rename($new, $dir.'/'.$name)) {
             return true;
         }
         @unlink($new);

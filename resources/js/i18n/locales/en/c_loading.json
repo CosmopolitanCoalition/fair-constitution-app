@@ -19,5 +19,20 @@
   "pw_doing_sleep": "Going to sleep",
   "pw_doing_restart": "Restarting",
   "pw_doing_off": "Shutting down",
-  "pw_failed": "That did not work. Press the power button again."
+  "pw_failed": "That did not work. Press the power button again.",
+  "sc_title": "Microphone, sound, network and time",
+  "sc_mic_on": "Microphone on",
+  "sc_mic_off": "Microphone off",
+  "sc_mic_mute": "It hears the wake word. Press to turn it off.",
+  "sc_mic_open": "The box hears nothing. Press to turn it on.",
+  "sc_mic_none": "This box has no microphone.",
+  "sc_volume": "Volume",
+  "sc_sound_mute": "Sound off",
+  "sc_wifi": "Connected by Wi-Fi",
+  "sc_cable": "Connected by cable",
+  "sc_offline": "No connection to the home network",
+  "sc_battery": "Battery {n} %",
+  "sc_charging": "It is charging.",
+  "sc_failed": "That did not work. Try again.",
+  "sc_more": "Sound and microphone settings"
 }
