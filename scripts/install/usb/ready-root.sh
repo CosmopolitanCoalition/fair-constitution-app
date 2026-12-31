@@ -144,17 +144,6 @@ for u in statecraft-ready.service statecraft-install.service statecraft-install-
 done
 in_root systemctl enable statecraft-ready.service statecraft-install.service statecraft-install-screen.service statecraft-preload.service >/dev/null 2>&1
 
-# The wake word program of the box. The owner turns listening on in the app (scripts/ops/box_control.py).
-voice_req="$R$app_dir/voice-assistant/requirements-satellite.txt"
-if [ "$(cat "$M/voice" 2>/dev/null)" != "$(sha256sum < "$voice_req")" ]; then
-  say "[root 3/6] The wake word program"
-  rm -rf "${R:?}/opt/statecraft-voice"; mkdir -p "$R/opt/statecraft-voice"
-  in_root python3 -m venv /opt/statecraft-voice/venv
-  in_root /opt/statecraft-voice/venv/bin/pip install -q --no-cache-dir -r "$app_dir/voice-assistant/requirements-satellite.txt"
-  in_root /opt/statecraft-voice/venv/bin/python -c 'import pymicro_wakeword, pymicro_features'
-  sha256sum < "$voice_req" > "$M/voice"
-fi
-
 # The programs of the screen come from the code. A change in them makes them again.
 screen_sum="$(cd "$R$app_dir" && cat scripts/install-kiosk-display.sh $(find kiosk -type f | sort) $(find scripts/install -maxdepth 1 -name 'setup_text*.env' | sort) | sha256sum | cut -d' ' -f1)"
 if [ "$(cat "$M/screen" 2>/dev/null)" != "$screen_sum" ]; then
@@ -250,6 +239,18 @@ if [ -n "$missing" ]; then
   # shellcheck disable=SC2086
   in_root sh -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $missing >/dev/null && apt-get clean"
   umount "$R/proc" 2>/dev/null || true
+fi
+
+# The wake word program of the box. The owner turns listening on in the app (scripts/ops/box_control.py).
+voice_req="$R$app_dir/voice-assistant/requirements-satellite.txt"
+if [ "$(cat "$M/voice" 2>/dev/null)" != "$(sha256sum < "$voice_req")" ]; then
+  say "[root 6/6] The wake word program"
+  rm -f "${R:?}/etc/resolv.conf"; cp /etc/resolv.conf "$R/etc/resolv.conf"
+  rm -rf "${R:?}/opt/statecraft-voice"; mkdir -p "$R/opt/statecraft-voice"
+  in_root python3 -m venv /opt/statecraft-voice/venv
+  in_root /opt/statecraft-voice/venv/bin/pip install -q --no-cache-dir -r "$app_dir/voice-assistant/requirements-satellite.txt"
+  in_root /opt/statecraft-voice/venv/bin/python -c 'import pymicro_wakeword, pymicro_features'
+  sha256sum < "$voice_req" > "$M/voice"
 fi
 
 say "[root 6/6] Remote login, cleaning, and the start files"
