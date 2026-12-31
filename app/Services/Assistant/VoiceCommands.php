@@ -125,7 +125,7 @@ class VoiceCommands
         // A title was started for this person not long ago: a single typed word ("pause") then means the player.
         if ($act === 'media' && $arg === 'close') {
             Cache::forget('jarvis:plays:'.$uid);
-        } elseif ($act === 'media' && preg_match('/^(open|mix|main):/', $arg) === 1) {
+        } elseif ($act === 'media' && in_array(strstr($arg, ':', true), ['open', 'mix', 'main'], true)) {
             Cache::put('jarvis:plays:'.$uid, 1, 14400);
         }
         if (self::$away !== null) {
