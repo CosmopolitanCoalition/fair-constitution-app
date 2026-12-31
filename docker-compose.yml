@@ -80,7 +80,9 @@ services:
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
       # Optional read-only source for a local-folder pull (--source=folder
       # --from=/media-source): the operator's existing copy, never written.
-      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:ro
+      # A drive mounted in this folder: MEDIA_SOURCE_MODE=ro,rslave (Linux host) shows it
+      # here also when it is plugged in after the start.
+      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:${MEDIA_SOURCE_MODE:-ro}
     environment:
       # Default to dev (local + debug) so Box A's `docker compose up` is unchanged;
       # deploy.sh sets APP_ENV=production / APP_DEBUG=false in .env for a deployed box.
@@ -1173,7 +1175,7 @@ services:
       # THE VIDEO LIBRARY (W-0448) - read-write (the pull job writes) + the
       # optional read-only local-folder source. See the app service.
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
-      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:ro
+      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:${MEDIA_SOURCE_MODE:-ro}
     environment:
       # See the app service: the cap must be IN the env for the lane pool to be memory-bound.
       MEM_HORIZON: ${MEM_HORIZON:-}
@@ -1234,7 +1236,7 @@ services:
       # THE VIDEO LIBRARY (W-0448) - read-write + the optional read-only
       # local-folder source. See the app service.
       - ${MEDIA_DIR:-./data/media}:/var/www/html/public/media/Subjects
-      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:ro
+      - ${MEDIA_SOURCE_DIR:-./data/media-source}:/media-source:${MEDIA_SOURCE_MODE:-ro}
     environment:
       MEM_HORIZON: ${MEM_HORIZON:-}
       # The code cache of command-line PHP. 0 (default) = off: see docker/php/entrypoint.sh.
