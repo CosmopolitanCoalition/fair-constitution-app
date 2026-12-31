@@ -45,6 +45,13 @@ const isAudio = computed(() => player.item?.kind === 'audio');
 const remote = computed(() => isAudio.value && onSpeaker());
 // A sound file in the small size shows as the now-playing strip only.
 const tucked = computed(() => isAudio.value && player.mini && !player.full);
+// The name of a song without its file ending, and its place in the list.
+const songName = computed(() => (player.item?.name || '').replace(/\.[a-z0-9]{2,4}$/i, ''));
+const songPlace = computed(() => {
+    const list = player.list.filter(i => !i.dir);
+    const at = list.findIndex(i => i.path === player.item?.path);
+    return at < 0 ? '' : `${at + 1} / ${list.length}`;
+});
 const audioChoices = computed(() => [
     { id: 'main', lang: null, label: t('c_personal.mdp_audio_main') },
     ...inside.value,
@@ -326,7 +333,7 @@ let quietTimer = null;
 function stir() {
     quiet.value = false;
     clearTimeout(quietTimer);
-    if (player.full) quietTimer = setTimeout(() => { quiet.value = player.full && player.playing && !offer.value && !copyState.value && !error.value; }, 4000);
+    if (player.full) quietTimer = setTimeout(() => { quiet.value = player.full && isVideo.value && player.playing && !offer.value && !copyState.value && !error.value; }, 4000);
 }
 watch(() => [player.full, player.playing, player.item?.path], stir);
 /* A spoken "full screen" gets no full screen from the browser, which wants a key press. The menu of the frame then
@@ -512,7 +519,7 @@ onBeforeUnmount(() => {
         </div>
         <!-- A sound file beside the video in another language. It plays in step with the picture. -->
         <audio v-if="isVideo && dubSrc" ref="dub" :key="dubSrc" :src="dubSrc" :aria-label="t('c_personal.mdp_audio')" preload="auto" @canplay="syncDub"></audio>
-        <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked" autoplay
+        <audio v-if="isAudio && !remote" ref="el" :key="player.item.path" :src="mediaSrc(player.item)" :aria-label="player.item.name" :controls="!tucked && !player.full" autoplay
             @ended="ended" @play="onPlay" @pause="onPause" @timeupdate="onTime" @loadedmetadata="onAudioReady" @volumechange="onVolume"></audio>
         <!-- A sound file that plays on a speaker: the controls ask the speaker. -->
         <div v-else-if="remote && !tucked" class="plr">
@@ -525,6 +532,13 @@ onBeforeUnmount(() => {
             </div>
         </div>
         <img v-else-if="!isVideo && !isAudio" :src="mediaSrc(player.item)" :alt="player.item.name">
+
+        <!-- A song in full screen (a list can hold films and songs): its name, large. The controls below it stay. -->
+        <div v-if="isAudio && player.full" class="plm">
+            <Icon name="music" />
+            <p>{{ songName }}</p>
+            <span v-if="player.list.length > 1">{{ songPlace }}</span>
+        </div>
 
         <!-- Large controls for full screen. A remote or a keyboard reaches every one. -->
         <div v-if="player.full" class="plf">
@@ -592,6 +606,10 @@ onBeforeUnmount(() => {
 .plb .frame-icon-btn { padding-inline: 0.6rem; min-width: 2.6rem; justify-content: center; }
 .pl.full .plb button.frame-icon-btn { min-width: 4rem; }
 .plb { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
+.plm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem 2rem 14rem; text-align: center; }
+.plm :deep(svg) { inline-size: min(9rem, 20vh); block-size: min(9rem, 20vh); color: var(--cc-gold-400); }
+.plm p { margin: 0; font-size: clamp(1.6rem, 4vw, 3.2rem); font-weight: 700; overflow-wrap: anywhere; }
+.plm span { font-size: 1.35rem; color: var(--cc-gray-300); font-variant-numeric: tabular-nums; }
 .plf { position: absolute; z-index: 1; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem 1.25rem 1.1rem; background: color-mix(in oklch, var(--cc-black) 80%, transparent); }
 .pl.quiet { cursor: none; }
 .pl.quiet .plf, .pl.quiet .plc { opacity: 0; pointer-events: none; }
