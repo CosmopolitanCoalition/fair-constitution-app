@@ -63,7 +63,7 @@ WORDS = re.compile(
 SOUNDS_LIKE = {"pulse": "pause", "pauls": "pause", "poles": "pause", "paws": "pause", "pours": "pause",
                "pores": "pause", "polls": "pause", "pose": "pause", "paused": "pause"}
 
-LIVE = {"on": False, "t": 0.0}
+LIVE = {"on": False, "t": 0.0, "every": 0.0}   # every: the wait until the next ask
 _STARTED = {"poll": None, "work": None}
 _SEGMENTS = queue.Queue(maxsize=1)
 _DUE = queue.Queue()
@@ -116,7 +116,7 @@ def live(now=None, cfg=None):
     if not cfg.get("workout_words", True) or every <= 0 or not LIVE["on"]:
         return False
     now = time.time() if now is None else now
-    return now - LIVE["t"] <= max(10.0, every * 4)
+    return now - LIVE["t"] <= max(10.0, every * 4, LIVE["every"] * 2)
 
 
 class Segments:
@@ -241,6 +241,12 @@ def due(now=None):
             out.append(got)
 
 
+def wait_s(every, took, err=None):
+    """Seconds until the next ask. A box that answers late has much to do (a film on a Raspberry Pi 3): the asks are then
+    a twentieth of its time at the most, and at least one each minute."""
+    return every * 10 if err == "missing" else max(every, min(60.0, took * 20))
+
+
 def _poll():
     while True:
         cfg = settings()
@@ -249,8 +255,10 @@ def _poll():
             LIVE["on"] = False
             time.sleep(60)
             continue
+        asked = time.monotonic()
         err = fetch()
-        time.sleep(every * 10 if err == "missing" else every)
+        LIVE["every"] = wait_s(every, time.monotonic() - asked, err)
+        time.sleep(LIVE["every"])
 
 
 def start():

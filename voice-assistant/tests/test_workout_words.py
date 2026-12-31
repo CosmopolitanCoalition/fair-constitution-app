@@ -233,6 +233,12 @@ class LoopSendsTheStep(unittest.TestCase):
         route.assert_not_called()
         self.assertEqual(out.call_args.args[:2], (answer, "next"))
 
+    def test_a_box_that_answers_late_is_asked_less_often(self):
+        self.assertEqual(workout.wait_s(5, 0.1), 5)
+        self.assertEqual(workout.wait_s(5, 1.0), 20)
+        self.assertEqual(workout.wait_s(5, 4.0, "error"), 60)
+        self.assertEqual(workout.wait_s(5, 4.0, "missing"), 50)
+
     def test_the_main_loop_cuts_sound_only_while_a_workout_is_live(self):
         """The call in the main loop: no live workout, the assistant talking or a wake word cuts nothing."""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

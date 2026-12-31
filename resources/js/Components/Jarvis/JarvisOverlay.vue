@@ -130,6 +130,7 @@ function take(j) {
 // A box with 1 GB of memory (a Raspberry Pi 3) asks less often: each question costs it a part of the work of a film.
 const EVERY = navigator.deviceMemory && navigator.deviceMemory <= 1 ? 3000 : 1500;
 async function poll() {
+    const asked = Date.now();
     try {
         // The screen of the box says that a film plays: a small box then waits with its heavy work (App\\Support\\Clock\\ScreenFilm).
         const film = (page.props.kiosk || ownScreen) && player.playing && player.item?.kind === 'video';
@@ -137,8 +138,10 @@ async function poll() {
         if (r.ok) take(await r.json());
     } catch { /* keep what is shown */ }
     now.value = Date.now();
+    // A box that answers late has much to do: it is asked less often then, at the latest after 8 seconds.
+    const calm = Math.min(8000, Math.max(EVERY, (Date.now() - asked) * 5));
     // While a phone is used as a remote the screen asks more often, so a key is not felt as late.
-    if (alive) timer = setTimeout(poll, Date.now() < remoteUntil ? 250 : active.value ? 600 : EVERY);
+    if (alive) timer = setTimeout(poll, Date.now() < remoteUntil ? 250 : active.value ? 600 : calm);
 }
 async function run(fn) {
     if (busy.value) return;
@@ -194,6 +197,7 @@ function words(node) {
     while (walk.nextNode()) { const w = walk.currentNode.nodeValue.trim(); if (w) out.push(w); }
     return out.join(' ');
 }
+let reported = { body: '', at: 0 };
 function reportScreen() {
     if (!page.props.kiosk && !ownScreen) return;
     // Lane V1 (W-0973): the labelled controls of the page, each a name and a kind, so the page takes voice commands.
@@ -201,10 +205,15 @@ function reportScreen() {
     const main = document.querySelector('main')?.cloneNode(true);
     // A part that shows a ballot never leaves the page. A page with such a part reports no text at all.
     main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card], [data-voice-sealed]').forEach(n => n.remove());
-    csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+    const body = JSON.stringify({
         path: page.url.split('?')[0], title: document.title.slice(0, 200), text: voice?.sealed ? '' : words(main).replace(/\s+/g, ' ').slice(0, 3000),
         ...(voice ? { voice } : {}), live: liveNow(),
-    }) }).catch(() => {});
+    });
+    // The node keeps a report for one minute. The same page is said again after half a minute, and a changed page at once.
+    if (body === reported.body && Date.now() - reported.at < 30000) return;
+    reported = { body, at: Date.now() };
+    csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+        .then(r => { if (!r.ok) reported.at = 0; }).catch(() => { reported.at = 0; });
 }
 // A new page is reported soon after it shows, so its controls take voice commands at once.
 let offVisit = null;
