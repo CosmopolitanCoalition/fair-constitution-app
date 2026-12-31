@@ -12,6 +12,7 @@ import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { LOCALES } from '@/i18n/index.js';
 import { keyboardFor, keyboardKind, keyboardRows, keyboardWanted, liftAboveKeyboard, pressKey } from '@/lib/displayShell';
+import { boxScreen } from '@/lib/boxScreen.js';
 import { keyboardMounted } from '@/lib/keyboardHosts.js';
 import { TV_KEYBOARD_EVENT, focusByRemote, pickInDirection } from '@/lib/tvInput';
 
@@ -20,6 +21,11 @@ import { TV_KEYBOARD_EVENT, focusByRemote, pickInDirection } from '@/lib/tvInput
 const props = defineProps({ root: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
 const page = usePage();
+/* A paired display, or the box's own screen when the last press was a finger. */
+const ownScreen = boxScreen() !== null;
+let finger = false;
+function onPointer(e) { finger = e.pointerType === 'touch'; }
+const byTouch = () => !!page.props.kiosk || (ownScreen && finger);
 const field = ref(null); // the text field the keys write into
 const shift = ref(false), symbols = ref(false);
 const root = ref(null);
@@ -60,7 +66,7 @@ function onFocus(e) {
         return;
     }
     ready.value = null;
-    if (keyboardWanted(!!page.props.kiosk, e.target)) openByTouch(e.target); else field.value = null;
+    if (keyboardWanted(byTouch(), e.target)) openByTouch(e.target); else field.value = null;
 }
 function onBlur() {
     /* A touch on a key must not take the field out of focus. If it did, the focus goes back to the field.
@@ -76,7 +82,7 @@ function onBlur() {
 /* A touch on a field that has the focus already, with the keyboard closed: no focus message comes, so the touch opens it. */
 function onTouch(e) {
     if (field.value || e.target?.closest?.('.osk')) return;
-    if (keyboardWanted(!!page.props.kiosk, e.target) && document.activeElement === e.target) openByTouch(e.target);
+    if (keyboardWanted(byTouch(), e.target) && document.activeElement === e.target) openByTouch(e.target);
 }
 /* Write into the field the way typing does, so the page sees the change. */
 function write(el, value, caret) {
@@ -150,8 +156,8 @@ function onRemote(e) {
 }
 
 let unmounted = null;
-onMounted(() => { if (!props.root) unmounted = keyboardMounted(); document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur); document.addEventListener('click', onTouch); document.addEventListener(TV_KEYBOARD_EVENT, onRemote); });
-onBeforeUnmount(() => { unmounted?.(); lower?.(); lower = null; document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); document.removeEventListener('click', onTouch); document.removeEventListener(TV_KEYBOARD_EVENT, onRemote); });
+onMounted(() => { if (!props.root) unmounted = keyboardMounted(); document.addEventListener('pointerdown', onPointer, true); document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur); document.addEventListener('click', onTouch); document.addEventListener(TV_KEYBOARD_EVENT, onRemote); });
+onBeforeUnmount(() => { unmounted?.(); lower?.(); lower = null; document.removeEventListener('pointerdown', onPointer, true); document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); document.removeEventListener('click', onTouch); document.removeEventListener(TV_KEYBOARD_EVENT, onRemote); });
 </script>
 
 <template>

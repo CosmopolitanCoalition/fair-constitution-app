@@ -21,14 +21,15 @@ const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
 /* ---------------------------------------------------------------- 1. the keyboard of a page with no frame */
 
-test('the app keeps one on-screen keyboard at its root for a page with no frame, on a television only', async () => {
+test('the app keeps one on-screen keyboard at its root for a page with no frame, on a television and on the screen of the box', async () => {
     const app = await read('resources/js/app.js');
     assert.match(app, /import RootTvKeyboard from '@\/Components\/Display\/RootTvKeyboard\.vue'/);
     assert.match(app, /render: \(\) => \[h\(NavigationProgress\), h\(App, props\), h\(RootTvKeyboard\)\]/);
     const root = await read('resources/js/Components/Display/RootTvKeyboard.vue');
-    assert.match(root, /<OnScreenKeyboard v-if="isTenFoot && pageKeyboards === 0" root \/>/);
+    assert.match(root, /<OnScreenKeyboard v-if="\(isTenFoot \|\| ownScreen\) && pageKeyboards === 0" root \/>/);
     assert.doesNotMatch(root, /innerWidth|matchMedia|kiosk/, 'it reads the device mode only: paired or not makes no difference');
     const kb = await read('resources/js/Components/Display/OnScreenKeyboard.vue');
+    assert.match(kb, /const byTouch = \(\) => !!page\.props\.kiosk \|\| \(ownScreen && finger\)/, 'a finger on the screen of the box opens it, a mouse or a key does not');
     assert.match(kb, /if \(!props\.root\) unmounted = keyboardMounted\(\)/, 'a page keyboard says that it is mounted');
     assert.match(kb, /onBeforeUnmount\(\(\) => \{ unmounted\?\.\(\)/, 'and that it is gone');
     // The frame keeps its two page keyboards as they were.

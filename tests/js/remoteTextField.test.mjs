@@ -260,7 +260,7 @@ test('on a paired display a form control passes the remote keys to the one owner
 
 test('the keyboard asks the remote layer before it opens on a focus', async () => {
     const kb = await readFile(new URL('../../resources/js/Components/Display/OnScreenKeyboard.vue', import.meta.url), 'utf8');
-    assert.match(kb, /if \(focusByRemote\(e\.target\)\) \{[\s\S]*?return;\s*\}\s*ready\.value = null;\s*if \(keyboardWanted\(!!page\.props\.kiosk, e\.target\)\) openByTouch/);
+    assert.match(kb, /if \(focusByRemote\(e\.target\)\) \{[\s\S]*?return;\s*\}\s*ready\.value = null;\s*if \(keyboardWanted\(byTouch\(\), e\.target\)\) openByTouch/);
     assert.match(kb, /class="osk-ready" role="status"/);
     assert.doesNotMatch(kb, /class="osk osk-ready"|class="osk-ready osk"/, 'the line is not an open keyboard for the TV input layer');
 });

@@ -120,6 +120,6 @@ test('the keyboard is mounted for kiosk sessions only, and asks the shared rule'
     const shell = await readFile(new URL('../../resources/js/Layouts/AppShellV2.vue', import.meta.url), 'utf8');
     assert.match(shell, /<OnScreenKeyboard v-if="page\.props\.kiosk" \/>/);
     const kb = await readFile(new URL('../../resources/js/Components/Display/OnScreenKeyboard.vue', import.meta.url), 'utf8');
-    assert.match(kb, /keyboardWanted\(!!page\.props\.kiosk, e\.target\)/);
+    assert.match(kb, /keyboardWanted\(byTouch\(\), e\.target\)/);
     assert.doesNotMatch(kb, /type="password"/);
 });
