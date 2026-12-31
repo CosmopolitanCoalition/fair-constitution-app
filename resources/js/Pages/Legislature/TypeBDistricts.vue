@@ -1721,7 +1721,7 @@ import { layerRetryDelay } from '@/lib/layerRetry'
 import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal, backgroundFileFor, BASEMAP_CREDIT } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
-import { MAP_STEPS, attachLabelRoom, floorZoom, labelOn, openingBounds } from '@/lib/mapView'
+import { MAP_STEPS, attachLabelRoom, floorZoom, labelOn, nameSpot, openingBounds } from '@/lib/mapView'
 import { nameZoomButtons } from '@/lib/mapWords.js'
 import 'leaflet/dist/leaflet.css'
 import '@/lib/leafletDraw'
@@ -2590,6 +2590,8 @@ function buildJursLabelHtml(child) {
         }
     }
 
+    // A map to read has the name alone, so more names have room. The figures are in the list.
+    if (!hasEditors.value) return `<div class="jurisdiction-name-label" data-size="${Number(child.population) || 0}" style="font-weight:${fw}">${child.name}</div>`
     return `<div class="jurisdiction-name-label" data-size="${Number(child.population) || 0}" style="font-weight:${fw};opacity:${opacity}">`
          + `${child.name}<br>`
          + `<span class="jurisdiction-pop-label">${formatPop(child.population)}</span>`
@@ -6094,6 +6096,10 @@ async function reinitMapLayers({ preserveView = false, children = null } = {}) {
                 const sw = b.getSouthWest(), ne = b.getNorthEast()
                 if (ne.lng - sw.lng <= 180) center = b.getCenter()
             } catch (_) {}
+            // On the land of the largest part. The box of a place on both sides of the date line (United States,
+            // Russia) goes around the world, and its middle is no place for a name.
+            const spot = !center || !hasEditors.value ? nameSpot(layer.feature?.geometry) : null
+            if (spot) center = L.latLng(spot[0], spot[1])
             if (!center) continue
             let collides = false
             for (const dc of districtCenterMap.values()) {

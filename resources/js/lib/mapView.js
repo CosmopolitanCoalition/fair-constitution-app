@@ -24,6 +24,20 @@ export function labelOn(kept, readOnly) {
     return kept === null || kept === undefined ? !!readOnly : kept === '1';
 }
 
+/** Where the name of a place stands: the middle of its largest part, as [lat, lng]. Null when there is no shape. */
+export function nameSpot(geometry) {
+    const parts = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+    let best = null, most = -1;
+    for (const part of parts) {
+        let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+        for (const [x, y] of part?.[0] ?? []) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+        // A degree of longitude is short near the poles.
+        const size = (e - w) * (n - s) * Math.cos(((n + s) / 2) * Math.PI / 180);
+        if (size > most) { most = size; best = [(s + n) / 2, (w + e) / 2]; }
+    }
+    return best;
+}
+
 /** Which labels have room. `labels` holds { size, box }; the larger place keeps its name. Returns one boolean each. */
 export function labelsWithRoom(labels, gap = 2) {
     const shown = labels.map(() => false);

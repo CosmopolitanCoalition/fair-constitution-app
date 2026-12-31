@@ -151,7 +151,7 @@ function onRowFocus(row) {
 [data-device="tv"] :is(.lm-map-buttons, .jurisdiction-map-controls) button { font-size: var(--text-sm); min-block-size: 2.5rem; padding-inline: var(--space-3); }
 [data-device="tv"] :is(.jurisdiction-name-label, .district-label-name) { font-size: 15px; }
 [data-device="tv"] .mro-list .mro-col-num,
-[data-device="tv"] .mro-list .mro-num { inline-size: 5rem; }
+[data-device="tv"] .mro-list .mro-num { inline-size: 3.5rem; }
 [data-device="tv"] .mro-list .mro-col-num--wide,
-[data-device="tv"] .mro-list .mro-num--wide { inline-size: 9rem; }
+[data-device="tv"] .mro-list .mro-num--wide { inline-size: 8rem; }
 </style>

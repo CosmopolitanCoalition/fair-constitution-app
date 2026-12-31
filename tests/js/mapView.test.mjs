@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { WORLD_VIEW, floorZoom, labelOn, labelsWithRoom, openingBounds } from '../../resources/js/lib/mapView.js';
+import { WORLD_VIEW, floorZoom, labelOn, labelsWithRoom, nameSpot, openingBounds } from '../../resources/js/lib/mapView.js';
 
 const read = (f) => readFileSync(new URL('../../resources/js/' + f, import.meta.url), 'utf8');
 const bounds = (w, e) => ({ isValid: () => true, getWest: () => w, getEast: () => e });
@@ -41,4 +41,11 @@ test('the arrow keys mark a row and only a press moves the zoom', () => {
 
 test('a TV has the whole width for the boundary map; the places have their own page', () => {
     assert.match(read('Pages/Jurisdictions/Show.vue'), /v-if="mapTools\.readOnlyList && !mapTools\.arrowKeyList && hasChildren" class="jurisdiction-places"/);
+});
+
+test('the name of a place on both sides of the date line stands on its largest part', () => {
+    const box = (w, s, e, n) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
+    assert.deepEqual(nameSpot({ type: 'MultiPolygon', coordinates: [box(-180, 51, -170, 53), box(-125, 25, -67, 49), box(172, 51, 180, 53)] }), [37, -96]);
+    assert.deepEqual(nameSpot({ type: 'Polygon', coordinates: box(0, 0, 10, 10) }), [5, 5]);
+    assert.equal(nameSpot(null), null);
 });
