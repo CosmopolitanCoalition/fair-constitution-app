@@ -631,6 +631,28 @@ class ClockTest extends TestCase
     // ── helpers ──────────────────────────────────────────────────────────
 
     /** @return array{0: Schedule, 1: PresenceEventMutex} */
+    public function test_the_clock_rests_after_a_run_that_needed_much_processor_time_and_drops_no_minute(): void
+    {
+        $clock = $this->clockWork($out);
+        $at = Carbon::createFromTimestamp(1_800_000_000 - 1_800_000_000 % 60);
+        $minute = fn (int $n) => $at->copy()->addMinutes($n);
+        $clock->step($minute(0));
+        $this->kill($clock->started[0]);
+        $clock->spent = 30.0; // 30 seconds of one core: the next run starts 120 seconds after this one.
+        $clock->step($minute(1));
+        $this->assertCount(1, $clock->started);
+        $clock->step($minute(2));
+        $this->assertSame([$minute(2)->getTimestamp(), $minute(1)->getTimestamp()], $clock->minutes[1], 'The minute of the rest goes to the next run.');
+
+        // A run of a normal box needs a few seconds: a run each minute, as before.
+        $this->kill($clock->started[1]);
+        $clock->spent += 5.0;
+        $clock->step($minute(3));
+        $this->assertCount(3, $clock->started);
+        $this->kill($clock->started[2]);
+        $this->assertSame(300, $clock->restSeconds(1000.0));
+    }
+
     private function schedule(?ProcessPresence $presence = null): array
     {
         $mutex = new PresenceEventMutex(app('cache'), $presence ?? new ProcessPresence($this->dir.'/proc'), 'array');
@@ -693,6 +715,13 @@ class ClockTest extends TestCase
             public array $started = [];
 
             public ?int $kills = null;
+
+            public float $spent = 0.0;
+
+            protected function childSeconds(): float
+            {
+                return $this->spent;
+            }
 
             /** @var list<array{0: int, 1: int}> */
             public array $minutes = [];

@@ -217,7 +217,9 @@ screen_supervise() {
   ok=0; bad=0; delay=1; rounds=0; good=0; doubt=no; waited=0
   trap 'screen_stop_browser; screen_end; exit 0' TERM INT HUP
   while :; do
-    code=$(screen_code "$check")
+    # The real page must answer before the screen opens. While it is open, the small health page of the
+    # node is asked: the real page cost a Raspberry Pi 3 more than a second of work at each look.
+    case "$SCREEN_SHOWING:$check" in node:*/pair) code=$(screen_code "${check%/pair}/up") ;; *) code=$(screen_code "$check") ;; esac
     if screen_ready_code "$code"; then ok=$((ok + 1)); bad=0; else bad=$((bad + 1)); ok=0; fi
     if [ "$SCREEN_SHOWING" = node ] && [ "$good" -lt "$SCREEN_SETTLED_CHECKS" ]; then
       if [ "$bad" -gt 0 ]; then good=0; doubt=yes; else good=$((good + 1)); fi

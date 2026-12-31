@@ -347,7 +347,10 @@ screen_target() {
 }
 screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
-  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
+  # A small box (under 2 GB of memory) shows the same pages with no moving parts, as they are for a person who asked
+  # for less motion. The moving welcome page took more than one core of a Raspberry Pi 3 (2026-12-30).
+  still=""; [ "$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 9999999)" -ge 2000000 ] || still=--force-prefers-reduced-motion
+  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags $still \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }

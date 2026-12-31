@@ -373,6 +373,9 @@ fi
 act "$(txt S0_1_light_act_start_the_six_light "Start the six light services (no build)")" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
 act "$(txt S0_1_light_act_load_or_update_the "Load or update the database")" docker compose exec -T app php artisan migrate --force
 act "$(txt S0_1_light_act_store_the_settings_for "Store the settings for fast start")" docker compose exec -T app php artisan config:cache
+# The list of all addresses, made one time and not at each request: a page of a Raspberry Pi 3 answers in a quarter
+# of the time (2026-12-30). Each install and each update makes it again.
+[ "$DRY" = "1" ] || docker compose exec -T app php artisan route:cache >/dev/null || true
 # On the disk now (W-0794): a power cut some seconds later left this file empty.
 [ "$DRY" = "1" ] || docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
 act "$(txt S0_1_light_act_restart_the_worker_and "Restart the worker and the scheduler with the new settings")" docker compose restart worker scheduler

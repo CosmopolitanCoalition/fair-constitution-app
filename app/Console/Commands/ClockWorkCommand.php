@@ -27,6 +27,12 @@ use Symfony\Component\Process\Process;
  * of the day (a nightly copy at 02:10) runs late and is not dropped. The tick reads its minute
  * from the clock and not from its own start time, so a slow PHP start does not move it.
  *
+ * THE REST. On a Raspberry Pi 3 one run needs 20 to 40 seconds of processor time, so a run each
+ * minute took the box from the person at its screen (Discovery, 2026-12-30). After a run the clock
+ * rests until that run was at most a quarter of one processor core, at the most five minutes. A
+ * box whose run needs under 15 seconds gets a run each minute, as before. The minutes of the rest
+ * go to the next run like any other minute with no run, so no entry is dropped.
+ *
  * Why here and not as a guard at the top of the run: a guard inside the run needs a full PHP
  * start in every minute only to find that it must not run, and it needs a note on disk of who
  * runs. The parent already knows.
@@ -55,6 +61,12 @@ class ClockWorkCommand extends Command
     protected ?int $lastMinute = null;
 
     protected ?int $memoryKills = null;
+
+    /** No run starts before this time (Unix time): the rest after a run that needed much processor time. */
+    protected int $restUntil = 0;
+
+    /** Processor seconds of the finished runs when the live run started. */
+    protected float $spentBefore = 0.0;
 
     protected bool $stop = false;
 
@@ -93,6 +105,7 @@ class ClockWorkCommand extends Command
         if ($this->tick !== null && ! $this->tick->isRunning()) {
             $this->relay();
             $this->tick = null;
+            $this->restUntil = (int) $this->tickMinute + $this->restSeconds($this->childSeconds() - $this->spentBefore);
         }
 
         $minute = $this->minuteOf($now);
@@ -119,11 +132,32 @@ class ClockWorkCommand extends Command
             return null;
         }
 
+        if ($minute < $this->restUntil) {
+            $this->missedSince ??= $minute;
+
+            return null;
+        }
+
+        $this->spentBefore = $this->childSeconds();
         $this->tick = $this->startTick($minute, $this->missedSince ?? $minute);
         $this->tickMinute = $minute;
         $this->missedSince = null;
 
         return null;
+    }
+
+    /** Seconds from the start of a run to the next one, so that the run is a quarter of one core. Five minutes at the most. */
+    public function restSeconds(float $spent): int
+    {
+        return (int) min(300, max(0, $spent) * 4);
+    }
+
+    /** Processor seconds of the programs this command started and that ended, with their own programs. */
+    protected function childSeconds(): float
+    {
+        $t = function_exists('posix_times') ? posix_times() : false;
+
+        return $t === false ? 0.0 : ($t['cutime'] + $t['cstime']) / 100;
     }
 
     /** True while a tick process is alive. */

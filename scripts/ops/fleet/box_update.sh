@@ -517,6 +517,8 @@ restart_all() { # restart_all <name>: app, its caches, then the queue and the sc
   if [ "$HAD_CONFIG_CACHE" = 1 ]; then
     run_cmd "$1_config" "$(limit_for restart 300)" artisan config:cache || return 1
   fi
+  # A small box also keeps the list of all addresses (light-install.sh). optimize:clear removed the old one.
+  if grep -qs "^COMPOSE_FILE=docker-compose.light" .env; then run_cmd "$1_routes" "$(limit_for restart 300)" artisan route:cache || return 1; fi
   run_cmd "$1_workers" "$(limit_for restart 300)" docker compose restart horizon scheduler || return 1
   if web_settings_old; then
     say "  The web server has old settings. It is made again."
