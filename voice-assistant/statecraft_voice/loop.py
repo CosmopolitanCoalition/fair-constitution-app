@@ -183,6 +183,11 @@ def thresholds():
     return max(300.0, f * 2.6), max(210.0, f * 1.9)
 
 
+# The wake sound is in the microphone this long after its player ended: the speaker, the room and the sound system
+# each hold it back. Without this time it counted as the start of the request, and the quiet after it as the end.
+ECHO_S = 0.45
+
+
 def even(levels):
     """The level of a sound that stays the same for 1.5 s, or None. It is the noise of the room or of the
     microphone, and never speech: speech has gaps between its words and syllables."""
@@ -412,6 +417,8 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         if r > SPEECH:
             loud_run += 1
             if loud_run >= 2:
+                if not started:
+                    log("speech starts %.2f s after the recording" % (now - t0))
                 started = True
                 if seg is None:
                     seg = max(0, len(buf) - CHUNK * 6)   # about 0.4 s before the first loud sound
@@ -673,7 +680,7 @@ def turn(mic, first, window=0):
         dropped = mic.drain(before=WAKE["t"]) if WAKE["t"] else mic.drain()
         steps.mark("drain %.2f s of sound older than the wake word" % (dropped or 0.0))
         if not audio.aec_up(wait=False):
-            start_after = sound_end   # with no echo cancelling the wake sound is in the microphone
+            start_after = sound_end + ECHO_S   # with no echo cancelling the wake sound is in the microphone
     else:
         while quiet_zone():
             time.sleep(0.2)
