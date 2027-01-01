@@ -6,6 +6,7 @@
  *   scheme       'standard' | 'blue-orange' | 'magenta-teal' | 'shades'
  *   textSize     'normal' | 'large' | 'largest'
  *   clock        'language' | 'iso' (how a date and a time are written, lib/timeStyle.js)
+ *   units        'metric' | 'imperial' (how a weight and a distance are shown, lib/units.js)
  *   screenClass  'touch' | 'monitor' | 'tv' (a fact of this device, see lib/deviceMode.js)
  *
  * The values go on the page root as data-theme (absent for follow the device), data-contrast,
@@ -33,6 +34,7 @@
 import { computed, reactive, readonly, ref } from 'vue';
 import { applyTheme } from '../lib/theme.js';
 import { clockStyle } from '../lib/timeStyle.js';
+import { unitStyle } from '../lib/units.js';
 import { csrfFetch } from '../lib/csrf.js';
 import { say } from '../lib/say.js';
 import { ensureDeviceMode, setDeviceMode, setTvDisplay, useDeviceMode, screenClassOf, SCREEN_CLASSES } from '../lib/deviceMode.js';
@@ -46,8 +48,9 @@ export const APPEARANCE_OPTIONS = Object.freeze({
     scheme: ['standard', 'blue-orange', 'magenta-teal', 'shades'],
     text: ['normal', 'large', 'largest'],
     clock: ['language', 'iso'],
+    units: ['metric', 'imperial'],
 });
-export const APPEARANCE_DEFAULTS = Object.freeze({ theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal', clock: 'language' });
+export const APPEARANCE_DEFAULTS = Object.freeze({ theme: 'device', contrast: 'normal', scheme: 'standard', text: 'normal', clock: 'language', units: 'metric' });
 export const APPEARANCE_KEY = 'cga.appearance';
 export { SCREEN_CLASSES };
 
@@ -90,6 +93,7 @@ export function rootAttributes(look) {
 /** Writes the four values on the root (and the browser-bar colour, through lib/theme.js). */
 export function applyAppearance(look, doc = globalThis.document) {
     clockStyle.value = look?.clock === 'iso' ? 'iso' : 'language';
+    unitStyle.value = look?.units === 'imperial' ? 'imperial' : 'metric';
     const root = doc?.documentElement;
     if (!root) return;
     const attrs = rootAttributes(look);
@@ -137,7 +141,7 @@ export function syncAppearance(props) {
     adopt(props);
 }
 
-const SERVER_NAMES = { theme: 'theme', contrast: 'contrast', scheme: 'scheme', textSize: 'text', clock: 'clock' };
+const SERVER_NAMES = { theme: 'theme', contrast: 'contrast', scheme: 'scheme', textSize: 'text', clock: 'clock', units: 'units' };
 
 function screenToMode(value) {
     if (value === 'tv') return 'tv';
@@ -225,6 +229,7 @@ export function useAppearance() {
         scheme: computed(() => look.scheme),
         textSize: computed(() => look.text),
         clock: computed(() => look.clock),
+        units: computed(() => look.units),
         screenClass: computed(() => screenClassOf(device.mode.value)),
         /** The class chosen by hand on this device, or 'auto'. */
         screenChoice: computed(() => (device.chosen.value ? screenClassOf(device.chosen.value) : 'auto')),

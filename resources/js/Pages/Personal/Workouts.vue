@@ -14,6 +14,8 @@ import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
+import WeightInput from '@/Components/Ui/WeightInput.vue';
+import { isImperial, weightShown } from '@/lib/units.js';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -144,10 +146,11 @@ const dropOwn = x => {
 /* Only an http or https address is shown as a link. The server checks the same. */
 const safeLink = videoLink;
 
+const kgText = kg => (isImperial() ? t('c_personal.wkm_plan_lb', { n: weightShown(kg) }) : t('c_personal.wkm_plan_kg', { n: kg }));
 const plan = e => listText([
     t('c_personal.wkm_plan_sets', { n: e.sets }),
     e.reps !== null ? t('c_personal.wkm_plan_reps', { n: e.reps }) : null,
-    e.weight_kg !== null ? t('c_personal.wkm_plan_kg', { n: e.weight_kg }) : null,
+    e.weight_kg !== null ? kgText(e.weight_kg) : null,
     e.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: e.seconds }) : null,
     e.rest_seconds !== null ? t('c_personal.wkm_plan_rest', { n: e.rest_seconds }) : null,
 ].filter(Boolean));
@@ -157,7 +160,7 @@ const stateWord = s => t(`c_personal.wkm_state_${s}`);
 const STATE_LOOK = { running: ['frame-chip--info', 'play'], done: ['frame-chip--ok', 'check'], stopped: ['frame-chip--muted', 'x'] };
 const stateLook = s => STATE_LOOK[s] ?? ['frame-chip--muted', 'info'];
 const setText = s => [t('c_personal.wkm_set_n', { n: s.set_number }), s.reps !== null ? t('c_personal.wkm_plan_reps', { n: s.reps }) : null,
-    s.weight_kg !== null ? t('c_personal.wkm_plan_kg', { n: s.weight_kg }) : null, s.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: s.seconds }) : null].filter(Boolean).join(' · ');
+    s.weight_kg !== null ? kgText(s.weight_kg) : null, s.seconds !== null ? t('c_personal.wkm_plan_seconds', { n: s.seconds }) : null].filter(Boolean).join(' · ');
 const linkOpen = ref({}); // the exercises whose video link field is open
 const goTo = async id => { await nextTick(); document.getElementById(id)?.scrollIntoView({ block: 'start' }); document.getElementById(id)?.focus?.(); };
 const newProgramHere = () => { newProgram(); goTo('wkm-edit'); };
@@ -217,8 +220,8 @@ onMounted(load);
                             <Field :label="t('c_personal.wkm_reps')">
                                 <template #control="{ id }"><input :id="id" v-model="setForm.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
                             </Field>
-                            <Field :label="t('c_personal.wkm_weight')">
-                                <template #control="{ id }"><input :id="id" v-model="setForm.weight_kg" type="number" min="0" max="1000" step="0.5" inputmode="decimal" class="field-input"></template>
+                            <Field :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')">
+                                <template #control="{ id }"><WeightInput :id="id" v-model="setForm.weight_kg" /></template>
                             </Field>
                             <Field :label="t('c_personal.wkm_seconds')">
                                 <template #control="{ id }"><input :id="id" v-model="setForm.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>
@@ -328,8 +331,8 @@ onMounted(load);
                                     <Field :label="t('c_personal.wkm_reps')">
                                         <template #control="{ id }"><input :id="id" v-model="e.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
                                     </Field>
-                                    <Field :label="t('c_personal.wkm_weight')">
-                                        <template #control="{ id }"><input :id="id" v-model="e.weight_kg" type="number" min="0" max="1000" step="0.5" inputmode="decimal" class="field-input"></template>
+                                    <Field :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')">
+                                        <template #control="{ id }"><WeightInput :id="id" v-model="e.weight_kg" /></template>
                                     </Field>
                                     <Field :label="t('c_personal.wkm_seconds')">
                                         <template #control="{ id }"><input :id="id" v-model="e.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>

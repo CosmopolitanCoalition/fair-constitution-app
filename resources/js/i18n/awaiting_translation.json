@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -66,6 +66,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -99,6 +104,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -121,7 +130,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -157,7 +173,7 @@
       ]
     },
     "am": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -221,6 +237,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -254,6 +275,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -276,7 +301,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -312,7 +344,7 @@
       ]
     },
     "ar": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -376,6 +408,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -409,6 +446,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -431,7 +472,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -467,7 +515,7 @@
       ]
     },
     "az": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -531,6 +579,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -564,6 +617,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -586,7 +643,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -622,7 +686,7 @@
       ]
     },
     "bg": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -686,6 +750,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -719,6 +788,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -741,7 +814,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -777,7 +857,7 @@
       ]
     },
     "bn": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -841,6 +921,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -874,6 +959,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -896,7 +985,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -932,7 +1028,7 @@
       ]
     },
     "bs": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -996,6 +1092,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1029,6 +1130,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1051,7 +1156,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1087,7 +1199,7 @@
       ]
     },
     "ca": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1151,6 +1263,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1184,6 +1301,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1206,7 +1327,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1242,7 +1370,7 @@
       ]
     },
     "cs": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1306,6 +1434,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1339,6 +1472,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1361,7 +1498,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1397,7 +1541,7 @@
       ]
     },
     "cy": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1461,6 +1605,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1494,6 +1643,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1516,7 +1669,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1552,7 +1712,7 @@
       ]
     },
     "da": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1616,6 +1776,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1649,6 +1814,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1671,7 +1840,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1707,7 +1883,7 @@
       ]
     },
     "de": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1771,6 +1947,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1804,6 +1985,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1826,7 +2011,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -1862,7 +2054,7 @@
       ]
     },
     "el": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1926,6 +2118,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -1959,6 +2156,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -1981,7 +2182,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2017,7 +2225,7 @@
       ]
     },
     "es": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2081,6 +2289,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2114,6 +2327,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2136,7 +2353,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2172,7 +2396,7 @@
       ]
     },
     "et": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2236,6 +2460,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2269,6 +2498,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2291,7 +2524,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2327,7 +2567,7 @@
       ]
     },
     "eu": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2391,6 +2631,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2424,6 +2669,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2446,7 +2695,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2482,7 +2738,7 @@
       ]
     },
     "fa": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2546,6 +2802,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2579,6 +2840,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2601,7 +2866,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2637,7 +2909,7 @@
       ]
     },
     "fi": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2701,6 +2973,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2734,6 +3011,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2756,7 +3037,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2792,7 +3080,7 @@
       ]
     },
     "fil": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2856,6 +3144,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -2889,6 +3182,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -2911,7 +3208,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -2947,7 +3251,7 @@
       ]
     },
     "fr": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3011,6 +3315,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3044,6 +3353,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3066,7 +3379,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3102,7 +3422,7 @@
       ]
     },
     "ga": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3166,6 +3486,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3199,6 +3524,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3221,7 +3550,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3257,7 +3593,7 @@
       ]
     },
     "gl": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3321,6 +3657,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3354,6 +3695,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3376,7 +3721,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3412,7 +3764,7 @@
       ]
     },
     "gu": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3476,6 +3828,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3509,6 +3866,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3531,7 +3892,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3567,7 +3935,7 @@
       ]
     },
     "he": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3631,6 +3999,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3664,6 +4037,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3686,7 +4063,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3722,7 +4106,7 @@
       ]
     },
     "hi": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3786,6 +4170,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3819,6 +4208,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3841,7 +4234,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -3877,7 +4277,7 @@
       ]
     },
     "hr": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3941,6 +4341,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -3974,6 +4379,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -3996,7 +4405,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4032,7 +4448,7 @@
       ]
     },
     "hu": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4096,6 +4512,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4129,6 +4550,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4151,7 +4576,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4187,7 +4619,7 @@
       ]
     },
     "hy": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4251,6 +4683,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4284,6 +4721,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4306,7 +4747,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4342,7 +4790,7 @@
       ]
     },
     "id": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4406,6 +4854,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4439,6 +4892,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4461,7 +4918,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4497,7 +4961,7 @@
       ]
     },
     "is": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4561,6 +5025,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4594,6 +5063,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4616,7 +5089,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4652,7 +5132,7 @@
       ]
     },
     "it": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4716,6 +5196,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4749,6 +5234,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4771,7 +5260,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4807,7 +5303,7 @@
       ]
     },
     "ja": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4871,6 +5367,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -4904,6 +5405,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -4926,7 +5431,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -4962,7 +5474,7 @@
       ]
     },
     "jv": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5026,6 +5538,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5059,6 +5576,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5081,7 +5602,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5117,7 +5645,7 @@
       ]
     },
     "ka": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5181,6 +5709,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5214,6 +5747,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5236,7 +5773,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5272,7 +5816,7 @@
       ]
     },
     "kk": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5336,6 +5880,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5369,6 +5918,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5391,7 +5944,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5427,7 +5987,7 @@
       ]
     },
     "km": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5491,6 +6051,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5524,6 +6089,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5546,7 +6115,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5582,7 +6158,7 @@
       ]
     },
     "kn": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5646,6 +6222,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5679,6 +6260,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5701,7 +6286,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5737,7 +6329,7 @@
       ]
     },
     "ko": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5801,6 +6393,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5834,6 +6431,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -5856,7 +6457,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -5892,7 +6500,7 @@
       ]
     },
     "lo": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5956,6 +6564,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -5989,6 +6602,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6011,7 +6628,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6047,7 +6671,7 @@
       ]
     },
     "lt": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6111,6 +6735,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6144,6 +6773,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6166,7 +6799,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6202,7 +6842,7 @@
       ]
     },
     "lv": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6266,6 +6906,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6299,6 +6944,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6321,7 +6970,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6357,7 +7013,7 @@
       ]
     },
     "mk": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6421,6 +7077,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6454,6 +7115,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6476,7 +7141,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6512,7 +7184,7 @@
       ]
     },
     "ml": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6576,6 +7248,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6609,6 +7286,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6631,7 +7312,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6667,7 +7355,7 @@
       ]
     },
     "mn": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6731,6 +7419,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6764,6 +7457,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6786,7 +7483,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6822,7 +7526,7 @@
       ]
     },
     "mr": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6886,6 +7590,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -6919,6 +7628,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -6941,7 +7654,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -6977,7 +7697,7 @@
       ]
     },
     "ms": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7041,6 +7761,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7074,6 +7799,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7096,7 +7825,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7132,7 +7868,7 @@
       ]
     },
     "mt": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7196,6 +7932,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7229,6 +7970,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7251,7 +7996,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7287,7 +8039,7 @@
       ]
     },
     "my": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7351,6 +8103,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7384,6 +8141,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7406,7 +8167,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7442,7 +8210,7 @@
       ]
     },
     "ne": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7506,6 +8274,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7539,6 +8312,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7561,7 +8338,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7597,7 +8381,7 @@
       ]
     },
     "nl": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7661,6 +8445,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7694,6 +8483,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7716,7 +8509,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7752,7 +8552,7 @@
       ]
     },
     "no": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7816,6 +8616,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -7849,6 +8654,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -7871,7 +8680,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -7907,7 +8723,7 @@
       ]
     },
     "pl": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7971,6 +8787,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8004,6 +8825,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8026,7 +8851,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8062,7 +8894,7 @@
       ]
     },
     "ps": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8126,6 +8958,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8159,6 +8996,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8181,7 +9022,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8217,7 +9065,7 @@
       ]
     },
     "pt": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8281,6 +9129,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8314,6 +9167,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8336,7 +9193,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8372,7 +9236,7 @@
       ]
     },
     "ro": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8436,6 +9300,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8469,6 +9338,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8491,7 +9364,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8527,7 +9407,7 @@
       ]
     },
     "ru": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8591,6 +9471,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8624,6 +9509,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8646,7 +9535,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8682,7 +9578,7 @@
       ]
     },
     "si": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8746,6 +9642,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8779,6 +9680,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8801,7 +9706,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8837,7 +9749,7 @@
       ]
     },
     "sk": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8901,6 +9813,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -8934,6 +9851,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -8956,7 +9877,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -8992,7 +9920,7 @@
       ]
     },
     "sl": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9056,6 +9984,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9089,6 +10022,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9111,7 +10048,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9147,7 +10091,7 @@
       ]
     },
     "so": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9211,6 +10155,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9244,6 +10193,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9266,7 +10219,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9302,7 +10262,7 @@
       ]
     },
     "sq": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9366,6 +10326,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9399,6 +10364,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9421,7 +10390,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9457,7 +10433,7 @@
       ]
     },
     "sr": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9521,6 +10497,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9554,6 +10535,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9576,7 +10561,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9612,7 +10604,7 @@
       ]
     },
     "su": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9676,6 +10668,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9709,6 +10706,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9731,7 +10732,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9767,7 +10775,7 @@
       ]
     },
     "sv": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9831,6 +10839,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -9864,6 +10877,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -9886,7 +10903,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -9922,7 +10946,7 @@
       ]
     },
     "sw": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9986,6 +11010,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10019,6 +11048,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10041,7 +11074,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10077,7 +11117,7 @@
       ]
     },
     "ta": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10141,6 +11181,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10174,6 +11219,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10196,7 +11245,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10232,7 +11288,7 @@
       ]
     },
     "te": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10296,6 +11352,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10329,6 +11390,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10351,7 +11416,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10387,7 +11459,7 @@
       ]
     },
     "th": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10451,6 +11523,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10484,6 +11561,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10506,7 +11587,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10542,7 +11630,7 @@
       ]
     },
     "tr": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10606,6 +11694,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10639,6 +11732,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10661,7 +11758,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10697,7 +11801,7 @@
       ]
     },
     "uk": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10761,6 +11865,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10794,6 +11903,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10816,7 +11929,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -10852,7 +11972,7 @@
       ]
     },
     "ur": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10916,6 +12036,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -10949,6 +12074,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -10971,7 +12100,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11007,7 +12143,7 @@
       ]
     },
     "uz": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11071,6 +12207,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -11104,6 +12245,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -11126,7 +12271,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11162,7 +12314,7 @@
       ]
     },
     "vi": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11226,6 +12378,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -11259,6 +12416,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -11281,7 +12442,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11317,7 +12485,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11381,6 +12549,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -11414,6 +12587,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -11436,7 +12613,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",
@@ -11472,7 +12656,7 @@
       ]
     },
     "zu": {
-      "texts": 136,
+      "texts": 152,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11536,6 +12720,11 @@
           "apc_clock_language",
           "apc_clock_language_desc",
           "apc_clock_title",
+          "apc_units_imperial",
+          "apc_units_imperial_desc",
+          "apc_units_metric",
+          "apc_units_metric_desc",
+          "apc_units_title",
           "apc_zone_body",
           "apc_zone_box",
           "apc_zone_box_same",
@@ -11569,6 +12758,10 @@
           "lrn_settings_box_sound_s3_detail",
           "lrn_settings_box_sound_s3_do",
           "mdp_volume",
+          "mpc_now_square_mi",
+          "mpc_see_square_mi",
+          "mpc_square_now_mi",
+          "mpl_square_mi",
           "pl_edge",
           "pl_from_edge",
           "pvm_again",
@@ -11591,7 +12784,14 @@
           "pvm_pin",
           "pvm_show",
           "pvm_show_item",
-          "pvm_starting"
+          "pvm_starting",
+          "pvn_door_mi",
+          "wkm_plan_lb",
+          "wkm_weight_lb",
+          "wkt_lb_n",
+          "wkt_top_weight_lb",
+          "wkt_unit_lb",
+          "wkt_weight_lb"
         ],
         "c_spoken.json": [
           "spoken_words_clock_day",

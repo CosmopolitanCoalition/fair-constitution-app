@@ -157,7 +157,7 @@ test('the chart points stay inside the box and skip empty values', () => {
 test('the page of one exercise shows a list and a chart of weight and repetitions by date (W-0630)', async () => {
     const page = await readFile(new URL('../../resources/js/Pages/Personal/WorkoutExercise.vue', import.meta.url), 'utf8');
     // Two charts: the heaviest weight and the total repetitions of each workout, oldest first.
-    assert.match(page, /key: 'weight'[^\n]*chartPoints\(points\.value\.map\(p => p\.top_weight_kg\)/);
+    assert.match(page, /key: 'weight'[^\n]*chartPoints\(points\.value\.map\(p => weightShown\(p\.top_weight_kg\)\)/);
     assert.match(page, /key: 'reps'[^\n]*chartPoints\(points\.value\.map\(p => p\.total_reps\)/);
     assert.match(page, /<section v-for="c in charts"/);
     assert.match(page, /<svg class="wx-chart"/);
@@ -166,7 +166,7 @@ test('the page of one exercise shows a list and a chart of weight and repetition
     // The list: one row for each workout with its date, the weight, the repetitions and every set.
     assert.match(page, /<li v-for="p in newestFirst"/);
     assert.match(page, /\{\{ when\(p\.date\) \}\}/);
-    assert.match(page, /wkt_top_weight', \{ n: p\.top_weight_kg \}/);
+    assert.match(page, /topText\(p\.top_weight_kg\)/);
     assert.match(page, /wkt_total_reps', \{ n: p\.total_reps \}/);
     assert.match(page, /<li v-for="\(s, i\) in p\.sets"/);
     // Three workouts give three points on each chart, in the order of their dates.

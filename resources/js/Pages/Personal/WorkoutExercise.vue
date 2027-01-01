@@ -14,6 +14,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { chartPoints } from '@/lib/workoutMode.js';
+import { isImperial, weightShown } from '@/lib/units.js';
 
 const props = defineProps({ exercise_id: { type: String, required: true } });
 const { t, locale } = useI18n();
@@ -45,11 +46,13 @@ const when = s => {
     return Number.isFinite(v) ? new Date(v).toLocaleDateString(locale.value || undefined) : String(s || '').slice(0, 10);
 };
 const charts = computed(() => [
-    { key: 'weight', title: t('c_personal.wkt_chart_weight'), unit: t('c_personal.wkt_unit_kg'), ...chartPoints(points.value.map(p => p.top_weight_kg), W, H) },
+    { key: 'weight', title: t('c_personal.wkt_chart_weight'), unit: isImperial() ? t('c_personal.wkt_unit_lb') : t('c_personal.wkt_unit_kg'), ...chartPoints(points.value.map(p => weightShown(p.top_weight_kg)), W, H) },
     { key: 'reps', title: t('c_personal.wkt_chart_reps'), unit: t('c_personal.wkt_unit_reps'), ...chartPoints(points.value.map(p => p.total_reps), W, H) },
 ]);
 const line = c => c.points.map(p => `${p.x},${p.y}`).join(' ');
-const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }) : '', s.weight_kg !== null ? t('c_personal.wkt_kg_n', { n: s.weight_kg }) : '',
+const kgText = kg => (isImperial() ? t('c_personal.wkt_lb_n', { n: weightShown(kg) }) : t('c_personal.wkt_kg_n', { n: kg }));
+const topText = kg => (isImperial() ? t('c_personal.wkt_top_weight_lb', { n: weightShown(kg) }) : t('c_personal.wkt_top_weight', { n: kg }));
+const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }) : '', s.weight_kg !== null ? kgText(s.weight_kg) : '',
     s.seconds !== null ? t('c_personal.wkt_seconds_n', { n: s.seconds }) : ''].filter(Boolean).join(' · ');
 </script>
 
@@ -91,7 +94,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     <li v-for="p in newestFirst" :key="p.session_id" class="frame-row wx-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ when(p.date) }} · {{ p.day_name }}</span>
-                            <span class="frame-row-s"><template v-if="p.top_weight_kg !== null">{{ t('c_personal.wkt_top_weight', { n: p.top_weight_kg }) }} · </template>{{ t('c_personal.wkt_total_reps', { n: p.total_reps }) }}</span>
+                            <span class="frame-row-s"><template v-if="p.top_weight_kg !== null">{{ topText(p.top_weight_kg) }} · </template>{{ t('c_personal.wkt_total_reps', { n: p.total_reps }) }}</span>
                             <ol class="wx-sets">
                                 <li v-for="(s, i) in p.sets" :key="i">{{ t('c_personal.wkt_set_n', { n: s.set_number }) }}<template v-if="setLine(s)"> · {{ setLine(s) }}</template></li>
                             </ol>

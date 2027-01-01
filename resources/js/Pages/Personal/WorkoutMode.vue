@@ -29,6 +29,8 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import WeightInput from '@/Components/Ui/WeightInput.vue';
+import { isImperial, weightShown } from '@/lib/units.js';
 import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -226,17 +228,18 @@ onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', onSeen);
 });
 
+const kgText = kg => (isImperial() ? t('c_personal.wkt_lb_n', { n: weightShown(kg) }) : t('c_personal.wkt_kg_n', { n: kg }));
 const target = c => {
     if (!c) return '';
     const parts = [];
     if (c.reps !== null && c.reps !== undefined) parts.push(t('c_personal.wkt_reps_n', { n: c.reps }));
-    if (c.weight_kg !== null && c.weight_kg !== undefined) parts.push(t('c_personal.wkt_kg_n', { n: c.weight_kg }));
+    if (c.weight_kg !== null && c.weight_kg !== undefined) parts.push(kgText(c.weight_kg));
     if (c.seconds !== null && c.seconds !== undefined) parts.push(t('c_personal.wkt_seconds_n', { n: c.seconds }));
     return parts.join(' · ');
 };
 /* What the person will record with "Set done": the typed numbers, else the plan. */
 const willRecord = computed(() => target({ reps: num(form.value.reps), weight_kg: num(form.value.weight_kg), seconds: live.value?.current?.seconds ?? null }));
-const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }) : '', s.weight_kg !== null ? t('c_personal.wkt_kg_n', { n: s.weight_kg }) : '',
+const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }) : '', s.weight_kg !== null ? kgText(s.weight_kg) : '',
     s.seconds !== null ? t('c_personal.wkt_seconds_n', { n: s.seconds }) : ''].filter(Boolean).join(' · ');
 </script>
 
@@ -320,8 +323,8 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                         <Field :label="t('c_personal.wkt_reps_done')">
                             <template #control="{ id }"><input :id="id" v-model="form.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input wm-input"></template>
                         </Field>
-                        <Field :label="t('c_personal.wkt_weight')">
-                            <template #control="{ id }"><input :id="id" v-model="form.weight_kg" type="number" min="0" max="1000" step="0.5" inputmode="decimal" class="field-input wm-input"></template>
+                        <Field :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')">
+                            <template #control="{ id }"><WeightInput :id="id" v-model="form.weight_kg" class="wm-input" /></template>
                         </Field>
                         <Btn variant="secondary" class="wm-btn" @click="editing = false"><Icon name="check" />{{ t('c_me_workouts.change_done') }}</Btn>
                     </div>

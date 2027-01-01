@@ -22,6 +22,7 @@ import StatusChip from '@/Components/Mesh/StatusChip.vue';
 import NodesMap from '@/Components/Map/NodesMap.vue';
 import MeshRulingsPanel from '@/Components/Mesh/MeshRulingsPanel.vue'; // work rows W-0996 and W-0998
 import { csrfFetch } from '@/lib/csrf';
+import { distanceShown, isImperial } from '@/lib/units.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 // Lane satellite-node: own_nodes is this node and your own boxes, each with its kind.
@@ -34,7 +35,7 @@ let timer = null;
 
 const when = iso => (iso ? localeFmt.dateTime(new Date(iso)) : t('c_personal.mhl_never'));
 /* Where the box shows itself on the map, in words. */
-const place = m => (m?.place ? t('c_personal.mpl_area', { place: m.place.name }) : m?.square ? t('c_personal.mpl_square', { km: m.square.km }) : t('c_personal.mst_shows_none'));
+const place = m => (m?.place ? t('c_personal.mpl_area', { place: m.place.name }) : m?.square ? (isImperial() ? t('c_personal.mpl_square_mi', { n: distanceShown(m.square.km) }) : t('c_personal.mpl_square', { km: m.square.km })) : t('c_personal.mst_shows_none'));
 
 async function check() {
     busy.value = true; error.value = ''; notice.value = '';

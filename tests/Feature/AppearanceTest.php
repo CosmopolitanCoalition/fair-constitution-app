@@ -95,7 +95,7 @@ class AppearanceTest extends TestCase
             ->assertJsonPath('chosen', ['contrast' => 'high', 'scheme' => 'shades'])
             ->assertJsonPath('values.text', 'normal');
         $this->actingAs($ann)->putJson('/settings/appearance', ['text' => 'largest', 'theme' => 'light'])->assertOk();
-        $this->assertSame(['theme' => 'light', 'contrast' => 'high', 'scheme' => 'shades', 'text' => 'largest', 'clock' => 'language'], Appearance::effective($ann->id));
+        $this->assertSame(['theme' => 'light', 'contrast' => 'high', 'scheme' => 'shades', 'text' => 'largest', 'clock' => 'language', 'units' => 'metric'], Appearance::effective($ann->id));
         // One row holds every look choice, and the theme is the one ThemeChoice reads.
         $this->assertSame(1, DB::table('node_choices')->where('user_id', $ann->id)->where('key', 'display')->count());
         $this->assertSame('light', ThemeChoice::for($ann->id));

@@ -65,6 +65,13 @@ const groups = computed(() => [
         ],
     },
     {
+        field: 'units', title: t('c_personal.apc_units_title'), value: look.units.value,
+        options: [
+            { value: 'metric', title: t('c_personal.apc_units_metric'), desc: t('c_personal.apc_units_metric_desc') },
+            { value: 'imperial', title: t('c_personal.apc_units_imperial'), desc: t('c_personal.apc_units_imperial_desc') },
+        ],
+    },
+    {
         field: 'screenClass', title: t('c_personal.apc_screen_title'), hint: t('c_personal.apc_screen_hint'), value: look.screenChoice.value,
         options: [
             { value: 'auto', title: t('c_personal.apc_screen_auto'), desc: t('c_personal.apc_screen_auto_desc', { now: t(`c_personal.apc_screen_${look.screenClass.value}`) }) },
@@ -97,12 +104,12 @@ function onKey(e, group, index) {
 
 async function makeBoxDefault() {
     notice.value = '';
-    const saved = await look.setBox({ theme: look.theme.value, contrast: look.contrast.value, scheme: look.scheme.value, textSize: look.textSize.value, clock: look.clock.value }, t);
+    const saved = await look.setBox({ theme: look.theme.value, contrast: look.contrast.value, scheme: look.scheme.value, textSize: look.textSize.value, clock: look.clock.value, units: look.units.value }, t);
     if (saved) notice.value = t('c_personal.apc_box_saved');
 }
 async function clearBoxDefault() {
     notice.value = '';
-    const saved = await look.setBox({ theme: null, contrast: null, scheme: null, textSize: null, clock: null }, t);
+    const saved = await look.setBox({ theme: null, contrast: null, scheme: null, textSize: null, clock: null, units: null }, t);
     if (saved) notice.value = t('c_personal.apc_box_cleared');
 }
 </script>

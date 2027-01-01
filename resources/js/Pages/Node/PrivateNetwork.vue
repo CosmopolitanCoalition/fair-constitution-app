@@ -18,6 +18,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { listText } from '@/lib/listText.js';
+import { distanceShown, isImperial } from '@/lib/units.js';
 
 const props = defineProps({
     can_manage: Boolean, ready: Boolean, role: { type: String, default: 'none' }, serving: Boolean, joins: Boolean, by_itself: Boolean, note: { type: String, default: null },
@@ -94,7 +95,8 @@ const wayLook = computed(() => {
     return s === 'on' ? ['check', 'ok'] : s === 'asked' || s === 'not_on_network' ? ['clock', 'info'] : ['alert-triangle', 'warn'];
 });
 const wayStates = ['on', 'asked', 'closed', 'name_taken', 'not_on_network', 'refused', 'full', 'no_answer', 'no_names', 'link_ended'];
-const doorAbout = d => [d.km !== null ? t('c_personal.pvn_door_km', { n: lf.number(Math.round(d.km)) }) : '', d.ms !== null ? t('c_personal.pvn_door_ms', { n: lf.number(d.ms) }) : ''].filter(Boolean).join(' · ');
+const awayText = km => (isImperial() ? t('c_personal.pvn_door_mi', { n: lf.number(distanceShown(km)) }) : t('c_personal.pvn_door_km', { n: lf.number(Math.round(km)) }));
+const doorAbout = d => [d.km !== null ? awayText(d.km) : '', d.ms !== null ? t('c_personal.pvn_door_ms', { n: lf.number(d.ms) }) : ''].filter(Boolean).join(' · ');
 const others = computed(() => state.value.offers.filter(o => !o.used));
 const place = computed(() => state.value.members.filter(m => m.can_serve));
 </script>
@@ -241,7 +243,7 @@ const place = computed(() => state.value.members.filter(m => m.can_serve));
             <template v-if="!entry.way && entry.needed && entry.near.length">
                 <h3>{{ t('c_personal.pvn_near_title') }}</h3>
                 <p>{{ t('c_personal.pvn_near_note') }}</p>
-                <ul class="pvn-list"><li v-for="n in entry.near" :key="n.id" data-near><span data-no-i18n dir="ltr">{{ n.name }}</span><span class="muted">{{ t('c_personal.pvn_door_km', { n: lf.number(Math.round(n.km)) }) }}</span></li></ul>
+                <ul class="pvn-list"><li v-for="n in entry.near" :key="n.id" data-near><span data-no-i18n dir="ltr">{{ n.name }}</span><span class="muted">{{ awayText(n.km) }}</span></li></ul>
                 <p><a href="/settings/sharing?part=links">{{ t('c_personal.pvn_to_links') }}</a></p>
             </template>
         </section>

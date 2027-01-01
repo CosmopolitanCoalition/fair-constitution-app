@@ -16,6 +16,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import MapEntryCard from '@/Components/Map/MapEntryCard.vue';
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote.js';
 import { nameZoomButtons } from '@/lib/mapWords.js';
+import { distanceShown, isImperial } from '@/lib/units.js';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { groupEntries, inLanes, KINDS, MAX_SHAPES, shapeZoom, viewUrl } from '@/lib/mapEntries.js';
 
@@ -164,7 +165,7 @@ watch(groups, draw);
 watch(chosen, () => { for (const g of groups.value) layers.get(g.key)?.setStyle(style(g)); });
 onBeforeUnmount(() => { gone = true; clearTimeout(timer); remoteOff?.(); map?.remove(); map = null; });
 
-const title = (g) => (g.place ? t('c_personal.mpl_area', { place: g.place.name }) : t('c_personal.mpl_square', { km: g.square.km }));
+const title = (g) => (g.place ? t('c_personal.mpl_area', { place: g.place.name }) : (isImperial() ? t('c_personal.mpl_square_mi', { n: distanceShown(g.square.km) }) : t('c_personal.mpl_square', { km: g.square.km })));
 </script>
 
 <template>

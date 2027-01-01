@@ -20,6 +20,7 @@ import PlaceSearch from '@/Components/Map/PlaceSearch.vue';
 import { csrfFetch } from '@/lib/csrf.js';
 import { bodyOf, draftOf, isGroup, stepReady, stepsOf } from '@/lib/mapChoice.js';
 import { squareBeside } from '@/lib/mapSquare.js';
+import { distanceShown, isImperial } from '@/lib/units.js';
 
 const props = defineProps({
     choice: { type: Object, required: true },
@@ -61,7 +62,7 @@ const now = computed(() => {
     if (c.held) return t('c_personal.mpc_now_held');
     if (c.legacy) return t('c_personal.mpc_now_legacy');
     if (c.level === 'area') return t('c_personal.mpc_now_area', { place: c.place?.name || '' });
-    if (c.level === 'square') return t('c_personal.mpc_now_square', { km: c.square?.km });
+    if (c.level === 'square') return isImperial() ? t('c_personal.mpc_now_square_mi', { n: distanceShown(c.square?.km) }) : t('c_personal.mpc_now_square', { km: c.square?.km });
     return t(c.level === 'counted' ? 'c_personal.mpc_now_counted' : 'c_personal.mpc_now_hidden');
 });
 const shown = computed(() => !props.choice.held && (props.choice.legacy || props.choice.level !== 'hidden'));
@@ -179,7 +180,7 @@ function tick(field, on) { draft.value.fields = on ? [...draft.value.fields, fie
                 <template v-else-if="type !== 'node' || draft.place">
                     <p class="frame-row-s">{{ t('c_personal.mpc_square_help') }}</p>
                     <MapShape :key="'square'" pick :label="t('c_personal.mpc_map_square')" :square="draft.square" :place="draft.square?.place || null" @square="askSquare" />
-                    <p v-if="draft.square" role="status" class="frame-row-s">{{ t('c_personal.mpc_square_now', { km: draft.square.km }) }}</p>
+                    <p v-if="draft.square" role="status" class="frame-row-s">{{ isImperial() ? t('c_personal.mpc_square_now_mi', { n: distanceShown(draft.square.km) }) : t('c_personal.mpc_square_now', { km: draft.square.km }) }}</p>
                     <div v-if="draft.square" class="map-choice-move" role="group" :aria-label="t('c_personal.mpc_move')">
                         <Btn v-for="w in ['north', 'south', 'west', 'east']" :key="w" size="sm" variant="secondary" :disabled="busy" @click="move(w)">{{ t('c_personal.mpc_move_' + w) }}</Btn>
                     </div>

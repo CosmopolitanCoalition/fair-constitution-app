@@ -17,13 +17,14 @@ import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { inLanes, MAX_SHAPES, shapeZoom } from '@/lib/mapEntries.js';
 import { boxesOnMap, statusKey, statusLook } from '@/lib/meshStatus.js';
 import { listText } from '@/lib/listText.js';
+import { distanceShown, isImperial } from '@/lib/units.js';
 
 const props = defineProps({ /** The view of the mesh page: here and nodes. */ state: { type: Object, required: true } });
 const { t } = useI18n();
 const el = ref(null);
 const boxes = computed(() => boxesOnMap(props.state));
 const noShape = reactive({});
-const title = (g) => (g.place ? t('c_personal.mpl_area', { place: g.place.name }) : t('c_personal.mpl_square', { km: g.square.km }));
+const title = (g) => (g.place ? t('c_personal.mpl_area', { place: g.place.name }) : (isImperial() ? t('c_personal.mpl_square_mi', { n: distanceShown(g.square.km) }) : t('c_personal.mpl_square', { km: g.square.km })));
 
 let L = null, map = null, remoteOff = null, gone = false, run = 0, fitted = false;
 const layers = new Map(); // group key => its shape on the map

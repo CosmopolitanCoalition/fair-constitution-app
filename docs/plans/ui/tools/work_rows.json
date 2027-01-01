@@ -4825,6 +4825,84 @@
      "why": "From the desk list pass after wave S (main 69d465c0e)."
     }
    ]
+  },
+  {
+   "date": "2027-01-01",
+   "basis": "The operator, 2027-01-01, while he set up a workout on Voyager: three additions to the list.",
+   "fleet_update": {
+    "id": "F33",
+    "add_lanes": [
+     "Outside music and the workout module (operator, 2027-01-01)."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-1122",
+     "fleet": "F33",
+     "lane": 6,
+     "kind": "build",
+     "status": "deferred",
+     "title": "Connect YouTube, YouTube Music and other outside music and media services",
+     "detail": "A person connects their own YouTube and YouTube Music, and any other outside service they use for music and media, then finds and plays their playlists in the one player of the app, on every screen and by voice. First step: read what each service allows an outside app to do (its interface, its terms, whether an account or a paid plan is needed), and report it before the build. It plays from the service. It does not download: on 2026-12-14 the operator closed W-0746 with the word that YouTube playlist downloading is not to be built. The sign-in is a credential the person owns, kept like the other connected accounts. Present code: app/Services/Music (library, playlists, play by room) and app/Services/Integrations/ConnectionList.php.",
+     "done_when": "A person connects one YouTube account on a box, sees their playlists on the Music page, and plays one in the player with pause, next and the volume of the box. The list of the other services says for each what is possible.",
+     "need": {
+      "desk_can": "Read the rules of each service, report them, then build the connection and the player source."
+     },
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "chat-2027-01-01",
+       "title": "Hook up YouTube, YouTube Music and other outside surfaces for music and media. Not now."
+      }
+     ],
+     "evidence": [],
+     "why": "The operator asked for it in chat on 2027-01-01."
+    },
+    {
+     "id": "W-1123",
+     "fleet": "F33",
+     "lane": 6,
+     "kind": "build",
+     "status": "deferred",
+     "title": "A playlist linked to a workout routine starts with the workout",
+     "detail": "A program, or one day of it, names a playlist. When the workout starts, the playlist starts in the one player on the screen or in the room of the workout. To settle in the build: the music goes lower for a spoken change or the end of a rest, pauses when the workout pauses, and stops or plays on when the workout ends. It works first with the playlists of the own library (app/Services/Music/Playlists.php) and then with the outside services of W-1122. Present code: app/Services/Workouts/WorkoutPrograms.php and WorkoutLive.php.",
+     "done_when": "A day of a program has a playlist; starting that day on a box starts the playlist with no other press, and the rest sound is heard over it.",
+     "need": {
+      "desk_can": "Build it for the own library first, then for the outside services of W-1122."
+     },
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "chat-2027-01-01",
+       "title": "Link certain playlists to a workout routine so they start automatically."
+      }
+     ],
+     "evidence": [],
+     "why": "The operator asked for it in chat on 2027-01-01."
+    },
+    {
+     "id": "W-1124",
+     "fleet": "F33",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "Safety notice before the first use of the workout module, and of other parts that can lead to injury or damage",
+     "detail": "Before the first use of the workout module a person reads a short notice in plain words and acknowledges it: this is not a medical device; it is not health advice; it is offered without warranty; the person takes the risk of the exercise. The notice also says how to lower the risk and where to go: a doctor or other qualified person before starting, a qualified trainer for the form of an exercise, and when to stop and get help. The acknowledgement is kept with its date and the version of the text, and is asked again only when the text changes. The notice stays readable from the workouts page. It covers every way to start: the page, a television, a phone and the voice. Make it one shared part, so that other modules that can lead to injury or damage use it too, and list those modules. It must not stop a workout that runs. The wording is a draft until the operator, and a lawyer if he wants one, has read it.",
+     "done_when": "A new person cannot start a workout on a screen or by voice before the notice is acknowledged; the record holds the date and the text version; the notice names where to get help and education; a second start does not ask again.",
+     "need": {
+      "desk_can": "Write the draft text, build the shared notice and its record, and list the other modules that need it."
+     },
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "chat-2027-01-01",
+       "title": "People must know it is no medical device and no health advice, without warranty, and acknowledge the risks at first use; tell them where to lower the risk and get proper education."
+      }
+     ],
+     "evidence": [],
+     "why": "The operator asked for it in chat on 2027-01-01."
+    }
+   ]
   }
  ]
 }

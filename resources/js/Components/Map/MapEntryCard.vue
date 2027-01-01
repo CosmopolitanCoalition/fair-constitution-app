@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { languageName } from '@/lib/messageLanguage';
 import { listText } from '@/lib/listText.js';
+import { distanceShown, isImperial } from '@/lib/units.js';
 
 const props = defineProps({
     entry: { type: Object, default: null },
@@ -17,7 +18,7 @@ const { t, locale } = useI18n();
 const kinds = computed(() => [props.entry?.kind].flat().filter(Boolean).map((k) => t('c_personal.mpc_kind_' + k)));
 const where = computed(() => (props.entry?.place
     ? t('c_personal.mpc_see_area', { place: props.entry.place.name })
-    : t('c_personal.mpc_see_square', { km: props.entry?.square?.km })));
+    : (isImperial() ? t('c_personal.mpc_see_square_mi', { n: distanceShown(props.entry?.square?.km) }) : t('c_personal.mpc_see_square', { km: props.entry?.square?.km }))));
 </script>
 
 <template>
