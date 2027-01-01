@@ -172,11 +172,37 @@ export function speaksCues(stored, deviceMode) {
     return deviceMode !== 'phone';
 }
 
-/** The sets of one exercise already done in this workout. */
-export function setsOf(live) {
-    const name = live?.current?.name;
-    if (!name) return [];
-    return (live.session?.sets || []).filter(s => s.name === name);
+/**
+ * The exercises of the workout in their order, each with the sets done and its place: 'done', 'now' or 'next'.
+ * A free workout has no plan: its exercises are those of the sets done, in the order of the first set.
+ */
+export function sessionList(live) {
+    const sets = live?.session?.sets || [], plan = live?.plan || [];
+    const same = (e, s) => (e.exercise_id && s.exercise_id ? e.exercise_id === s.exercise_id : e.name === s.name);
+    if (!plan.length) {
+        const out = [];
+        for (const s of sets) {
+            const row = out.find(r => same(r, s));
+            if (row) row.done.push(s); else out.push({ exercise_id: s.exercise_id, name: s.name, sets: null, last: null, done: [s] });
+        }
+        return out.map(r => ({ ...r, place: live?.current && same(live.current, r) ? 'now' : 'done' }));
+    }
+    const index = live.index || 0, rounds = live.rounds || 1;
+    return plan.map((e, i) => ({
+        ...e, done: sets.filter(s => same(e, s)),
+        place: live.plan_done || index > (rounds - 1) * plan.length + i ? 'done' : index % plan.length === i ? 'now' : 'next',
+    }));
+}
+
+/** Sets with the same numbers, one after the other, as one line: [{ n, set }]. */
+export function groupSets(sets) {
+    const out = [];
+    for (const set of sets || []) {
+        const last = out[out.length - 1];
+        if (last && ['reps', 'weight_kg', 'seconds'].every(k => (last.set[k] ?? null) === (set[k] ?? null))) last.n++;
+        else out.push({ n: 1, set });
+    }
+    return out;
 }
 
 /**

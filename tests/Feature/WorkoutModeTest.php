@@ -9,6 +9,8 @@ use App\Services\Assistant\VoiceCommands;
 use App\Services\Notifications\NotificationSettings;
 use App\Services\Notifications\WebPushService;
 use App\Services\Timers\Timers;
+use App\Services\Workouts\ExerciseCatalogue;
+use App\Services\Workouts\ExerciseMuscles;
 use App\Services\Workouts\SpokenWorkout;
 use App\Services\Workouts\WorkoutLive;
 use App\Services\Workouts\WorkoutSessions;
@@ -415,6 +417,60 @@ class WorkoutModeTest extends TestCase
         $this->assertNotNull($row->paused_at);
         // Other typed words are not taken by the workout.
         $this->assertNull($typed->typed($a->id, 'what is done today'));
+    }
+
+    public function test_the_screen_remembers_the_last_time_and_starts_the_next_set_from_it(): void
+    {
+        $a = $this->person('a');
+        $this->actingAs($a)->getJson('/workspace/workouts/state')->assertOk();
+        $p = $this->actingAs($a)->postJson('/workspace/workouts/programs', ['name' => 'Arms', 'days' => [['name' => 'Day', 'exercises' => [
+            ['exercise_id' => $this->entry('dumbbell-curl'), 'sets' => 3, 'reps' => 12, 'rest_seconds' => 0],
+            ['exercise_id' => $this->entry('calf-raise'), 'sets' => 1, 'reps' => 15, 'rest_seconds' => 0],
+        ]]]])->assertCreated()->json('program');
+        $day = [$p['id'], $p['days'][0]['id']];
+
+        // The first time: no record, no weight, and the muscles and the words of the library.
+        $live = $this->begin($a, $day);
+        $this->assertNull($live['current']['last']);
+        $this->assertSame(['reps' => 12, 'weight_kg' => null], $live['current']['fill']);
+        $this->assertSame(['dumbbell-curl', ['biceps'], ['forearms']], [$live['current']['slug'], $live['current']['muscles']['main'], $live['current']['muscles']['help']]);
+        $this->assertNotSame('', $live['current']['how']);
+
+        // The weight of the first set is the start of the second. A "done" with no numbers records it.
+        $live = $this->step($a, 'done', ['reps' => 12, 'weight_kg' => 10])->assertOk()->json('live');
+        $this->assertEquals(['reps' => 12, 'weight_kg' => 10], $live['current']['fill']);
+        $this->step($a, 'done')->assertOk();
+        // An empty weight of the screen records no weight.
+        $live = $this->step($a, 'done', ['reps' => 9, 'weight_kg' => null])->assertOk()->json('live');
+        $this->assertEquals([10, 10, null], array_column($live['session']['sets'], 'weight_kg'));
+        $this->step($a, 'end')->assertOk();
+
+        // The next time: every set of the last time is shown, and the same set gives the numbers.
+        $live = $this->begin($a, $day);
+        $this->assertEquals([[12, 10], [12, 10], [9, null]], array_map(fn ($s) => [$s['reps'], $s['weight_kg']], $live['plan'][0]['last']['sets']));
+        $this->assertEquals(10, $live['plan'][0]['last']['best_kg']);
+        $this->assertNull($live['plan'][1]['last'], 'The calf raise was never done.');
+        $this->assertEquals(10, $live['current']['fill']['weight_kg']);
+
+        // Another person sees none of it.
+        $b = $this->person('b');
+        $this->actingAs($b)->getJson('/workspace/workouts/state')->assertOk();
+        $free = $this->actingAs($b)->postJson('/workspace/workouts/live/start', ['name' => 'Mine'])->assertCreated()->json('live');
+        $this->assertNull($free['current']);
+        $this->assertNull($this->step($b, 'done', ['name' => 'Dumbbell curl', 'reps' => 5])->assertOk()->json('live.current.last'));
+    }
+
+    public function test_every_exercise_of_the_library_has_its_muscles_on_the_map(): void
+    {
+        foreach (ExerciseCatalogue::all() as $e) {
+            $m = ExerciseMuscles::of($e['slug']);
+            $this->assertNotSame([], $m['main'], $e['slug']);
+            $this->assertSame([], array_diff([...$m['main'], ...$m['help']], ExerciseMuscles::AREAS), $e['slug']);
+            $this->assertSame([], array_intersect($m['main'], $m['help']), $e['slug']);
+        }
+        // An exercise a person added has only their words: the first muscle is the main one.
+        $this->assertSame(['main' => ['triceps'], 'help' => ['chest', 'delt-rear']], ExerciseMuscles::of(null, 'Triceps, chest, rear shoulders'));
+        $this->assertSame(['main' => [], 'help' => []], ExerciseMuscles::of(null, 'willpower'));
     }
 
     public function test_progress_after_three_workouts_lists_and_charts_weight_and_reps_by_date(): void

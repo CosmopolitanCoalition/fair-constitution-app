@@ -32,10 +32,13 @@ import Icon from '@/Components/Ui/Icon.vue';
 import WeightInput from '@/Components/Ui/WeightInput.vue';
 import { isImperial, weightShown } from '@/lib/units.js';
 import Field from '@/Components/Ui/Field.vue';
+import MuscleMap from '@/Components/Workouts/MuscleMap.vue';
+import ExerciseMotion from '@/Components/Workouts/ExerciseMotion.vue';
+import { motionOf } from '@/lib/exerciseMotion.js';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft } from '@/lib/timerClock.js';
-import { CUES_KEY, cueFor, keyStep, lastSeconds, phaseOf, restLeft, rowTarget, setsOf, speaksCues, viewOf } from '@/lib/workoutMode.js';
+import { CUES_KEY, cueFor, groupSets, keyStep, lastSeconds, phaseOf, restLeft, rowTarget, sessionList, speaksCues, viewOf } from '@/lib/workoutMode.js';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { useDeviceMode } from '@/lib/deviceMode.js';
 import { pageShows } from '@/lib/timersOnPage.js';
@@ -83,9 +86,13 @@ function sayChange() {
     seen = view;
     if (cue && cuesOn.value) speak(t(`c_me_workouts.${cue.key}`, cue.values), { url: SPEAK_URL, lang: locale.value });
 }
-const doneSets = computed(() => setsOf(live.value));
+/* The list of the workout: done, now, and coming up, with what was done the last time. */
+const list = computed(() => sessionList(live.value));
+const setsToday = computed(() => live.value?.session.sets.length ?? 0);
+const showsMuscles = computed(() => !!(live.value?.current?.muscles?.main.length || live.value?.current?.muscles?.help.length));
+const pictures = computed(() => !!live.value?.current && !live.value.plan_done && (showsMuscles.value || !!motionOf(live.value.current.slug)));
 const { isPhone } = useDeviceMode();
-const onPhone = computed(() => isPhone.value && !!live.value); // the short head of a phone during a workout
+const shortHead = computed(() => (isPhone.value || deviceMode.value === 'tv') && !!live.value); // a phone and a TV keep their first screen for the workout
 const freeWorkout = computed(() => !!live.value && !live.value.plan.length);
 let tick = null, lastRev = -1;
 
@@ -108,7 +115,7 @@ function take(next) {
     if (next.rev !== lastRev) {
         lastRev = next.rev;
         const c = next.current || {};
-        form.value = { reps: c.reps ?? '', weight_kg: c.weight_kg ?? '', name: freeWorkout.value ? (c.name || form.value.name) : '' };
+        form.value = { reps: c.fill?.reps ?? c.reps ?? '', weight_kg: c.fill?.weight_kg ?? c.weight_kg ?? '', name: freeWorkout.value ? (c.name || form.value.name) : '' };
         editing.value = false;
     }
 }
@@ -178,8 +185,13 @@ function focusMain() {
     const b = mainBtn();
     if (!b?.focus) return;
     b.focus({ preventScroll: true });
-    b.closest?.('.wm-stage')?.scrollIntoView?.({ block: 'start' });
-    if (b.getBoundingClientRect?.().bottom > (globalThis.innerHeight ?? Infinity)) b.scrollIntoView({ block: 'nearest' });
+    const card = b.closest?.('.wm-stage');
+    if (!card?.getBoundingClientRect || !globalThis.scrollBy) return;
+    // The card goes to its own margin under the top. The page keeps more room there, for a head that a TV moves away.
+    globalThis.scrollBy(0, card.getBoundingClientRect().top - (parseFloat(getComputedStyle(card).scrollMarginTop) || 0));
+    const bar = [...document.querySelectorAll('.shell-menu')].map(m => m.getBoundingClientRect()).find(r => r.width > r.height && r.top > innerHeight / 2);
+    const hidden = b.getBoundingClientRect().bottom + 8 - (bar ? bar.top : innerHeight);
+    if (hidden > 0) globalThis.scrollBy(0, hidden);
 }
 
 /* The remote keys of a display. They act before the focus keys of the TV menus. */
@@ -256,14 +268,17 @@ const target = c => {
 };
 /* What the person will record with "Set done": the typed numbers, else the plan. */
 const willRecord = computed(() => target({ reps: num(form.value.reps), weight_kg: num(form.value.weight_kg), seconds: live.value?.current?.seconds ?? null }));
-const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }) : '', s.weight_kg !== null ? kgText(s.weight_kg) : '',
-    s.seconds !== null ? t('c_personal.wkt_seconds_n', { n: s.seconds }) : ''].filter(Boolean).join(' · ');
+/* Sets in words: equal sets one after the other are one part, for example "3 × 12 reps · 25 lb". */
+const setsText = sets => groupSets(sets).map(g => (g.n > 1 ? `${g.n} × ` : '') + (target(g.set) || t('c_me_workouts.set_recorded'))).join(', ');
+const dayText = date => new Date(String(date).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' });
+const lastText = last => (last ? t('c_me_workouts.last_time', { date: dayText(last.date), what: setsText(last.sets) }) : '');
+const PLACE = { done: 'check', now: 'play', next: 'clock' };
 </script>
 
 <template>
     <MePage page="workspace-workout-mode" compact>
-        <template v-if="!onPhone" #intro>{{ t('c_me_workouts.mode_intro') }}</template>
-        <template v-if="!onPhone" #actions>
+        <template v-if="!shortHead" #intro>{{ t('c_me_workouts.mode_intro') }}</template>
+        <template v-if="!shortHead" #actions>
             <a href="/workspace/workouts" class="btn btn--ghost btn--sm"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
         </template>
 
@@ -285,7 +300,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
         </section>
 
         <!-- The live workout -->
-        <template v-if="live">
+        <div v-if="live" class="wm-live">
             <!-- The one clock of the page. It stands in the top corner beside the exercise, stays there while the
                  page moves, and stays after the end of the rest until the next set is done. -->
             <div v-if="clock" class="wm-clock-line">
@@ -297,7 +312,7 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
             </div>
             <p class="sr-only" role="status">{{ clock?.kind === 'over' ? clock.title : '' }}</p>
             <section class="frame-card wm-stage" :class="{ 'wm-beside': clock }" aria-live="polite" aria-labelledby="wm-now">
-                <p class="wm-line">{{ live.session.day_name }}<template v-if="live.session.program_name"> · {{ live.session.program_name }}</template></p>
+                <p class="wm-line wm-day">{{ live.session.day_name }}<template v-if="live.session.program_name"> · {{ live.session.program_name }}</template></p>
                 <p v-if="live.paused" class="frame-chip frame-chip--warn wm-state" role="status"><Icon name="clock" />{{ t('c_personal.wkt_paused') }}</p>
 
                 <p v-if="live.rounds > 1 && !live.plan_done" class="wm-line wm-round">{{ t('c_me_workouts.round_of', { n: live.round, of: live.rounds }) }}</p>
@@ -308,9 +323,10 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                 </template>
                 <template v-else-if="live.current">
                     <h2 id="wm-now" class="wm-name">{{ live.current.name }}</h2>
-                    <p class="wm-set">{{ live.current.sets ? t('c_personal.wkt_set_of', { n: live.set, of: live.current.sets }) : t('c_personal.wkt_set_n', { n: live.set }) }}</p>
-                    <p v-if="target(live.current)" class="wm-line">{{ target(live.current) }}</p>
-                    <p v-if="live.current.note" class="wm-note">{{ live.current.note }}</p>
+                    <p class="wm-set">{{ live.current.sets ? t('c_personal.wkt_set_of', { n: live.set, of: live.current.sets }) : t('c_personal.wkt_set_n', { n: live.set }) }}<span v-if="target(live.current)" class="wm-set-of"> · {{ target(live.current) }}</span></p>
+                    <p v-if="live.current.last" class="wm-line wm-last">{{ lastText(live.current.last) }}<template v-if="live.current.last.best_kg !== null"> · {{ t('c_me_workouts.best', { weight: kgText(live.current.last.best_kg) }) }}</template></p>
+                    <p v-else class="wm-note wm-last">{{ t('c_me_workouts.first_time') }}</p>
+                    <p v-if="live.current.note" class="wm-note wm-tip">{{ live.current.note }}</p>
                 </template>
                 <template v-else>
                     <h2 id="wm-now" class="wm-name">{{ t('c_me_workouts.free_title') }}</h2>
@@ -332,6 +348,13 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     <p v-if="mainAct.step === 'start'" class="wm-note">{{ t('c_me_workouts.timed_hint') }}</p>
                 </template>
 
+                <!-- How the exercise goes, and the muscles it works. -->
+                <div v-if="pictures" class="wm-pics" aria-live="off">
+                    <ExerciseMotion :slug="live.current.slug" :name="live.current.name" />
+                    <MuscleMap v-if="showsMuscles" :muscles="live.current.muscles" />
+                </div>
+                <p v-if="live.current?.how && !live.plan_done" class="wm-note">{{ live.current.how }}</p>
+
                 <!-- The reps and weight of this set, behind one button so the screen keeps one action. -->
                 <div v-if="canChange && !live.plan_done && !live.paused && !live.timed" class="wm-change">
                     <Btn v-if="!editing" variant="ghost" class="wm-btn" @click="editing = true"><Icon name="sliders" />{{ t('c_me_workouts.change_set') }}</Btn>
@@ -352,23 +375,26 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     <Btn v-if="!live.paused" variant="secondary" class="wm-btn" :disabled="busy" @click="step('pause')"><Icon name="clock" />{{ t('c_personal.wkt_pause') }}</Btn>
                     <Btn v-if="!live.plan_done" variant="secondary" class="wm-btn" :disabled="busy" @click="step('end')"><Icon name="flag" />{{ t('c_personal.wkt_end') }}</Btn>
                 </div>
-                <p v-if="live.next_name && !live.plan_done" class="wm-line">{{ t('c_personal.wkt_next_up', { name: live.next_name }) }}</p>
+                <p v-if="live.next_name && !live.plan_done" class="wm-line wm-then">{{ t('c_personal.wkt_next_up', { name: live.next_name }) }}</p>
                 <CheckboxField v-model="cuesOn">{{ t('c_me_workouts.speak_cues') }}</CheckboxField>
                 <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }} {{ t('c_me_workouts.keys_row_hint') }}</p>
             </section>
 
-            <section v-if="doneSets.length" class="frame-card" aria-labelledby="wm-sets">
-                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="check" size="sm" /></span><h2 id="wm-sets">{{ t('c_personal.wkt_sets_done') }}</h2></div>
+            <section v-if="list.length" class="frame-card wm-list" aria-labelledby="wm-list">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="wm-list">{{ t('c_me_workouts.list_title') }}</h2><span class="wm-count">{{ t('c_me_workouts.sets_today', { n: setsToday }) }}</span></div>
                 <ol class="frame-list">
-                    <li v-for="s in doneSets" :key="s.id" class="frame-row">
-                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.wkt_set_n', { n: s.set_number }) }}</span><span v-if="setLine(s)" class="frame-row-s">{{ setLine(s) }}</span></span>
-                        <span class="frame-row-end"><span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me_workouts.set_recorded') }}</span></span>
+                    <li v-for="(e, i) in list" :key="i" class="wm-item" :data-place="e.place" :aria-current="e.place === 'now' ? 'step' : undefined">
+                        <p class="wm-item-name"><Icon :name="PLACE[e.place]" size="sm" /><span>{{ e.name }}</span><span class="sr-only">{{ t(`c_me_workouts.place_${e.place}`) }}</span></p>
+                        <p v-if="e.done.length" class="wm-item-done">{{ setsText(e.done) }}</p>
+                        <p v-if="e.place === 'next' && e.sets && !e.done.length" class="wm-item-plan">{{ setsText(Array(e.sets * live.rounds).fill({ reps: e.reps, weight_kg: e.weight_kg, seconds: e.seconds })) }}</p>
+                        <p v-else-if="e.place !== 'done' && e.sets && e.done.length < e.sets * live.rounds" class="wm-item-plan">{{ t('c_me_workouts.plan_sets', { n: e.sets * live.rounds - e.done.length }) }}</p>
+                        <p v-if="e.last && e.place === 'next'" class="wm-item-plan wm-item-last">{{ lastText(e.last) }}</p>
                     </li>
                 </ol>
             </section>
 
-            <a v-if="onPhone" href="/workspace/workouts" class="btn btn--ghost wm-to-list"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
-        </template>
+            <a v-if="shortHead" href="/workspace/workouts" class="btn btn--ghost wm-to-list"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
+        </div>
 
         <!-- No workout runs: start one. One choice a screen: a program, then its day. -->
         <section v-else-if="loaded && st.ready && !blocked" class="frame-card" aria-labelledby="wm-start">
@@ -416,15 +442,31 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 .wm-name { margin: 0; font-size: var(--text-5xl); line-height: 1.1; overflow-wrap: anywhere; }
 .wm-set { margin: 0; font-size: var(--text-4xl); font-weight: 700; }
 .wm-state { font-size: var(--text-xl); padding: var(--space-1) var(--space-4); }
-/* The clock takes no height on a wide screen: it lies on the free corner of the card, which keeps room for it. */
-.wm-clock-line { --wm-clock-w: 15rem; position: sticky; inset-block-start: var(--wm-top); z-index: 20; block-size: 0; margin-block-end: calc(-1 * var(--space-4)); display: flex; justify-content: flex-end; pointer-events: none; }
-.wm-clock { inline-size: var(--wm-clock-w); block-size: max-content; margin: var(--space-4); display: grid; gap: var(--space-1); justify-items: center; text-align: center; padding: var(--space-3) var(--space-4);
+/* A wide screen has the exercise on one side, and the clock over the list of the workout on the other. */
+.wm-live { --wm-pic: 15rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--wm-side, 19rem); grid-template-rows: auto 1fr; gap: var(--space-4); align-items: start; }
+.wm-stage { grid-column: 1; grid-row: 1 / span 2; }
+.wm-clock-line { grid-column: 2; grid-row: 1; position: sticky; inset-block-start: var(--wm-top); z-index: 20; }
+.wm-list { grid-column: 2; grid-row: 2; }
+.wm-to-list { grid-column: 1 / -1; }
+.wm-last { font-weight: 600; }
+.wm-set-of { font-weight: 400; }
+.wm-pics { inline-size: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); align-items: start; justify-items: center; }
+.wm-pics > :deep(figure) { inline-size: 100%; }
+.wm-count { margin-inline-start: auto; color: var(--gov-fg-muted); }
+.wm-item { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-3); padding: var(--space-1) var(--space-3); border-inline-start: 4px solid var(--gov-border-strong); margin-block-end: var(--space-2); }
+.wm-item p { margin: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.wm-item .wm-item-name { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+.wm-item .wm-item-last { flex-basis: 100%; font-size: var(--text-sm); }
+.wm-item-plan { color: var(--gov-fg-muted); }
+.wm-item[data-place="now"] .wm-item-name { flex-basis: 100%; font-size: var(--text-lg); }
+.wm-item[data-place="now"] { border-color: var(--status-danger); background: color-mix(in oklch, var(--status-danger) 14%, transparent); }
+.wm-item[data-place="done"] { border-color: var(--status-success); }
+.wm-clock { margin: 3px; display: grid; gap: var(--space-1); justify-items: center; text-align: center; padding: var(--space-3) var(--space-4);
     border: 3px solid var(--gov-bg); border-radius: var(--radius-xl); background: var(--status-danger); color: var(--gov-bg); box-shadow: 0 0 0 3px var(--status-danger); }
 .wm-clock.wm-work { background: var(--status-success); box-shadow: 0 0 0 3px var(--status-success); }
 .wm-clock p { margin: 0; overflow-wrap: anywhere; }
 .wm-clock-kind { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: 700; }
 .wm-clock-then { font-size: var(--text-lg); font-weight: 600; }
-.wm-beside { padding-inline-end: 18rem; }
 .wm-round { font-weight: 700; }
 .wm-clock .wm-clock-left { font-size: var(--text-6xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 /* The one main action: wide, tall, the first thing a thumb or a remote reaches. */
@@ -450,20 +492,32 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 [data-device="phone"] .wm-stage { gap: var(--space-2); padding-block: var(--space-3); }
 /* On a narrow screen the clock is one bar over the exercise, and it stays at the top while the page moves. */
 @media (max-width: 64rem) {
-  .wm-clock-line { block-size: auto; margin-block-end: 0; }
-  .wm-clock { inline-size: 100%; margin: 3px; grid-template-columns: 1fr auto; align-items: center; justify-items: start; text-align: start; padding-block: var(--space-2); }
-  .wm-clock-then { grid-column: 1; }
-  .wm-clock .wm-clock-left { grid-column: 2; grid-row: 1 / span 2; }
-  .wm-beside { padding-inline-end: var(--space-4); }
-  .wm-stage.wm-beside { scroll-margin-block-start: calc(var(--wm-top) + 8rem); } /* room for the bar of the clock */
+  .wm-live { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .wm-live > * { grid-column: 1; grid-row: auto; }
+  .wm-clock { grid-template-columns: 1fr auto; align-items: center; justify-items: start; text-align: start; padding-block: var(--space-2); }
+  .wm-clock-then { display: none; } /* the name stands under the bar */
+  .wm-clock .wm-clock-left { grid-column: 2; }
+  .wm-stage.wm-beside { scroll-margin-block-start: calc(var(--wm-top) + 6.5rem); } /* room for the bar of the clock */
 }
 [data-device="phone"] .wm-line { font-size: var(--text-lg); }
 [data-device="phone"] .wm-state { font-size: var(--text-lg); }
 .wm-to-list { justify-self: center; }
 [data-screen="tv"] .wm-name { font-size: var(--text-5xl); }
 @media (min-width: 64.01rem) {
-  [data-screen="tv"] .wm-clock-line { --wm-clock-w: 20rem; }
-  [data-screen="tv"] .wm-beside { padding-inline-end: 23rem; }
-  [data-screen="tv"] .wm-clock .wm-clock-left { font-size: calc(var(--text-6xl) * 1.6); }
+  /* A wide screen shows the exercise, its pictures and the main button together. The words and the other steps follow. */
+  .wm-live { --wm-pic: min(15rem, 29vh); }
+  .wm-stage { gap: var(--space-3); padding-block: var(--space-4); }
+  .wm-stage > * { order: 3; }
+  .wm-stage > .wm-line, .wm-stage > .wm-name, .wm-stage > .wm-set, .wm-stage > .wm-state, .wm-stage > .wm-last, .wm-stage > .wm-tip { order: 1; }
+  .wm-stage > .wm-pics { order: 2; grid-template-columns: 2fr 3fr; gap: var(--space-2) var(--space-4); }
+  .wm-stage > .wm-then { order: 3; }
+  .wm-stage > .wm-day { order: 4; }
+  .wm-name { font-size: var(--text-4xl); }
+  .wm-set { font-size: var(--text-3xl); }
+  .wm-last { font-size: var(--text-lg); }
+  .btn.wm-main { min-block-size: calc(var(--frame-target, 2.75rem) * 1.5); }
+  [data-screen="tv"] .wm-live { --wm-side: 24rem; }
+  [data-screen="tv"] .wm-name { font-size: var(--text-4xl); }
+  [data-screen="tv"] .wm-clock .wm-clock-left { font-size: calc(var(--text-6xl) * 1.3); }
 }
 </style>

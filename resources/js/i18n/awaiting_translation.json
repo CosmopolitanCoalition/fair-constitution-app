@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -61,7 +61,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -176,7 +210,7 @@
       ]
     },
     "am": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -235,7 +269,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -350,7 +418,7 @@
       ]
     },
     "ar": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -409,7 +477,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -524,7 +626,7 @@
       ]
     },
     "az": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -583,7 +685,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -698,7 +834,7 @@
       ]
     },
     "bg": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -757,7 +893,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -872,7 +1042,7 @@
       ]
     },
     "bn": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -931,7 +1101,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1046,7 +1250,7 @@
       ]
     },
     "bs": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1105,7 +1309,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1220,7 +1458,7 @@
       ]
     },
     "ca": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1279,7 +1517,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1394,7 +1666,7 @@
       ]
     },
     "cs": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1453,7 +1725,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1568,7 +1874,7 @@
       ]
     },
     "cy": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1627,7 +1933,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1742,7 +2082,7 @@
       ]
     },
     "da": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1801,7 +2141,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1916,7 +2290,7 @@
       ]
     },
     "de": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1975,7 +2349,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2090,7 +2498,7 @@
       ]
     },
     "el": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2149,7 +2557,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2264,7 +2706,7 @@
       ]
     },
     "es": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2323,7 +2765,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2438,7 +2914,7 @@
       ]
     },
     "et": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2497,7 +2973,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2612,7 +3122,7 @@
       ]
     },
     "eu": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2671,7 +3181,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2786,7 +3330,7 @@
       ]
     },
     "fa": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2845,7 +3389,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2960,7 +3538,7 @@
       ]
     },
     "fi": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3019,7 +3597,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3134,7 +3746,7 @@
       ]
     },
     "fil": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3193,7 +3805,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3308,7 +3954,7 @@
       ]
     },
     "fr": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3367,7 +4013,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3482,7 +4162,7 @@
       ]
     },
     "ga": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3541,7 +4221,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3656,7 +4370,7 @@
       ]
     },
     "gl": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3715,7 +4429,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3830,7 +4578,7 @@
       ]
     },
     "gu": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3889,7 +4637,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4004,7 +4786,7 @@
       ]
     },
     "he": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4063,7 +4845,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4178,7 +4994,7 @@
       ]
     },
     "hi": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4237,7 +5053,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4352,7 +5202,7 @@
       ]
     },
     "hr": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4411,7 +5261,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4526,7 +5410,7 @@
       ]
     },
     "hu": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4585,7 +5469,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4700,7 +5618,7 @@
       ]
     },
     "hy": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4759,7 +5677,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4874,7 +5826,7 @@
       ]
     },
     "id": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4933,7 +5885,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5048,7 +6034,7 @@
       ]
     },
     "is": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5107,7 +6093,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5222,7 +6242,7 @@
       ]
     },
     "it": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5281,7 +6301,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5396,7 +6450,7 @@
       ]
     },
     "ja": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5455,7 +6509,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5570,7 +6658,7 @@
       ]
     },
     "jv": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5629,7 +6717,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5744,7 +6866,7 @@
       ]
     },
     "ka": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5803,7 +6925,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5918,7 +7074,7 @@
       ]
     },
     "kk": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5977,7 +7133,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6092,7 +7282,7 @@
       ]
     },
     "km": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6151,7 +7341,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6266,7 +7490,7 @@
       ]
     },
     "kn": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6325,7 +7549,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6440,7 +7698,7 @@
       ]
     },
     "ko": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6499,7 +7757,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6614,7 +7906,7 @@
       ]
     },
     "lo": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6673,7 +7965,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6788,7 +8114,7 @@
       ]
     },
     "lt": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6847,7 +8173,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6962,7 +8322,7 @@
       ]
     },
     "lv": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7021,7 +8381,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7136,7 +8530,7 @@
       ]
     },
     "mk": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7195,7 +8589,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7310,7 +8738,7 @@
       ]
     },
     "ml": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7369,7 +8797,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7484,7 +8946,7 @@
       ]
     },
     "mn": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7543,7 +9005,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7658,7 +9154,7 @@
       ]
     },
     "mr": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7717,7 +9213,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7832,7 +9362,7 @@
       ]
     },
     "ms": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7891,7 +9421,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8006,7 +9570,7 @@
       ]
     },
     "mt": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8065,7 +9629,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8180,7 +9778,7 @@
       ]
     },
     "my": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8239,7 +9837,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8354,7 +9986,7 @@
       ]
     },
     "ne": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8413,7 +10045,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8528,7 +10194,7 @@
       ]
     },
     "nl": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8587,7 +10253,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8702,7 +10402,7 @@
       ]
     },
     "no": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8761,7 +10461,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8876,7 +10610,7 @@
       ]
     },
     "pl": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8935,7 +10669,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9050,7 +10818,7 @@
       ]
     },
     "ps": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9109,7 +10877,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9224,7 +11026,7 @@
       ]
     },
     "pt": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9283,7 +11085,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9398,7 +11234,7 @@
       ]
     },
     "ro": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9457,7 +11293,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9572,7 +11442,7 @@
       ]
     },
     "ru": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9631,7 +11501,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9746,7 +11650,7 @@
       ]
     },
     "si": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9805,7 +11709,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9920,7 +11858,7 @@
       ]
     },
     "sk": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9979,7 +11917,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10094,7 +12066,7 @@
       ]
     },
     "sl": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10153,7 +12125,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10268,7 +12274,7 @@
       ]
     },
     "so": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10327,7 +12333,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10442,7 +12482,7 @@
       ]
     },
     "sq": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10501,7 +12541,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10616,7 +12690,7 @@
       ]
     },
     "sr": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10675,7 +12749,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10790,7 +12898,7 @@
       ]
     },
     "su": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10849,7 +12957,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10964,7 +13106,7 @@
       ]
     },
     "sv": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11023,7 +13165,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11138,7 +13314,7 @@
       ]
     },
     "sw": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11197,7 +13373,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11312,7 +13522,7 @@
       ]
     },
     "ta": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11371,7 +13581,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11486,7 +13730,7 @@
       ]
     },
     "te": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11545,7 +13789,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11660,7 +13938,7 @@
       ]
     },
     "th": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11719,7 +13997,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11834,7 +14146,7 @@
       ]
     },
     "tr": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11893,7 +14205,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12008,7 +14354,7 @@
       ]
     },
     "uk": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12067,7 +14413,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12182,7 +14562,7 @@
       ]
     },
     "ur": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12241,7 +14621,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12356,7 +14770,7 @@
       ]
     },
     "uz": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12415,7 +14829,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12530,7 +14978,7 @@
       ]
     },
     "vi": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12589,7 +15037,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12704,7 +15186,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12763,7 +15245,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12878,7 +15394,7 @@
       ]
     },
     "zu": {
-      "texts": 153,
+      "texts": 187,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12937,7 +15453,41 @@
           "sc_wifi"
         ],
         "c_me_workouts.json": [
-          "rest_over"
+          "best",
+          "first_time",
+          "last_time",
+          "list_title",
+          "motion_of",
+          "muscle_abductors",
+          "muscle_abs",
+          "muscle_adductors",
+          "muscle_biceps",
+          "muscle_calves",
+          "muscle_chest",
+          "muscle_delt_front",
+          "muscle_delt_rear",
+          "muscle_delt_side",
+          "muscle_forearms",
+          "muscle_glutes",
+          "muscle_hamstrings",
+          "muscle_hipflex",
+          "muscle_lats",
+          "muscle_lowerback",
+          "muscle_midback",
+          "muscle_obliques",
+          "muscle_quads",
+          "muscle_rotator",
+          "muscle_serratus",
+          "muscle_traps",
+          "muscle_triceps",
+          "muscles_help",
+          "muscles_main",
+          "place_done",
+          "place_next",
+          "place_now",
+          "plan_sets",
+          "rest_over",
+          "sets_today"
         ],
         "c_personal.json": [
           "apc_clock_iso",

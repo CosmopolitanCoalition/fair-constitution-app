@@ -57,15 +57,15 @@ test('on a phone the resting microphone state is the mark alone; an open microph
     assert.match(chip, /<span class="vlp-line" :title="line">\{\{ line \}\}<\/span>/);
 });
 
-test('a workout on a phone opens with the countdown: the head is short and the rest comes before the exercise', async () => {
+test('a workout on a phone and a TV opens with the countdown: the head is short and the rest comes before the exercise', async () => {
     const page = await read('resources/js/Pages/Personal/WorkoutMode.vue');
-    assert.match(page, /<template v-if="!onPhone" #intro>/);
-    assert.match(page, /<template v-if="!onPhone" #actions>/);
-    assert.match(page, /const onPhone = computed\(\(\) => isPhone\.value && !!live\.value\)/);
+    assert.match(page, /<template v-if="!shortHead" #intro>/);
+    assert.match(page, /<template v-if="!shortHead" #actions>/);
+    assert.match(page, /const shortHead = computed\(\(\) => \(isPhone\.value \|\| deviceMode\.value === 'tv'\) && !!live\.value\)/);
     const stage = page.slice(page.indexOf('<!-- The live workout -->'));
     assert.ok(stage.indexOf('class="wm-clock-line"') < stage.indexOf('class="wm-name"'));
     assert.ok(stage.indexOf('class="wm-main"') < stage.indexOf('data-wm-row'));
     // The link to the workouts page is still on the page, under the workout.
-    assert.ok(stage.indexOf('v-if="onPhone" href="/workspace/workouts"') > stage.indexOf('data-wm-row'));
+    assert.ok(stage.indexOf('v-if="shortHead" href="/workspace/workouts"') > stage.indexOf('data-wm-row'));
     assert.match(page, /pageShows\(\[id\]\)/);
 });

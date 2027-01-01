@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { CUES_KEY, KEY_STEPS, STEPS, chartPoints, cueFor, keyStep, lastSeconds, phaseOf, programsAfterChange, restLeft, rowTarget, setsOf, speaksCues, videoLink, viewOf } from '../../resources/js/lib/workoutMode.js';
+import { CUES_KEY, KEY_STEPS, STEPS, chartPoints, cueFor, keyStep, lastSeconds, phaseOf, programsAfterChange, restLeft, rowTarget, sessionList, groupSets, speaksCues, videoLink, viewOf } from '../../resources/js/lib/workoutMode.js';
 
 test('the remote keys send the workout steps', () => {
     assert.equal(keyStep({ key: 'Enter' }), 'done');
@@ -132,12 +132,6 @@ test('the rest counts down from the node end time, with the clock difference', (
     assert.equal(restLeft({ ends_at: ends, paused: false }, at + 500000), 0);
     assert.equal(restLeft({ ends_at: null, seconds_left: 45, paused: true }, at), 45);
     assert.equal(restLeft(null, at), 0);
-});
-
-test('the sets done of the current exercise are picked from the session', () => {
-    const live = { current: { name: 'Squat' }, session: { sets: [{ name: 'Squat' }, { name: 'Row' }, { name: 'Squat' }] } };
-    assert.equal(setsOf(live).length, 2);
-    assert.deepEqual(setsOf(null), []);
 });
 
 test('the chart points stay inside the box and skip empty values', () => {
@@ -267,4 +261,18 @@ test('workout mode shows the work count down and the round, starts a timed step 
     assert.match(editor, /<Field :label="t\('c_me_workouts\.day_rounds'\)" :hint="t\('c_me_workouts\.day_rounds_hint'\)">/);
     assert.match(editor, /v-model="d\.rounds" type="number" min="1" max="20"/);
     assert.match(editor, /rounds: num\(d\.rounds\) \?\? 1/);
+});
+
+test('the list of the workout: done, now and coming up, with the sets of each exercise', () => {
+    const plan = [{ exercise_id: 'a', name: 'Fly', sets: 2 }, { exercise_id: 'b', name: 'Curl', sets: 3 }, { exercise_id: null, name: 'Mine', sets: 1 }];
+    const sets = [{ exercise_id: 'a', name: 'Fly', reps: 12, weight_kg: null }, { exercise_id: 'a', name: 'Fly', reps: 12, weight_kg: null }, { exercise_id: 'b', name: 'Curl', reps: 12, weight_kg: 10 }];
+    const live = { plan, index: 1, rounds: 1, session: { sets } };
+    assert.deepEqual(sessionList(live).map(e => [e.place, e.done.length]), [['done', 2], ['now', 1], ['next', 0]]);
+    assert.deepEqual(sessionList({ ...live, index: 3, plan_done: true }).map(e => e.place), ['done', 'done', 'done']);
+    // With rounds, an exercise is done after its last round.
+    assert.deepEqual(sessionList({ ...live, index: 1, rounds: 2 }).map(e => e.place), ['next', 'now', 'next']);
+    assert.deepEqual(sessionList({ ...live, index: 4, rounds: 2 }).map(e => e.place), ['done', 'now', 'next']);
+    // A free workout lists what was done.
+    assert.deepEqual(sessionList({ plan: [], current: { exercise_id: 'b', name: 'Curl' }, session: { sets } }).map(e => [e.name, e.place, e.done.length]), [['Fly', 'done', 2], ['Curl', 'now', 1]]);
+    assert.deepEqual(groupSets(sets).map(g => g.n), [2, 1]);
 });

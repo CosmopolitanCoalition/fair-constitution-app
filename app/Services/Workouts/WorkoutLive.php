@@ -65,6 +65,7 @@ class WorkoutLive
 
     public function __construct(
         private readonly WorkoutSessions $sessions,
+        private readonly WorkoutBaseline $baseline,
         private readonly ExerciseLibrary $library,
         private readonly Timers $timers,
         private readonly ChangeFeed $feed,
@@ -132,6 +133,15 @@ class WorkoutLive
         $index = (int) $row->live_index;
         $steps = count($plan) * $rounds;
         $current = $this->current($row, $plan, $session['sets'], $rounds);
+        // What the person did the last time on each exercise, and the numbers the next set starts from.
+        $last = $this->baseline->of($userId, (string) $row->id, $plan !== [] ? $plan : array_filter([$current]));
+        foreach ($plan as $i => $entry) {
+            $plan[$i]['last'] = $last[$i];
+        }
+        if ($current !== null) {
+            $was = $last[$plan !== [] ? $index % count($plan) : 0];
+            $current += ['last' => $was, 'fill' => WorkoutBaseline::fill($current, $session['sets'], $was)];
+        }
 
         return [
             'session' => $session,
@@ -276,9 +286,15 @@ class WorkoutLive
             $exerciseId = (string) $found->id;
         }
         $data = ['exercise_id' => $exerciseId, 'name' => $name];
+        // A spoken "done" names no numbers: it records the ones the screen shows for this set.
+        $fill = $current === null || $typed !== '' ? [] : WorkoutBaseline::fill($current, $session['sets'] ?? [], $this->baseline->of($userId, (string) $row->id, [$current])[0]);
         foreach (['reps', 'weight_kg', 'seconds'] as $field) {
             $given = $input[$field] ?? null;
-            $data[$field] = $given !== null && $given !== '' ? $given : ($current[$field] ?? null);
+            $data[$field] = $given !== null && $given !== '' ? $given : ($fill[$field] ?? $current[$field] ?? null);
+        }
+        // A screen that sends the weight as empty shows "no weight", so none is recorded.
+        if (array_key_exists('weight_kg', $input) && ($input['weight_kg'] === null || $input['weight_kg'] === '')) {
+            $data['weight_kg'] = null;
         }
         // The next place: the next set of this exercise, or the first set of the next one.
         if ($plan !== []) {
@@ -617,8 +633,11 @@ class WorkoutLive
             return [];
         }
 
-        return DB::table('workout_day_exercises')->where('day_id', $row->day_id)->orderBy('position')
-            ->limit(WorkoutPrograms::MAX_EXERCISES_PER_DAY)->get()->map(fn ($e) => [
+        $rows = DB::table('workout_day_exercises')->where('day_id', $row->day_id)->orderBy('position')
+            ->limit(WorkoutPrograms::MAX_EXERCISES_PER_DAY)->get();
+        $entries = $this->entries($rows->pluck('exercise_id')->all());
+
+        return $rows->map(fn ($e) => self::guide($entries[(string) $e->exercise_id] ?? null) + [
                 'exercise_id' => $e->exercise_id !== null ? (string) $e->exercise_id : null,
                 'name' => ExerciseCatalogue::shown((string) $e->exercise_name),
                 'sets' => max(1, (int) $e->sets),
@@ -628,6 +647,32 @@ class WorkoutLive
                 'rest_seconds' => $e->rest_seconds !== null ? (int) $e->rest_seconds : null,
                 'note' => (string) $e->note,
             ])->values()->all();
+    }
+
+    /**
+     * The library rows of these exercises. The plan already names them, so a removed one is read too.
+     *
+     * @param  list<string|null>  $ids
+     * @return array<string, object>
+     */
+    private function entries(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter($ids)));
+
+        return $ids === [] ? [] : DB::table('workout_exercises')->whereIn('id', $ids)->get(['id', 'user_id', 'slug', 'muscles', 'description'])->keyBy('id')->all();
+    }
+
+    /**
+     * How the exercise is done and the muscles it works, for the map and the moving figure.
+     *
+     * @return array{slug: ?string, how: string, muscles: array{main: list<string>, help: list<string>}}
+     */
+    private static function guide(?object $e): array
+    {
+        $how = (string) ($e->description ?? '');
+
+        return ['slug' => $e?->slug, 'how' => $e !== null && $e->user_id === null && $how !== '' ? (string) __($how) : $how,
+            'muscles' => ExerciseMuscles::of($e?->slug, (string) ($e->muscles ?? ''))];
     }
 
     /**
@@ -645,7 +690,7 @@ class WorkoutLive
         }
         $last = $sets === [] ? null : $sets[count($sets) - 1];
 
-        return $last === null ? null : [
+        return $last === null ? null : self::guide($this->entries([$last['exercise_id']])[(string) $last['exercise_id']] ?? null) + [
             'exercise_id' => $last['exercise_id'], 'name' => $last['name'], 'sets' => null,
             'reps' => $last['reps'], 'weight_kg' => $last['weight_kg'], 'seconds' => $last['seconds'], 'rest_seconds' => null, 'note' => '',
         ];
