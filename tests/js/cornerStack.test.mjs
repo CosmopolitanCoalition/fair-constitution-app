@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { roomOf, TIMER_STRIP, VOICE_CHIP } from '../../resources/js/composables/useCornerStack.js';
-import { pageShows, shownByPage, stripTimers } from '../../resources/js/lib/timersOnPage.js';
+import { PAGE_BEEPS, pageShows, ringTimers, shownByPage, stripTimers } from '../../resources/js/lib/timersOnPage.js';
 import { micView } from '../../resources/js/lib/voiceLoopState.js';
 
 const read = f => readFile(new URL('../../' + f, import.meta.url), 'utf8');
@@ -21,17 +21,23 @@ test('the timer the page shows large is left out of the strip, and every other t
     const rest = { id: 'r1' }, tea = { id: 't1' };
     pageShows(['r1']);
     assert.deepEqual(stripTimers([rest, tea]), [tea]);
+    assert.deepEqual(ringTimers([rest, tea]), [tea], 'its end does not cover the page that shows it');
     pageShows([null]); // no rest runs
     assert.deepEqual(shownByPage.value, []);
     assert.deepEqual(stripTimers([rest, tea]), [rest, tea]);
+    assert.deepEqual(ringTimers([rest, tea]), [rest, tea], 'on every other page it rings');
 });
 
 test('the strip stands above the microphone line and the page keeps room for both', async () => {
     const strip = await read('resources/js/Components/Timers/TimerStrip.vue');
     assert.match(strip, new RegExp(`\\.tmr-strip \\{[^}]*bottom: calc\\([^;]*var\\(${VOICE_CHIP}, 0rem\\)`));
     assert.match(strip, /useCornerStack\(strip, TIMER_STRIP\)/);
-    // The ring is not filtered: a rest that ends rings on every page, the workout page too.
-    assert.match(strip, /const ringing = computed\(\(\) => all\.value\.filter\(/);
+    // A rest that ends rings on every page but the workout page, which shows the end itself and makes a few sounds.
+    assert.match(strip, /const ringing = computed\(\(\) => ringTimers\(ended\.value\)\)/);
+    assert.match(strip, /if \(quiet && !loud && pageBeeps\.n < PAGE_BEEPS\) \{ pageBeeps\.n \+= 1; beep\(\); \}/);
+    assert.ok(PAGE_BEEPS >= 1 && PAGE_BEEPS <= 5);
+    // The count down stands out: the red of the theme, filled, with the colour of the page as ink.
+    assert.match(strip, /\.tmr-chip \{[^}]*background: var\(--status-danger, CanvasText\); color: var\(--gov-bg, Canvas\)/);
     const css = await read('resources/css/cga/frame.css');
     const rules = css.match(/\.main-content \{ padding-block-end:[^}]*\}/g);
     assert.equal(rules.length, 2);
@@ -57,7 +63,7 @@ test('a workout on a phone opens with the countdown: the head is short and the r
     assert.match(page, /<template v-if="!onPhone" #actions>/);
     assert.match(page, /const onPhone = computed\(\(\) => isPhone\.value && !!live\.value\)/);
     const stage = page.slice(page.indexOf('<!-- The live workout -->'));
-    assert.ok(stage.indexOf('class="wm-rest"') < stage.indexOf('class="wm-name"'));
+    assert.ok(stage.indexOf('class="wm-clock-line"') < stage.indexOf('class="wm-name"'));
     assert.ok(stage.indexOf('class="wm-main"') < stage.indexOf('data-wm-row'));
     // The link to the workouts page is still on the page, under the workout.
     assert.ok(stage.indexOf('v-if="onPhone" href="/workspace/workouts"') > stage.indexOf('data-wm-row'));

@@ -10,17 +10,18 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { trapFocus } from '@/lib/focusTrap.js'; // lane F29-W3: Tab stays in the open layer
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
-import { stripTimers } from '@/lib/timersOnPage.js';
+import { PAGE_BEEPS, ringTimers, stripTimers } from '@/lib/timersOnPage.js';
 import { TIMER_STRIP, useCornerStack } from '@/composables/useCornerStack.js';
 import { clockOffset, formatLeft, isRinging, nextRead, secondsLeft } from '@/lib/timerClock.js';
 
 const { t } = useI18n();
 const mine = ref([]), room = ref([]), offset = ref(0), now = ref(Date.now()), silenced = ref([]);
-let readTimer = null, tickTimer = null, beepTimer = null, gone = false, busy = false, refused = false, audio = null;
+let readTimer = null, tickTimer = null, beepTimer = null, gone = false, busy = false, refused = false, audio = null, pageBeeps = { id: null, n: 0 };
 
 const onTimersPage = () => typeof window !== 'undefined' && window.location.pathname.startsWith('/workspace/timers');
 const all = computed(() => [...mine.value.map(x => ({ ...x, own: true })), ...room.value.map(x => ({ ...x, own: false }))]);
-const ringing = computed(() => all.value.filter(x => isRinging(x, now.value, offset.value) && (x.own || !silenced.value.includes(x.id))));
+const ended = computed(() => all.value.filter(x => isRinging(x, now.value, offset.value) && (x.own || !silenced.value.includes(x.id))));
+const ringing = computed(() => ringTimers(ended.value)); // a page that shows a timer itself also shows its end
 const counting = computed(() => stripTimers(all.value.filter(x => !isRinging(x, now.value, offset.value))));
 const strip = ref(null);
 useCornerStack(strip, TIMER_STRIP); // the strip stands above the microphone line, never on it
@@ -81,6 +82,11 @@ function tick() {
     const loud = ringing.value.length > 0;
     if (loud && !beepTimer) { beep(); beepTimer = setInterval(beep, 2000); }
     if (!loud && beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+    // The end of a timer that the page shows: a few sounds, one a second, and no ring.
+    const quiet = ended.value.find(x => !ringing.value.includes(x));
+    if (!quiet) pageBeeps = { id: null, n: 0 };
+    else if (pageBeeps.id !== quiet.id) pageBeeps = { id: quiet.id, n: 0 };
+    if (quiet && !loud && pageBeeps.n < PAGE_BEEPS) { pageBeeps.n += 1; beep(); }
 }
 
 async function act(x, body) {
@@ -137,9 +143,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .tmr-strip { position: fixed; inset-inline-start: calc(var(--shell-rail-w, 0rem) + 0.75rem); bottom: calc(var(--frame-foot-h, 0rem) + 0.75rem + var(--voice-chip-h, 0rem)); z-index: 900; display: grid; gap: 0.35rem; }
 .tmr-chip { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem;
-    border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); text-decoration: none; font-size: 1rem; }
+    border: 2px solid var(--gov-bg, Canvas); background: var(--status-danger, CanvasText); color: var(--gov-bg, Canvas); text-decoration: none; font-size: 1.15rem; font-weight: 600; box-shadow: 0 0 0 2px var(--status-danger, CanvasText); } /* stands out from every page */
 .tmr-chip:focus-visible { outline: 3px solid var(--gov-focus, Highlight); outline-offset: 1px; }
-.tmr-chip-left { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; }
+.tmr-chip-left { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.6rem; }
 .tmr-paused { border-style: dashed; opacity: 0.85; }
 .tmr-ring { position: fixed; inset: 0; z-index: 960; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 2rem; text-align: center;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 0.75rem solid var(--gov-primary, Highlight); }

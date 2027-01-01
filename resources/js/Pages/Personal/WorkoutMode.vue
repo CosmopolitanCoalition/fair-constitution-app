@@ -55,10 +55,18 @@ const editing = ref(false); // the reps and weight fields are open
 const live = computed(() => st.value.live);
 const canChange = computed(() => st.value.can_change !== false);
 const rest = computed(() => (live.value ? restLeft(live.value.rest, now.value, offset.value) : 0));
-const resting = computed(() => !!live.value?.rest && !live.value.work && (live.value.rest.paused || rest.value > 0));
 /* Workout routines: the phase of the step, the work count down, and the spoken change. */
 const phase = computed(() => phaseOf(live.value, now.value, offset.value));
 const work = computed(() => (live.value?.work ? restLeft(live.value.work, now.value, offset.value) : 0));
+/* The clock of the page: the work time, the rest, or the rest that is over and waits for the next set. */
+const clock = computed(() => {
+    const l = live.value;
+    if (!l || l.plan_done) return null;
+    if (l.work) return { kind: 'work', icon: 'play', title: t('c_me_workouts.work'), label: t('c_me_workouts.work_label'), left: work.value };
+    if (!l.rest) return null;
+    const over = !l.rest.paused && rest.value === 0 && !l.timed; // a timed step starts by itself, so its rest is never left over
+    return { kind: over ? 'over' : 'rest', icon: over ? 'bell' : 'clock', title: over ? t('c_me_workouts.rest_over') : t('c_personal.wkt_rest'), label: t('c_personal.wkt_rest_label'), left: rest.value };
+});
 const cuesChoice = ref(null);
 const cuesOn = computed({
     get: () => speaksCues(cuesChoice.value, deviceMode.value),
@@ -123,7 +131,7 @@ const step = s => quiet(async () => {
     notice.value = j.said || '';
     if (s === 'end') await load();
     await nextTick();
-    mainBtn()?.focus();
+    focusMain();
 });
 
 /* Starting: a program, then a day. A free workout needs only a name. */
@@ -144,9 +152,9 @@ const start = body => quiet(async () => {
     program.value = null;
     take(j.live);
     await nextTick();
-    mainBtn()?.focus();
+    focusMain();
 });
-const resumeBlocked = () => { take(blocked.value); blocked.value = null; nextTick(() => mainBtn()?.focus()); };
+const resumeBlocked = () => { take(blocked.value); blocked.value = null; nextTick(() => focusMain()); };
 const endBlocked = () => quiet(async () => {
     const r = await csrfFetch('/workspace/workouts/live/act', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify({ act: 'end' }) }, t);
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_personal.wkt_failed'));
@@ -164,6 +172,15 @@ const mainAct = computed(() => {
     return { step: 'done', icon: 'check', label: t('c_personal.wkt_set_done') };
 });
 const mainBtn = () => doneBtn.value?.$el ?? doneBtn.value;
+/* The main button takes the focus and the page shows the card from its top, so the name of the exercise,
+   the set, the clock and the button are in view together. Only a button under the edge moves the page more. */
+function focusMain() {
+    const b = mainBtn();
+    if (!b?.focus) return;
+    b.focus({ preventScroll: true });
+    b.closest?.('.wm-stage')?.scrollIntoView?.({ block: 'start' });
+    if (b.getBoundingClientRect?.().bottom > (globalThis.innerHeight ?? Infinity)) b.scrollIntoView({ block: 'nearest' });
+}
 
 /* The remote keys of a display. They act before the focus keys of the TV menus. */
 function onKey(e) {
@@ -192,7 +209,7 @@ function onKey(e) {
     step(s);
 }
 
-/* The page shows the rest large, so the strip of small count downs leaves that timer out. */
+/* The page shows the rest and its end, so the small count downs and the ring over the screen leave that timer out. */
 watch(() => live.value?.rest?.timer_id ?? null, id => pageShows([id]), { immediate: true });
 onBeforeUnmount(() => pageShows());
 
@@ -217,7 +234,7 @@ function everySecond() {
 const onSeen = () => { if (document.visibilityState === 'visible') load().catch(() => {}); };
 onMounted(() => {
     try { cuesChoice.value = window.localStorage.getItem(CUES_KEY); } catch { /* no stored choice */ }
-    quiet(load).then(() => nextTick(() => mainBtn()?.focus()));
+    quiet(load).then(() => nextTick(() => focusMain()));
     tick = setInterval(everySecond, 250);
     window.addEventListener('keydown', onKey, true);
     document.addEventListener('visibilitychange', onSeen);
@@ -269,22 +286,21 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 
         <!-- The live workout -->
         <template v-if="live">
-            <section class="frame-card wm-stage" aria-live="polite" aria-labelledby="wm-now">
+            <!-- The one clock of the page. It stands in the top corner beside the exercise, stays there while the
+                 page moves, and stays after the end of the rest until the next set is done. -->
+            <div v-if="clock" class="wm-clock-line">
+                <div class="wm-clock" :class="{ 'wm-work': clock.kind === 'work' }" :data-clock="clock.kind" role="timer" :aria-label="clock.label">
+                    <p class="wm-clock-kind"><Icon :name="clock.icon" />{{ clock.title }}</p>
+                    <p class="wm-clock-left">{{ formatLeft(clock.left) }}</p>
+                    <p v-if="clock.kind !== 'work' && live.current" class="wm-clock-then">{{ t('c_personal.wkt_then', { name: live.current.name }) }}</p>
+                </div>
+            </div>
+            <p class="sr-only" role="status">{{ clock?.kind === 'over' ? clock.title : '' }}</p>
+            <section class="frame-card wm-stage" :class="{ 'wm-beside': clock }" aria-live="polite" aria-labelledby="wm-now">
                 <p class="wm-line">{{ live.session.day_name }}<template v-if="live.session.program_name"> · {{ live.session.program_name }}</template></p>
                 <p v-if="live.paused" class="frame-chip frame-chip--warn wm-state" role="status"><Icon name="clock" />{{ t('c_personal.wkt_paused') }}</p>
 
                 <p v-if="live.rounds > 1 && !live.plan_done" class="wm-line wm-round">{{ t('c_me_workouts.round_of', { n: live.round, of: live.rounds }) }}</p>
-
-                <div v-if="live.work" class="wm-rest wm-work" role="timer" :aria-label="t('c_me_workouts.work_label')">
-                    <p class="frame-chip frame-chip--ok wm-state"><Icon name="play" />{{ t('c_me_workouts.work') }}</p>
-                    <p class="wm-rest-left">{{ formatLeft(work) }}</p>
-                </div>
-
-                <div v-if="resting" class="wm-rest" role="timer" :aria-label="t('c_personal.wkt_rest_label')">
-                    <p class="frame-chip frame-chip--info wm-state"><Icon name="clock" />{{ t('c_personal.wkt_rest') }}</p>
-                    <p class="wm-rest-left">{{ formatLeft(rest) }}</p>
-                    <p v-if="live.current" class="wm-line">{{ t('c_personal.wkt_then', { name: live.current.name }) }}</p>
-                </div>
 
                 <template v-if="live.plan_done">
                     <h2 id="wm-now" class="wm-name">{{ t('c_personal.wkt_all_done') }}</h2>
@@ -392,16 +408,25 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 <style scoped>
 /* Read at arm's length and across a room: the type grows with the screen, from tokens only. */
 .wm-msg { justify-self: start; font-size: var(--text-lg); }
-.wm-stage { display: grid; gap: var(--space-4); justify-items: center; text-align: center; padding-block: var(--space-6); }
+.wm-stage, .wm-clock-line { --wm-top: calc(var(--frame-head-h, 0rem) + var(--space-3)); }
+[data-screen="tv"] .wm-stage, [data-screen="tv"] .wm-clock-line { --wm-top: var(--space-4); } /* the head of a TV moves away with the page */
+.wm-stage { scroll-margin-block-start: var(--wm-top); display: grid; gap: var(--space-4); justify-items: center; text-align: center; padding-block: var(--space-6); }
 .wm-line { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .wm-note { margin: 0; font-size: var(--text-lg); color: var(--gov-fg-muted); overflow-wrap: anywhere; }
 .wm-name { margin: 0; font-size: var(--text-5xl); line-height: 1.1; overflow-wrap: anywhere; }
 .wm-set { margin: 0; font-size: var(--text-4xl); font-weight: 700; }
 .wm-state { font-size: var(--text-xl); padding: var(--space-1) var(--space-4); }
-.wm-rest { display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-4) var(--space-6); border: var(--space-1) solid var(--status-info); border-radius: var(--radius-xl); }
-.wm-work { border-color: var(--status-success); }
+/* The clock takes no height on a wide screen: it lies on the free corner of the card, which keeps room for it. */
+.wm-clock-line { --wm-clock-w: 15rem; position: sticky; inset-block-start: var(--wm-top); z-index: 20; block-size: 0; margin-block-end: calc(-1 * var(--space-4)); display: flex; justify-content: flex-end; pointer-events: none; }
+.wm-clock { inline-size: var(--wm-clock-w); block-size: max-content; margin: var(--space-4); display: grid; gap: var(--space-1); justify-items: center; text-align: center; padding: var(--space-3) var(--space-4);
+    border: 3px solid var(--gov-bg); border-radius: var(--radius-xl); background: var(--status-danger); color: var(--gov-bg); box-shadow: 0 0 0 3px var(--status-danger); }
+.wm-clock.wm-work { background: var(--status-success); box-shadow: 0 0 0 3px var(--status-success); }
+.wm-clock p { margin: 0; overflow-wrap: anywhere; }
+.wm-clock-kind { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: 700; }
+.wm-clock-then { font-size: var(--text-lg); font-weight: 600; }
+.wm-beside { padding-inline-end: 18rem; }
 .wm-round { font-weight: 700; }
-.wm-rest-left { margin: 0; font-size: var(--text-6xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.wm-clock .wm-clock-left { font-size: var(--text-6xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 /* The one main action: wide, tall, the first thing a thumb or a remote reaches. */
 .btn.wm-main { inline-size: min(100%, 36rem); min-block-size: calc(var(--frame-target, 2.75rem) * 2); font-size: var(--text-3xl); justify-content: center; gap: var(--space-3); }
 .btn.wm-btn { min-block-size: calc(var(--frame-target, 2.75rem) * 1.3); font-size: var(--text-xl); gap: var(--space-2); }
@@ -423,10 +448,22 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
 }
 /* A phone held at arm's length: tight gaps, so the countdown and the main button fit the first screen. */
 [data-device="phone"] .wm-stage { gap: var(--space-2); padding-block: var(--space-3); }
-[data-device="phone"] .wm-rest { gap: 0; inline-size: 100%; padding: var(--space-2) var(--space-4) var(--space-3); }
+/* On a narrow screen the clock is one bar over the exercise, and it stays at the top while the page moves. */
+@media (max-width: 64rem) {
+  .wm-clock-line { block-size: auto; margin-block-end: 0; }
+  .wm-clock { inline-size: 100%; margin: 3px; grid-template-columns: 1fr auto; align-items: center; justify-items: start; text-align: start; padding-block: var(--space-2); }
+  .wm-clock-then { grid-column: 1; }
+  .wm-clock .wm-clock-left { grid-column: 2; grid-row: 1 / span 2; }
+  .wm-beside { padding-inline-end: var(--space-4); }
+  .wm-stage.wm-beside { scroll-margin-block-start: calc(var(--wm-top) + 8rem); } /* room for the bar of the clock */
+}
 [data-device="phone"] .wm-line { font-size: var(--text-lg); }
 [data-device="phone"] .wm-state { font-size: var(--text-lg); }
 .wm-to-list { justify-self: center; }
-[data-screen="tv"] .wm-name { font-size: var(--text-6xl); }
-[data-screen="tv"] .wm-rest-left { font-size: calc(var(--text-6xl) * 1.6); }
+[data-screen="tv"] .wm-name { font-size: var(--text-5xl); }
+@media (min-width: 64.01rem) {
+  [data-screen="tv"] .wm-clock-line { --wm-clock-w: 20rem; }
+  [data-screen="tv"] .wm-beside { padding-inline-end: 23rem; }
+  [data-screen="tv"] .wm-clock .wm-clock-left { font-size: calc(var(--text-6xl) * 1.6); }
+}
 </style>

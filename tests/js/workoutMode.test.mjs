@@ -242,9 +242,9 @@ test('workout mode shows the work count down and the round, starts a timed step 
     const page = await readFile(new URL('../../resources/js/Pages/Personal/WorkoutMode.vue', import.meta.url), 'utf8');
     const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_me_workouts.json', import.meta.url), 'utf8'));
     // The work count down: the same large figures as the rest, counted from the node's end time.
-    assert.match(page, /<div v-if="live\.work" class="wm-rest wm-work" role="timer" :aria-label="t\('c_me_workouts\.work_label'\)">/);
+    assert.match(page, /if \(l\.work\) return \{ kind: 'work', [^}]*label: t\('c_me_workouts\.work_label'\), left: work\.value \};/);
     assert.match(page, /const work = computed\(\(\) => \(live\.value\?\.work \? restLeft\(live\.value\.work, now\.value, offset\.value\) : 0\)\);/);
-    assert.match(page, /<p class="wm-rest-left">\{\{ formatLeft\(work\) \}\}<\/p>/);
+    assert.match(page, /<p class="wm-clock-left">\{\{ formatLeft\(clock\.left\) \}\}<\/p>/);
     assert.match(page, /v-if="live\.rounds > 1 && !live\.plan_done"[^>]*>\{\{ t\('c_me_workouts\.round_of', \{ n: live\.round, of: live\.rounds \}\) \}\}/);
     // The one main action: start a timed step that waits; during the work it ends the step early.
     assert.match(page, /return \{ step: 'start', icon: 'play', label: t\('c_me_workouts\.start_step'/);

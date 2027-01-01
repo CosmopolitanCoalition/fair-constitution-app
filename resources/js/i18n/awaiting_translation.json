@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -59,6 +59,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -173,7 +176,7 @@
       ]
     },
     "am": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -230,6 +233,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -344,7 +350,7 @@
       ]
     },
     "ar": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -401,6 +407,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -515,7 +524,7 @@
       ]
     },
     "az": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -572,6 +581,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -686,7 +698,7 @@
       ]
     },
     "bg": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -743,6 +755,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -857,7 +872,7 @@
       ]
     },
     "bn": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -914,6 +929,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1028,7 +1046,7 @@
       ]
     },
     "bs": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1085,6 +1103,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1199,7 +1220,7 @@
       ]
     },
     "ca": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1256,6 +1277,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1370,7 +1394,7 @@
       ]
     },
     "cs": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1427,6 +1451,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1541,7 +1568,7 @@
       ]
     },
     "cy": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1598,6 +1625,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1712,7 +1742,7 @@
       ]
     },
     "da": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1769,6 +1799,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1883,7 +1916,7 @@
       ]
     },
     "de": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1940,6 +1973,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2054,7 +2090,7 @@
       ]
     },
     "el": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2111,6 +2147,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2225,7 +2264,7 @@
       ]
     },
     "es": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2282,6 +2321,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2396,7 +2438,7 @@
       ]
     },
     "et": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2453,6 +2495,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2567,7 +2612,7 @@
       ]
     },
     "eu": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2624,6 +2669,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2738,7 +2786,7 @@
       ]
     },
     "fa": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2795,6 +2843,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2909,7 +2960,7 @@
       ]
     },
     "fi": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2966,6 +3017,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3080,7 +3134,7 @@
       ]
     },
     "fil": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3137,6 +3191,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3251,7 +3308,7 @@
       ]
     },
     "fr": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3308,6 +3365,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3422,7 +3482,7 @@
       ]
     },
     "ga": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3479,6 +3539,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3593,7 +3656,7 @@
       ]
     },
     "gl": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3650,6 +3713,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3764,7 +3830,7 @@
       ]
     },
     "gu": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3821,6 +3887,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3935,7 +4004,7 @@
       ]
     },
     "he": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3992,6 +4061,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4106,7 +4178,7 @@
       ]
     },
     "hi": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4163,6 +4235,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4277,7 +4352,7 @@
       ]
     },
     "hr": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4334,6 +4409,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4448,7 +4526,7 @@
       ]
     },
     "hu": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4505,6 +4583,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4619,7 +4700,7 @@
       ]
     },
     "hy": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4676,6 +4757,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4790,7 +4874,7 @@
       ]
     },
     "id": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4847,6 +4931,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4961,7 +5048,7 @@
       ]
     },
     "is": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5018,6 +5105,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5132,7 +5222,7 @@
       ]
     },
     "it": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5189,6 +5279,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5303,7 +5396,7 @@
       ]
     },
     "ja": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5360,6 +5453,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5474,7 +5570,7 @@
       ]
     },
     "jv": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5531,6 +5627,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5645,7 +5744,7 @@
       ]
     },
     "ka": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5702,6 +5801,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5816,7 +5918,7 @@
       ]
     },
     "kk": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5873,6 +5975,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5987,7 +6092,7 @@
       ]
     },
     "km": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6044,6 +6149,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6158,7 +6266,7 @@
       ]
     },
     "kn": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6215,6 +6323,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6329,7 +6440,7 @@
       ]
     },
     "ko": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6386,6 +6497,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6500,7 +6614,7 @@
       ]
     },
     "lo": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6557,6 +6671,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6671,7 +6788,7 @@
       ]
     },
     "lt": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6728,6 +6845,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6842,7 +6962,7 @@
       ]
     },
     "lv": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6899,6 +7019,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7013,7 +7136,7 @@
       ]
     },
     "mk": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7070,6 +7193,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7184,7 +7310,7 @@
       ]
     },
     "ml": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7241,6 +7367,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7355,7 +7484,7 @@
       ]
     },
     "mn": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7412,6 +7541,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7526,7 +7658,7 @@
       ]
     },
     "mr": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7583,6 +7715,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7697,7 +7832,7 @@
       ]
     },
     "ms": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7754,6 +7889,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7868,7 +8006,7 @@
       ]
     },
     "mt": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7925,6 +8063,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8039,7 +8180,7 @@
       ]
     },
     "my": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8096,6 +8237,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8210,7 +8354,7 @@
       ]
     },
     "ne": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8267,6 +8411,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8381,7 +8528,7 @@
       ]
     },
     "nl": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8438,6 +8585,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8552,7 +8702,7 @@
       ]
     },
     "no": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8609,6 +8759,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8723,7 +8876,7 @@
       ]
     },
     "pl": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8780,6 +8933,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8894,7 +9050,7 @@
       ]
     },
     "ps": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8951,6 +9107,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9065,7 +9224,7 @@
       ]
     },
     "pt": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9122,6 +9281,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9236,7 +9398,7 @@
       ]
     },
     "ro": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9293,6 +9455,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9407,7 +9572,7 @@
       ]
     },
     "ru": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9464,6 +9629,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9578,7 +9746,7 @@
       ]
     },
     "si": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9635,6 +9803,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9749,7 +9920,7 @@
       ]
     },
     "sk": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9806,6 +9977,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9920,7 +10094,7 @@
       ]
     },
     "sl": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9977,6 +10151,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10091,7 +10268,7 @@
       ]
     },
     "so": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10148,6 +10325,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10262,7 +10442,7 @@
       ]
     },
     "sq": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10319,6 +10499,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10433,7 +10616,7 @@
       ]
     },
     "sr": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10490,6 +10673,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10604,7 +10790,7 @@
       ]
     },
     "su": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10661,6 +10847,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10775,7 +10964,7 @@
       ]
     },
     "sv": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10832,6 +11021,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10946,7 +11138,7 @@
       ]
     },
     "sw": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11003,6 +11195,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11117,7 +11312,7 @@
       ]
     },
     "ta": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11174,6 +11369,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11288,7 +11486,7 @@
       ]
     },
     "te": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11345,6 +11543,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11459,7 +11660,7 @@
       ]
     },
     "th": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11516,6 +11717,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11630,7 +11834,7 @@
       ]
     },
     "tr": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11687,6 +11891,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11801,7 +12008,7 @@
       ]
     },
     "uk": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11858,6 +12065,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11972,7 +12182,7 @@
       ]
     },
     "ur": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12029,6 +12239,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12143,7 +12356,7 @@
       ]
     },
     "uz": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12200,6 +12413,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12314,7 +12530,7 @@
       ]
     },
     "vi": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12371,6 +12587,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12485,7 +12704,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12542,6 +12761,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12656,7 +12878,7 @@
       ]
     },
     "zu": {
-      "texts": 152,
+      "texts": 153,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12713,6 +12935,9 @@
           "sc_title",
           "sc_volume",
           "sc_wifi"
+        ],
+        "c_me_workouts.json": [
+          "rest_over"
         ],
         "c_personal.json": [
           "apc_clock_iso",
