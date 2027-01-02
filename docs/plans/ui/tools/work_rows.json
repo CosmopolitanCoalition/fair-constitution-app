@@ -4903,6 +4903,34 @@
      "why": "The operator asked for it in chat on 2027-01-01."
     }
    ]
+  },
+  {
+   "date": "2027-01-01",
+   "basis": "The operator, 2027-01-01: music on Sonos and the other smart speakers of the house.",
+   "rows": [
+    {
+     "id": "W-1125",
+     "fleet": "F33",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "Speakers that are not Sonos are found with the same button, and several rooms play together",
+     "detail": "Sonos speakers are found, play songs of the box, keep a queue and say what they play (app/Services/Media/SonosSpeaker.php). Still to build: the same button finds other speakers and TVs that speak UPnP (an LG TV answers on its own port and path), they say what they play, and a person joins Sonos rooms into one group and parts them again from the card of the music. A Fire TV takes no sound file from a box, so it needs the box page opened on it.",
+     "done_when": "One press finds a UPnP speaker that is not a Sonos, a song plays on it, and two Sonos rooms play the same song from one choice on the screen.",
+     "need": {
+      "desk_can": "Build the search and the group choice, and test with a muted speaker."
+     },
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "chat-2027-01-01",
+       "title": "Enable music support for Sonos and other smart speakers in the house."
+      }
+     ],
+     "evidence": [],
+     "why": "The operator asked for it in chat on 2027-01-01. The Sonos part is done."
+    }
+   ]
   }
  ]
 }

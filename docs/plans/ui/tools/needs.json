@@ -2914,5 +2914,11 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Write the draft text, build the shared notice and its record, and list the other modules that need it."
+ },
+ "W-1125": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the search and the group choice, and test with a muted speaker."
  }
 }
