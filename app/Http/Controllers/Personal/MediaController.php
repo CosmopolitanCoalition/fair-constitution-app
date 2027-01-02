@@ -47,8 +47,38 @@ class MediaController extends Controller
 
             return ['path' => $rel, 'items' => app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, $items)];
         }
-        $items = [];
         $names = scandir($dir) ?: [];
+        // The art of each folder inside costs two looks at the drive. A drive at rest answered one list in 10 seconds
+        // (Voyager, 2027-01-02). The list is kept until the folder changes, and for one day at the most.
+        $items = \Illuminate\Support\Facades\Cache::remember('media:list:'.hash('sha256', $dir.'|'.@filemtime($dir).'|'.count($names).'|'.$rel), now()->addDay(), fn () => $this->listing($dir, $rel, $names));
+        usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
+        // folders-books lane (W-0605): one library, the items with no library, or all. No value changes nothing.
+        $items = app(\App\Services\Personal\Groupings::class)->mediaFilter((string) $r->user()->id, is_string($r->query('library')) ? $r->query('library') : null, $items);
+        // Lane player-gaps (W-0745): each video carries "play": convert when it needs a copy, direct when a probe found it playable, null when not known.
+        $items = app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, array_values($items));
+
+        return ['path' => $rel, 'items' => $items];
+    }
+
+    public function stream(Request $r, Integrations $i): BinaryFileResponse
+    {
+        $root = $this->root($r, $i);
+        $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
+        abort_unless($file && is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::PLAYABLE, true), 404, __('File not found.'));
+        $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
+
+        return response()->file($file); // the framework answers Range requests, so seeking works
+    }
+
+    /**
+     * The items of one folder, as the drive has them.
+     *
+     * @param  list<string>  $names
+     * @return list<array<string, mixed>>
+     */
+    private function listing(string $dir, string $rel, array $names): array
+    {
+        $items = [];
         // The names of the folder say which art files are there, so the drive is not asked for each one.
         $there = array_flip($names);
         foreach (array_slice($names, 0, 1000) as $name) {
@@ -70,23 +100,8 @@ class MediaController extends Controller
                 ->first(fn ($f) => ($isDir || isset($there[basename($f)])) && is_file($f) && ! is_link($f));
             $items[] = ['art' => $art ? ltrim($rel.'/'.($isDir ? $name.'/' : '').basename($art), '/') : null, 'name' => $name, 'dir' => $isDir, 'path' => ltrim($rel.'/'.$name, '/'), 'kind' => $isDir ? 'folder' : (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac'], true) ? 'audio' : (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) ? 'image' : 'video'))];
         }
-        usort($items, fn ($a, $b) => [$b['dir'], strtolower($a['name'])] <=> [$a['dir'], strtolower($b['name'])]);
-        // folders-books lane (W-0605): one library, the items with no library, or all. No value changes nothing.
-        $items = app(\App\Services\Personal\Groupings::class)->mediaFilter((string) $r->user()->id, is_string($r->query('library')) ? $r->query('library') : null, $items);
-        // Lane player-gaps (W-0745): each video carries "play": convert when it needs a copy, direct when a probe found it playable, null when not known.
-        $items = app(\App\Services\Media\Play\PlayCopies::class)->markListing((string) $r->user()->id, array_values($items));
 
-        return ['path' => $rel, 'items' => $items];
-    }
-
-    public function stream(Request $r, Integrations $i): BinaryFileResponse
-    {
-        $root = $this->root($r, $i);
-        $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
-        abort_unless($file && is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::PLAYABLE, true), 404, __('File not found.'));
-        $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
-
-        return response()->file($file); // the framework answers Range requests, so seeking works
+        return $items;
     }
 
     /** The small still picture of a picture file, for a tile of the library. */

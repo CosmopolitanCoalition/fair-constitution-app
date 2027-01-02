@@ -47,18 +47,26 @@ const path = ref('');
 const items = ref([]);
 const labelId = ref('');
 watch(labelId, () => load(''));
+/* One list is asked for at a time. A new step, Back also, ends the wait for the list before it. */
+let asked = null;
+const waits = ref(false);
 async function load(p = '') {
+    asked?.abort(); asked = null; waits.value = false;
     if (onMain.value) return loadMain(p);
     if (gated.value) { path.value = ''; items.value = []; error.value = ''; return; }
+    const mine = asked = new AbortController();
+    // The sign comes only when the drive is slow, so a fast list does not flash.
+    const sign = setTimeout(() => { if (asked === mine) waits.value = true; }, 400);
     try {
         // Lane labels-projects (W-0604): with a label chosen, the server lists the files under that label.
         // folders-books lane (W-0605): the same request carries the library the list shows.
         const lib = `&library=${encodeURIComponent(library.value === 'private' ? privateMedia.id : library.value)}`;
-        const r = await fetch((labelId.value ? `/workspace/media/browse?label_id=${encodeURIComponent(labelId.value)}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`) + lib, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const r = await fetch((labelId.value ? `/workspace/media/browse?label_id=${encodeURIComponent(labelId.value)}` : `/workspace/media/browse?path=${encodeURIComponent(p)}`) + lib, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: mine.signal });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || t('c_pagewords.request_failed', { status: r.status }));
         const out = await r.json();
+        if (asked !== mine) return;
         path.value = out.path; items.value = out.items; error.value = '';
-    } catch (e) { error.value = e.message; }
+    } catch (e) { if (asked === mine) error.value = e.message; } finally { clearTimeout(sign); if (asked === mine) { asked = null; waits.value = false; } }
 }
 /* Lane main-media: one folder of the main box. One request, no retry. */
 async function loadMain(p = '') {
@@ -236,6 +244,7 @@ onBeforeUnmount(() => window.removeEventListener(PRIVATE_EVENT, closed));
         </template>
 
         <p v-if="onMain" class="muted">{{ t('c_personal.mmb_main_intro', { name: main_box.name }) }}</p>
+        <p v-if="waits" role="status" class="frame-chip frame-chip--info md-note"><Icon name="clock" size="sm" />{{ t('c_personal.pvm_loading') }}</p>
         <p v-if="onMain && busy" role="status" class="frame-chip frame-chip--info md-note"><Icon name="clock" size="sm" />{{ t('c_personal.mmb_loading') }}</p>
         <EmptyState v-if="error" icon="alert-triangle" :title="error" :body="onMain ? '' : t('c_me.md_error_body')">
             <a v-if="!onMain" href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_personal.svc_goto') }}</a>

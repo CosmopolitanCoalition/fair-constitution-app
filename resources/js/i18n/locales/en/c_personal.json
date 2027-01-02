@@ -3312,6 +3312,7 @@
   "mac_from": "from {account}",
   "pvm_name": "Private",
   "pvm_moving": "Moving pictures",
+  "pvm_loading": "The folder loads",
   "pvm_starting": "The film loads",
   "pvm_general": "General",
   "pvm_mark_hide": "Private media shows on this screen. Press to hide it.",

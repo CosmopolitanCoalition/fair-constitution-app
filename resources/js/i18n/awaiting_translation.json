@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -168,6 +168,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -221,7 +222,7 @@
       ]
     },
     "am": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -387,6 +388,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -440,7 +442,7 @@
       ]
     },
     "ar": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -606,6 +608,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -659,7 +662,7 @@
       ]
     },
     "az": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -825,6 +828,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -878,7 +882,7 @@
       ]
     },
     "bg": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1044,6 +1048,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -1097,7 +1102,7 @@
       ]
     },
     "bn": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1263,6 +1268,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -1316,7 +1322,7 @@
       ]
     },
     "bs": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1482,6 +1488,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -1535,7 +1542,7 @@
       ]
     },
     "ca": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1701,6 +1708,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -1754,7 +1762,7 @@
       ]
     },
     "cs": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1920,6 +1928,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -1973,7 +1982,7 @@
       ]
     },
     "cy": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2139,6 +2148,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -2192,7 +2202,7 @@
       ]
     },
     "da": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2358,6 +2368,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -2411,7 +2422,7 @@
       ]
     },
     "de": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2577,6 +2588,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -2630,7 +2642,7 @@
       ]
     },
     "el": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2796,6 +2808,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -2849,7 +2862,7 @@
       ]
     },
     "es": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3015,6 +3028,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -3068,7 +3082,7 @@
       ]
     },
     "et": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3234,6 +3248,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -3287,7 +3302,7 @@
       ]
     },
     "eu": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3453,6 +3468,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -3506,7 +3522,7 @@
       ]
     },
     "fa": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3672,6 +3688,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -3725,7 +3742,7 @@
       ]
     },
     "fi": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3891,6 +3908,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -3944,7 +3962,7 @@
       ]
     },
     "fil": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4110,6 +4128,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -4163,7 +4182,7 @@
       ]
     },
     "fr": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4329,6 +4348,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -4382,7 +4402,7 @@
       ]
     },
     "ga": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4548,6 +4568,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -4601,7 +4622,7 @@
       ]
     },
     "gl": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4767,6 +4788,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -4820,7 +4842,7 @@
       ]
     },
     "gu": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4986,6 +5008,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -5039,7 +5062,7 @@
       ]
     },
     "he": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5205,6 +5228,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -5258,7 +5282,7 @@
       ]
     },
     "hi": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5424,6 +5448,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -5477,7 +5502,7 @@
       ]
     },
     "hr": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5643,6 +5668,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -5696,7 +5722,7 @@
       ]
     },
     "hu": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5862,6 +5888,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -5915,7 +5942,7 @@
       ]
     },
     "hy": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6081,6 +6108,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -6134,7 +6162,7 @@
       ]
     },
     "id": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6300,6 +6328,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -6353,7 +6382,7 @@
       ]
     },
     "is": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6519,6 +6548,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -6572,7 +6602,7 @@
       ]
     },
     "it": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6738,6 +6768,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -6791,7 +6822,7 @@
       ]
     },
     "ja": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6957,6 +6988,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -7010,7 +7042,7 @@
       ]
     },
     "jv": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7176,6 +7208,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -7229,7 +7262,7 @@
       ]
     },
     "ka": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7395,6 +7428,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -7448,7 +7482,7 @@
       ]
     },
     "kk": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7614,6 +7648,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -7667,7 +7702,7 @@
       ]
     },
     "km": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7833,6 +7868,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -7886,7 +7922,7 @@
       ]
     },
     "kn": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8052,6 +8088,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -8105,7 +8142,7 @@
       ]
     },
     "ko": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8271,6 +8308,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -8324,7 +8362,7 @@
       ]
     },
     "lo": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8490,6 +8528,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -8543,7 +8582,7 @@
       ]
     },
     "lt": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8709,6 +8748,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -8762,7 +8802,7 @@
       ]
     },
     "lv": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8928,6 +8968,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -8981,7 +9022,7 @@
       ]
     },
     "mk": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9147,6 +9188,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -9200,7 +9242,7 @@
       ]
     },
     "ml": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9366,6 +9408,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -9419,7 +9462,7 @@
       ]
     },
     "mn": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9585,6 +9628,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -9638,7 +9682,7 @@
       ]
     },
     "mr": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9804,6 +9848,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -9857,7 +9902,7 @@
       ]
     },
     "ms": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10023,6 +10068,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -10076,7 +10122,7 @@
       ]
     },
     "mt": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10242,6 +10288,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -10295,7 +10342,7 @@
       ]
     },
     "my": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10461,6 +10508,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -10514,7 +10562,7 @@
       ]
     },
     "ne": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10680,6 +10728,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -10733,7 +10782,7 @@
       ]
     },
     "nl": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10899,6 +10948,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -10952,7 +11002,7 @@
       ]
     },
     "no": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11118,6 +11168,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -11171,7 +11222,7 @@
       ]
     },
     "pl": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11337,6 +11388,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -11390,7 +11442,7 @@
       ]
     },
     "ps": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11556,6 +11608,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -11609,7 +11662,7 @@
       ]
     },
     "pt": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11775,6 +11828,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -11828,7 +11882,7 @@
       ]
     },
     "ro": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11994,6 +12048,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -12047,7 +12102,7 @@
       ]
     },
     "ru": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12213,6 +12268,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -12266,7 +12322,7 @@
       ]
     },
     "si": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12432,6 +12488,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -12485,7 +12542,7 @@
       ]
     },
     "sk": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12651,6 +12708,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -12704,7 +12762,7 @@
       ]
     },
     "sl": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12870,6 +12928,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -12923,7 +12982,7 @@
       ]
     },
     "so": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13089,6 +13148,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -13142,7 +13202,7 @@
       ]
     },
     "sq": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13308,6 +13368,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -13361,7 +13422,7 @@
       ]
     },
     "sr": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13527,6 +13588,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -13580,7 +13642,7 @@
       ]
     },
     "su": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13746,6 +13808,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -13799,7 +13862,7 @@
       ]
     },
     "sv": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13965,6 +14028,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -14018,7 +14082,7 @@
       ]
     },
     "sw": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14184,6 +14248,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -14237,7 +14302,7 @@
       ]
     },
     "ta": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14403,6 +14468,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -14456,7 +14522,7 @@
       ]
     },
     "te": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14622,6 +14688,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -14675,7 +14742,7 @@
       ]
     },
     "th": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14841,6 +14908,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -14894,7 +14962,7 @@
       ]
     },
     "tr": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15060,6 +15128,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -15113,7 +15182,7 @@
       ]
     },
     "uk": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15279,6 +15348,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -15332,7 +15402,7 @@
       ]
     },
     "ur": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15498,6 +15568,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -15551,7 +15622,7 @@
       ]
     },
     "uz": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15717,6 +15788,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -15770,7 +15842,7 @@
       ]
     },
     "vi": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15936,6 +16008,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -15989,7 +16062,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -16155,6 +16228,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
@@ -16208,7 +16282,7 @@
       ]
     },
     "zu": {
-      "texts": 196,
+      "texts": 197,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -16374,6 +16448,7 @@
           "pvm_hide_hint",
           "pvm_hide_item",
           "pvm_hide_library",
+          "pvm_loading",
           "pvm_mark_hide",
           "pvm_menu",
           "pvm_moving",
