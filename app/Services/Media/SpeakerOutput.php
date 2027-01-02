@@ -44,6 +44,7 @@ interface SpeakerOutput
 
     /**
      * Play one sound file on a speaker. $url is an address the speaker itself can open.
+     * $title ends with the ending of the file (".mp3"), which tells the sound type.
      * $queue true adds the file after what plays now. Returns an empty string when it was done,
      * else one sentence that says why not.
      */

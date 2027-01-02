@@ -20,7 +20,7 @@ const page = usePage();
 let timer = null;
 
 // A sound file that this screen sent to a speaker, in the small size. One that plays here is in the small player itself.
-const local = computed(() => (player.item?.kind === 'audio' && !player.item.here && onSpeaker() && player.mini && !player.full ? player.item : null));
+const local = computed(() => (player.item?.kind === 'audio' && onSpeaker() && player.mini && !player.full ? player.item : null));
 // What the chosen speaker plays, when this screen does not show its own strip.
 const speaker = computed(() => (!local.value && onSpeaker() && player.remote && (player.remote.title || ['playing', 'paused'].includes(player.remote.state)) ? player.remote : null));
 const title = computed(() => local.value?.name || speaker.value?.title || t('c_personal.mdp_strip_unknown'));
@@ -51,7 +51,7 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-    <aside v-if="local || speaker" class="np" :aria-label="t('c_personal.mdp_strip')">
+    <aside v-if="(local || speaker) && !player.card" class="np" :aria-label="t('c_personal.mdp_strip')">
         <span class="np-mark" aria-hidden="true"><Icon :name="onSpeakerNow ? 'speaker' : 'monitor'" /></span>
         <p role="status" class="np-text"><strong>{{ title }}</strong><span>{{ playing ? t('c_personal.mdp_state_playing') : t('c_personal.mdp_state_paused') }} · {{ where }}</span></p>
         <div class="np-btns">

@@ -225,7 +225,7 @@ class MusicRooms
                 if ($url === null) {
                     continue;
                 }
-                $said = $this->output->playMedia($place['owner'], $place['speaker'], $url, (string) $track->title, $i > 0);
+                $said = $this->output->playMedia($place['owner'], $place['speaker'], $url, $track->title.'.'.pathinfo((string) $track->path, PATHINFO_EXTENSION), $i > 0);
                 if ($said !== '' && $i > 0) {
                     // A speaker that takes no queue plays the first track only. The room queue still holds every track.
                     $said = '';

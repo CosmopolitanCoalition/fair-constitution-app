@@ -7,7 +7,7 @@
 import { ref, watch } from 'vue';
 import { maxWeight, unitStyle, weightKept, weightShown } from '@/lib/units.js';
 
-const props = defineProps({ modelValue: { type: [Number, String], default: null }, id: { type: String, default: undefined } });
+const props = defineProps({ modelValue: { type: [Number, String], default: null }, id: { type: String, default: undefined }, label: { type: String, required: true } });
 const emit = defineEmits(['update:modelValue']);
 const text = ref(weightShown(props.modelValue) ?? '');
 let given = props.modelValue;
@@ -23,5 +23,5 @@ function typed(e) {
 </script>
 
 <template>
-    <input :id="id" :value="text" type="number" min="0" :max="maxWeight()" step="any" inputmode="decimal" class="field-input" @input="typed">
+    <input :id="id" :aria-label="label" :value="text" type="number" min="0" :max="maxWeight()" step="any" inputmode="decimal" class="field-input" @input="typed">
 </template>

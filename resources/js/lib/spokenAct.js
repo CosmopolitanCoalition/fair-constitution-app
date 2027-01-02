@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
 
 const KEY = 'jv_pending';
 
-export const sayToPage = (act, arg) => window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act, arg } }));
+export const sayToPage = (act, arg, more = {}) => window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act, arg, ...more } }));
 export const holdForPage = (act, arg) => sessionStorage.setItem(KEY, JSON.stringify({ act, arg, at: Date.now() }));
 
 export function useSpoken(act, handler) {

@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -20,6 +20,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -210,7 +221,7 @@
       ]
     },
     "am": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -228,6 +239,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -418,7 +440,7 @@
       ]
     },
     "ar": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -436,6 +458,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -626,7 +659,7 @@
       ]
     },
     "az": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -644,6 +677,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -834,7 +878,7 @@
       ]
     },
     "bg": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -852,6 +896,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1042,7 +1097,7 @@
       ]
     },
     "bn": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1060,6 +1115,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1250,7 +1316,7 @@
       ]
     },
     "bs": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1268,6 +1334,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1458,7 +1535,7 @@
       ]
     },
     "ca": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1476,6 +1553,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1666,7 +1754,7 @@
       ]
     },
     "cs": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1684,6 +1772,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -1874,7 +1973,7 @@
       ]
     },
     "cy": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1892,6 +1991,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2082,7 +2192,7 @@
       ]
     },
     "da": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2100,6 +2210,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2290,7 +2411,7 @@
       ]
     },
     "de": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2308,6 +2429,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2498,7 +2630,7 @@
       ]
     },
     "el": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2516,6 +2648,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2706,7 +2849,7 @@
       ]
     },
     "es": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2724,6 +2867,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -2914,7 +3068,7 @@
       ]
     },
     "et": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2932,6 +3086,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3122,7 +3287,7 @@
       ]
     },
     "eu": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3140,6 +3305,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3330,7 +3506,7 @@
       ]
     },
     "fa": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3348,6 +3524,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3538,7 +3725,7 @@
       ]
     },
     "fi": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3556,6 +3743,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3746,7 +3944,7 @@
       ]
     },
     "fil": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3764,6 +3962,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -3954,7 +4163,7 @@
       ]
     },
     "fr": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3972,6 +4181,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -4162,7 +4382,7 @@
       ]
     },
     "ga": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4180,6 +4400,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -4370,7 +4601,7 @@
       ]
     },
     "gl": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4388,6 +4619,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -4578,7 +4820,7 @@
       ]
     },
     "gu": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4596,6 +4838,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -4786,7 +5039,7 @@
       ]
     },
     "he": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4804,6 +5057,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -4994,7 +5258,7 @@
       ]
     },
     "hi": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5012,6 +5276,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -5202,7 +5477,7 @@
       ]
     },
     "hr": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5220,6 +5495,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -5410,7 +5696,7 @@
       ]
     },
     "hu": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5428,6 +5714,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -5618,7 +5915,7 @@
       ]
     },
     "hy": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5636,6 +5933,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -5826,7 +6134,7 @@
       ]
     },
     "id": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5844,6 +6152,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -6034,7 +6353,7 @@
       ]
     },
     "is": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6052,6 +6371,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -6242,7 +6572,7 @@
       ]
     },
     "it": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6260,6 +6590,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -6450,7 +6791,7 @@
       ]
     },
     "ja": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6468,6 +6809,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -6658,7 +7010,7 @@
       ]
     },
     "jv": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6676,6 +7028,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -6866,7 +7229,7 @@
       ]
     },
     "ka": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6884,6 +7247,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -7074,7 +7448,7 @@
       ]
     },
     "kk": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7092,6 +7466,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -7282,7 +7667,7 @@
       ]
     },
     "km": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7300,6 +7685,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -7490,7 +7886,7 @@
       ]
     },
     "kn": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7508,6 +7904,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -7698,7 +8105,7 @@
       ]
     },
     "ko": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7716,6 +8123,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -7906,7 +8324,7 @@
       ]
     },
     "lo": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7924,6 +8342,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -8114,7 +8543,7 @@
       ]
     },
     "lt": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8132,6 +8561,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -8322,7 +8762,7 @@
       ]
     },
     "lv": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8340,6 +8780,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -8530,7 +8981,7 @@
       ]
     },
     "mk": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8548,6 +8999,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -8738,7 +9200,7 @@
       ]
     },
     "ml": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8756,6 +9218,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -8946,7 +9419,7 @@
       ]
     },
     "mn": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8964,6 +9437,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -9154,7 +9638,7 @@
       ]
     },
     "mr": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9172,6 +9656,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -9362,7 +9857,7 @@
       ]
     },
     "ms": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9380,6 +9875,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -9570,7 +10076,7 @@
       ]
     },
     "mt": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9588,6 +10094,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -9778,7 +10295,7 @@
       ]
     },
     "my": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9796,6 +10313,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -9986,7 +10514,7 @@
       ]
     },
     "ne": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10004,6 +10532,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -10194,7 +10733,7 @@
       ]
     },
     "nl": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10212,6 +10751,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -10402,7 +10952,7 @@
       ]
     },
     "no": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10420,6 +10970,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -10610,7 +11171,7 @@
       ]
     },
     "pl": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10628,6 +11189,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -10818,7 +11390,7 @@
       ]
     },
     "ps": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10836,6 +11408,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -11026,7 +11609,7 @@
       ]
     },
     "pt": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11044,6 +11627,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -11234,7 +11828,7 @@
       ]
     },
     "ro": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11252,6 +11846,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -11442,7 +12047,7 @@
       ]
     },
     "ru": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11460,6 +12065,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -11650,7 +12266,7 @@
       ]
     },
     "si": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11668,6 +12284,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -11858,7 +12485,7 @@
       ]
     },
     "sk": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11876,6 +12503,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -12066,7 +12704,7 @@
       ]
     },
     "sl": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12084,6 +12722,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -12274,7 +12923,7 @@
       ]
     },
     "so": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12292,6 +12941,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -12482,7 +13142,7 @@
       ]
     },
     "sq": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12500,6 +13160,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -12690,7 +13361,7 @@
       ]
     },
     "sr": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12708,6 +13379,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -12898,7 +13580,7 @@
       ]
     },
     "su": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12916,6 +13598,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -13106,7 +13799,7 @@
       ]
     },
     "sv": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13124,6 +13817,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -13314,7 +14018,7 @@
       ]
     },
     "sw": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13332,6 +14036,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -13522,7 +14237,7 @@
       ]
     },
     "ta": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13540,6 +14255,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -13730,7 +14456,7 @@
       ]
     },
     "te": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13748,6 +14474,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -13938,7 +14675,7 @@
       ]
     },
     "th": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13956,6 +14693,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -14146,7 +14894,7 @@
       ]
     },
     "tr": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14164,6 +14912,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -14354,7 +15113,7 @@
       ]
     },
     "uk": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14372,6 +15131,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -14562,7 +15332,7 @@
       ]
     },
     "ur": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14580,6 +15350,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -14770,7 +15551,7 @@
       ]
     },
     "uz": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14788,6 +15569,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -14978,7 +15770,7 @@
       ]
     },
     "vi": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14996,6 +15788,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -15186,7 +15989,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15204,6 +16007,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",
@@ -15394,7 +16208,7 @@
       ]
     },
     "zu": {
-      "texts": 187,
+      "texts": 196,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15412,6 +16226,17 @@
           "who_known_no",
           "who_known_title",
           "who_known_yes"
+        ],
+        "c_hhpages.json": [
+          "sn_nothing",
+          "sn_open",
+          "sn_title",
+          "sn_where",
+          "snd_find",
+          "snd_find_note",
+          "snd_finding",
+          "snd_found",
+          "snd_found_none"
         ],
         "c_installer.json": [
           "S0_1_card_first_start_keeps_off",

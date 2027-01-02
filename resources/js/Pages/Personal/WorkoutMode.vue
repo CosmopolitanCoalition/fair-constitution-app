@@ -34,6 +34,7 @@ import { isImperial, weightShown } from '@/lib/units.js';
 import Field from '@/Components/Ui/Field.vue';
 import MuscleMap from '@/Components/Workouts/MuscleMap.vue';
 import ExerciseMotion from '@/Components/Workouts/ExerciseMotion.vue';
+import SoundNow from '@/Components/Music/SoundNow.vue';
 import { motionOf } from '@/lib/exerciseMotion.js';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -363,7 +364,7 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                             <template #control="{ id }"><input :id="id" v-model="form.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input wm-input"></template>
                         </Field>
                         <Field :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')">
-                            <template #control="{ id }"><WeightInput :id="id" v-model="form.weight_kg" class="wm-input" /></template>
+                            <template #control="{ id }"><WeightInput :id="id" :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')" v-model="form.weight_kg" class="wm-input" /></template>
                         </Field>
                         <Btn variant="secondary" class="wm-btn" @click="editing = false"><Icon name="check" />{{ t('c_me_workouts.change_done') }}</Btn>
                     </div>
@@ -380,6 +381,8 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                 <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }} {{ t('c_me_workouts.keys_row_hint') }}</p>
             </section>
 
+            <div class="wm-under">
+            <SoundNow />
             <section v-if="list.length" class="frame-card wm-list" aria-labelledby="wm-list">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="list-checks" size="sm" /></span><h2 id="wm-list">{{ t('c_me_workouts.list_title') }}</h2><span class="wm-count">{{ t('c_me_workouts.sets_today', { n: setsToday }) }}</span></div>
                 <ol class="frame-list">
@@ -392,6 +395,7 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                     </li>
                 </ol>
             </section>
+            </div>
 
             <a v-if="shortHead" href="/workspace/workouts" class="btn btn--ghost wm-to-list"><Icon name="list-checks" size="sm" />{{ t('c_personal.wkt_to_workouts') }}</a>
         </div>
@@ -446,7 +450,7 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
 .wm-live { --wm-pic: 15rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--wm-side, 19rem); grid-template-rows: auto 1fr; gap: var(--space-4); align-items: start; }
 .wm-stage { grid-column: 1; grid-row: 1 / span 2; }
 .wm-clock-line { grid-column: 2; grid-row: 1; position: sticky; inset-block-start: var(--wm-top); z-index: 20; }
-.wm-list { grid-column: 2; grid-row: 2; }
+.wm-under { grid-column: 2; grid-row: 2; display: grid; gap: var(--space-4); align-content: start; min-inline-size: 0; }
 .wm-to-list { grid-column: 1 / -1; }
 .wm-last { font-weight: 600; }
 .wm-set-of { font-weight: 400; }
@@ -519,5 +523,10 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
   [data-screen="tv"] .wm-live { --wm-side: 24rem; }
   [data-screen="tv"] .wm-name { font-size: var(--text-4xl); }
   [data-screen="tv"] .wm-clock .wm-clock-left { font-size: calc(var(--text-6xl) * 1.3); }
+}
+@media (min-width: 64.01rem) {
+  .wm-list { padding-block: var(--space-3); gap: var(--space-2); }
+  .wm-list .frame-list { gap: var(--space-1); }
+  .wm-item[data-place="done"] { padding-block: 0; }
 }
 </style>

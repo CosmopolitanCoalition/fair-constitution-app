@@ -56,6 +56,17 @@ async function act(speaker, action) {
         else await loadSound(true);
     } catch (e) { fail(e.message); } finally { busy.value = false; }
 }
+/* The owner asks the box to look for speakers at home one time. */
+const finding = ref(false);
+async function find() {
+    finding.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch('/settings/sound/find', { method: 'POST', headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) fail(j.message || 'failed');
+        else { await loadSound(true); notice.value = j.found.found ? t('c_hhpages.snd_found', { names: j.found.names.join(', ') }) : t('c_hhpages.snd_found_none'); }
+    } catch (e) { fail(e.message); } finally { finding.value = false; }
+}
 const STATE_MARK = { playing: 'play', paused: 'pause', idle: 'check', off: 'power' };
 const stateWord = s => (s.state ? t(`c_personal.mdp_state_${s.state}`) : '');
 const playing = s => s.state === 'playing';
@@ -108,6 +119,10 @@ onMounted(async () => { await loadSound(true); ready.value = true; });
                     </li>
                 </ul>
             </fieldset>
+            <div v-if="ready && sound.canFind" class="hh-stack">
+                <p class="hh-note">{{ t('c_hhpages.snd_find_note') }}</p>
+                <Btn :variant="sound.speakers.length ? 'secondary' : 'primary'" :disabled="finding" @click="find"><Icon name="speaker" /><span>{{ finding ? t('c_hhpages.snd_finding') : t('c_hhpages.snd_find') }}</span></Btn>
+            </div>
             <!-- With no service connected, the page says what to connect. -->
             <EmptyState v-if="ready && !sound.connected" icon="info" :title="t('c_personal.mdp_none_title')" :body="t('c_personal.mdp_none_body')">
                 <ul class="hh-bullets">

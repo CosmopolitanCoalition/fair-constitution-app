@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Media\PersonalMediaFolder;
+use App\Services\Media\SonosSpeaker;
 use App\Services\Media\SoundChoices;
 use App\Services\Media\SpeakerOutput;
+use App\Services\Music\MusicLibrary;
 use App\Support\DisplaySession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,9 @@ use Inertia\Inertia;
  */
 class SoundController extends Controller
 {
+    /** Songs sent to a speaker in one call. */
+    private const SONGS = 25;
+
     public function __construct(private readonly SpeakerOutput $output, private readonly SoundChoices $choices) {}
 
     public function page()
@@ -95,11 +100,41 @@ class SoundController extends Controller
         return response()->json(['ok' => $said === '', 'message' => $said], $said === '' ? 200 : 422);
     }
 
-    /** Send one sound file of the person's media folder to a speaker. */
-    public function play(Request $request, PersonalMediaFolder $folder): JsonResponse
+    /** The owner of the box asks it to look for Sonos speakers at home one time. Each room becomes a connection of the owner. */
+    public function find(Request $request, SonosSpeaker $sonos): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($request), 403, __('Only the owner of this box can look at the home network. Add a device by its address.'));
+        $found = $sonos->find((string) $request->user()->id);
+        abort_if($found === null, 422, __('This box does not know its home network address. Add the speaker by its address.'));
+
+        return response()->json($this->view($request) + ['found' => $found]);
+    }
+
+    /** Send one sound file of the person's media folder, or songs of the music library, to a speaker. */
+    public function play(Request $request, PersonalMediaFolder $folder, MusicLibrary $library): JsonResponse
     {
         DisplaySession::refuseGuestWrite($request);
         $uid = (string) $request->user()->id;
+        if ($request->has('tracks')) {
+            $data = $request->validate(['tracks' => ['required', 'array', 'max:'.self::SONGS], 'tracks.*' => ['uuid'], 'speaker' => ['sometimes', 'nullable', 'string', 'max:200']]);
+            $id = $this->speakerId($uid, $data['speaker'] ?? null);
+            $said = __('There is nothing to play.');
+            $sent = 0;
+            foreach ($library->audible($uid, $data['tracks']) as $track) {
+                $url = $library->speakerAddress($uid, $track);
+                if ($url === null) {
+                    continue;
+                }
+                $said = $this->output->playMedia($uid, $id, $url, $track->title.'.'.pathinfo((string) $track->path, PATHINFO_EXTENSION), $sent > 0);
+                if ($said !== '') {
+                    break;
+                }
+                $sent++;
+            }
+
+            // A speaker that keeps no queue plays the first song. The page then sends the next one.
+            return response()->json(['ok' => $sent > 0, 'sent' => $sent, 'message' => $sent > 0 ? '' : $said], $sent > 0 ? 200 : 422);
+        }
         $data = $request->validate([
             'path' => ['required', 'string', 'max:2000'],
             'speaker' => ['sometimes', 'nullable', 'string', 'max:200'],
@@ -136,6 +171,7 @@ class SoundController extends Controller
             'speakers' => $this->output->speakers($uid),
             'choices' => $this->choices->get($uid),
             'can_change' => DisplaySession::mode($request) === null,
+            'can_find' => DisplaySession::operator($request),
         ];
     }
 }

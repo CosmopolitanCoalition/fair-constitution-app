@@ -221,7 +221,7 @@ onMounted(load);
                                 <template #control="{ id }"><input :id="id" v-model="setForm.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
                             </Field>
                             <Field :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')">
-                                <template #control="{ id }"><WeightInput :id="id" v-model="setForm.weight_kg" /></template>
+                                <template #control="{ id }"><WeightInput :id="id" :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')" v-model="setForm.weight_kg" /></template>
                             </Field>
                             <Field :label="t('c_personal.wkm_seconds')">
                                 <template #control="{ id }"><input :id="id" v-model="setForm.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>
@@ -332,7 +332,7 @@ onMounted(load);
                                         <template #control="{ id }"><input :id="id" v-model="e.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input"></template>
                                     </Field>
                                     <Field :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')">
-                                        <template #control="{ id }"><WeightInput :id="id" v-model="e.weight_kg" /></template>
+                                        <template #control="{ id }"><WeightInput :id="id" :label="isImperial() ? t('c_personal.wkm_weight_lb') : t('c_personal.wkm_weight')" v-model="e.weight_kg" /></template>
                                     </Field>
                                     <Field :label="t('c_personal.wkm_seconds')">
                                         <template #control="{ id }"><input :id="id" v-model="e.seconds" type="number" min="0" max="86400" inputmode="numeric" class="field-input"></template>

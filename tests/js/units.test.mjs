@@ -49,6 +49,7 @@ async function page(style, more = {}) {
         stubs: {
             '@/lib/csrf': { csrfFetch: async (url, o) => { sent.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ live: { ...live, rev: 2 }, said: '' }) }; } },
             '@/Components/Me/MePage.vue': { default: slot },
+            '@/Components/Music/SoundNow.vue': { default: { render: () => h('div') } },
             '@/lib/timersOnPage.js': { pageShows: (ids = []) => shown.push(ids[0] ?? null) },
             '@/composables/useChangeFeed.js': { useChangeFeed: () => ({}) },
             '@/lib/units.js': await import('../../resources/js/lib/units.js'),

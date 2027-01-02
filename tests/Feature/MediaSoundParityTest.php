@@ -11,6 +11,7 @@ use App\Services\Assistant\AssistantTools;
 use App\Services\Assistant\ToolCatalog;
 use App\Services\Media\SoundChoices;
 use App\Services\Media\SoundTools;
+use App\Services\Media\SonosSpeaker;
 use App\Services\Media\SpeakerOutput;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as OutRequest;
@@ -381,8 +382,9 @@ class MediaSoundParityTest extends TestCase
     public function test_a_speaker_connected_directly_plays_a_chosen_file(): void
     {
         $ann = $this->person('ann@example.test');
-        $this->connect($ann, 'sonos', ['host' => '192.168.50.9', '_label' => 'Kitchen']);
-        $this->connect($ann, 'upnp_renderer', ['host' => '192.168.50.8', 'port' => '49152', 'av_path' => 'AVTransport/ctrl', 'rc_path' => 'RenderingControl/ctrl', '_label' => 'Den']);
+        $renderer = ['port' => '49152', 'av_path' => 'AVTransport/ctrl', 'rc_path' => 'RenderingControl/ctrl'];
+        $this->connect($ann, 'upnp_renderer.k', $renderer + ['host' => '192.168.50.9', '_label' => 'Kitchen']);
+        $this->connect($ann, 'upnp_renderer', $renderer + ['host' => '192.168.50.8', '_label' => 'Den']);
         $this->library($ann, ['Rock & Roll.flac' => 'sound']);
         config(['cga.lan_url' => 'http://192.168.50.2:8080']);
         $held = [];
@@ -425,15 +427,15 @@ class MediaSoundParityTest extends TestCase
 
         // A direct speaker keeps no queue of the box, and it is never sent to an address only this computer opens.
         $out = app(SpeakerOutput::class);
-        $this->assertStringContainsString('one file at a time', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'b.mp3', true));
-        $this->assertStringContainsString('home-network address', $out->playMedia((string) $ann->id, 'device:sonos', 'http://localhost:8080/x', 'b.mp3'));
+        $this->assertStringContainsString('one file at a time', $out->playMedia((string) $ann->id, 'device:upnp_renderer.k', 'http://192.168.50.2/x', 'b.mp3', true));
+        $this->assertStringContainsString('home-network address', $out->playMedia((string) $ann->id, 'device:upnp_renderer.k', 'http://localhost:8080/x', 'b.mp3'));
         $this->assertCount(2, $plays);
     }
 
     public function test_a_speaker_connected_directly_that_refuses_or_is_silent_is_said(): void
     {
         $ann = $this->person('ann@example.test');
-        $this->connect($ann, 'sonos', ['host' => '192.168.50.9', '_label' => 'Kitchen']);
+        $this->connect($ann, 'upnp_renderer', ['host' => '192.168.50.9', 'port' => '49152', 'av_path' => 'AVTransport/ctrl', 'rc_path' => 'RenderingControl/ctrl', '_label' => 'Kitchen']);
         $sent = [];
         $answer = 500;
         Http::fake(function (OutRequest $r) use (&$sent, &$answer) {
@@ -446,10 +448,100 @@ class MediaSoundParityTest extends TestCase
         });
         $out = app(SpeakerOutput::class);
         // A refused file is never followed by "play": the speaker would go on with an older sound.
-        $this->assertSame('The kitchen refused that.', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'a.mp3'));
+        $this->assertSame('The kitchen refused that.', $out->playMedia((string) $ann->id, 'device:upnp_renderer', 'http://192.168.50.2/x', 'a.mp3'));
         $this->assertSame(['"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'], $sent);
         $answer = 0;
-        $this->assertSame('The kitchen did not answer.', $out->playMedia((string) $ann->id, 'device:sonos', 'http://192.168.50.2/x', 'a.mp3'));
+        $this->assertSame('The kitchen did not answer.', $out->playMedia((string) $ann->id, 'device:upnp_renderer', 'http://192.168.50.2/x', 'a.mp3'));
+    }
+
+    /** Two Sonos rooms of an invented house and a hidden part. The Den plays in the group that the Kitchen leads. Every order is kept. */
+    private function sonosHouse(array &$orders): void
+    {
+        config(['cga.lan_url' => 'http://192.168.50.2:8080']);
+        $this->app->bind(SonosSpeaker::class, fn () => new class extends SonosSpeaker
+        {
+            protected function answering(array $ips): array
+            {
+                return ['192.168.50.7', '192.168.50.8', '192.168.50.9'];
+            }
+        });
+        $zone = fn (string $id, int $n, string $name, string $more = '') => '<ZoneGroupMember UUID="'.$id.'" Location="http://192.168.50.'.$n.':1400/xml/device_description.xml" ZoneName="'.$name.'"'.$more.'/>';
+        $state = '<ZoneGroupState><ZoneGroups><ZoneGroup Coordinator="RINCON_A1" ID="x">'.$zone('RINCON_A1', 9, 'Kitchen &amp; Bar').$zone('RINCON_B2', 8, 'Den').'</ZoneGroup><ZoneGroup Coordinator="RINCON_C3" ID="y">'.$zone('RINCON_C3', 7, 'Link', ' Invisible="1"')
+            .'</ZoneGroup><ZoneGroup Coordinator="RINCON_D4" ID="z">'.$zone('RINCON_D4', 99, 'Elsewhere').'</ZoneGroup></ZoneGroups></ZoneGroupState>';
+        $song = '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"><item><dc:title>Blue &amp; Green</dc:title><dc:creator>Ann</dc:creator></item></DIDL-Lite>';
+        Http::fake(function (OutRequest $r) use (&$orders, $state, $song) {
+            $x = simplexml_load_string($r->body());
+            $this->assertNotFalse($x, 'The speaker reads well-formed XML.');
+            $act = $x->xpath('//*[local-name()="Body"]/*')[0];
+            $args = [];
+            foreach ($act->children() as $k => $v) {
+                $args[$k] = (string) $v;
+            }
+            if (! str_starts_with($act->getName(), 'Get')) {
+                $orders[] = [parse_url($r->url(), PHP_URL_HOST), $act->getName(), $args];
+            }
+
+            return Http::response(match ($act->getName()) {
+                'GetZoneGroupState' => '<r><ZoneGroupState>'.htmlspecialchars($state, ENT_XML1).'</ZoneGroupState></r>',
+                'GetTransportInfo' => '<r><CurrentTransportState>PLAYING</CurrentTransportState></r>',
+                'GetPositionInfo' => '<r><TrackMetaData>'.htmlspecialchars($song, ENT_XML1).'</TrackMetaData></r>',
+                'GetVolume' => '<r><CurrentVolume>23</CurrentVolume></r>',
+                'AddURIToQueue' => '<r><FirstTrackNumberEnqueued>29</FirstTrackNumberEnqueued></r>',
+                default => '<r/>',
+            });
+        });
+    }
+
+    public function test_the_owner_finds_the_sonos_rooms_and_they_say_what_they_play(): void
+    {
+        $orders = [];
+        $this->sonosHouse($orders);
+        $ann = $this->person('ann@example.test');
+        $this->actingAs($ann)->postJson('/settings/sound/find')->assertForbidden();
+        $this->assertSame(0, DB::table('user_integrations')->count());
+
+        $ann->is_operator = true;
+        $found = $this->actingAs($ann)->postJson('/settings/sound/find')->assertOk()->assertJsonPath('found.added', 2)->json();
+        // The hidden part and the speaker at an address that did not answer are not taken.
+        $this->assertSame(['Kitchen & Bar', 'Den'], $found['found']['names']);
+        $this->assertSame([['Kitchen & Bar', 'playing', 'Ann - Blue & Green', 23, 2], ['Den', 'playing', 'Ann - Blue & Green', 23, 2]],
+            array_map(fn ($s) => [$s['name'], $s['state'], $s['title'], $s['volume'], $s['members']], $found['speakers']));
+        $this->assertSame([], $orders, 'A look gives no order to a speaker.');
+
+        // A second look adds nothing, and the name the person gave stays.
+        DB::table('user_integrations')->where('config', 'like', '%Den%')->update(['config' => json_encode(['host' => '192.168.50.77', '_udn' => 'RINCON_B2', '_label' => 'Study'])]);
+        $again = $this->postJson('/settings/sound/find')->assertOk()->assertJsonPath('found.added', 0)->json('speakers');
+        $this->assertSame(['Kitchen & Bar', 'Study'], array_column($again, 'name'));
+        $this->assertSame('192.168.50.8', json_decode((string) DB::table('user_integrations')->where('config', 'like', '%Study%')->value('config'), true)['host']);
+
+        // Another person of the box sees no speaker of Ann.
+        $this->actingAs($this->person('bo@example.test'))->getJson('/settings/sound/list')->assertOk()->assertJsonPath('speakers', []);
+    }
+
+    public function test_a_sonos_keeps_its_songs_and_plays_the_new_ones_after_them(): void
+    {
+        $orders = [];
+        $this->sonosHouse($orders);
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'sonos.den', ['host' => '192.168.50.8', '_udn' => 'RINCON_B2', '_label' => 'Den']);
+        $this->library($ann, ['Rock & Roll.flac' => 'sound']);
+        $this->actingAs($ann)->postJson('/settings/sound/play', ['path' => 'Rock & Roll.flac', 'speaker' => 'device:sonos.den'])->assertOk();
+        // The Den plays in a group, so its leader takes the song. Nothing is removed from the queue.
+        $this->assertSame([['192.168.50.9', 'AddURIToQueue'], ['192.168.50.9', 'SetAVTransportURI'], ['192.168.50.9', 'Seek'], ['192.168.50.9', 'Play']], array_map(fn ($o) => [$o[0], $o[1]], $orders));
+        $this->assertStringStartsWith('http://192.168.50.2:8080/sound/out/', $orders[0][2]['EnqueuedURI']);
+        $didl = simplexml_load_string($orders[0][2]['EnqueuedURIMetaData']);
+        $this->assertSame('Rock & Roll', (string) $didl->xpath('//*[local-name()="title"]')[0]);
+        $this->assertStringContainsString('audio/flac', (string) $didl->xpath('//*[local-name()="res"]/@protocolInfo')[0]);
+        $this->assertSame('x-rincon-queue:RINCON_A1#0', $orders[1][2]['CurrentURI']);
+        $this->assertSame('29', $orders[2][2]['Target']);
+
+        // A song after it only goes into the queue. The volume is the speaker's own, a skip is the leader's.
+        $orders = [];
+        $this->assertSame('', app(SpeakerOutput::class)->playMedia((string) $ann->id, 'device:sonos.den', 'http://192.168.50.2/x', 'b.mp3', true));
+        $this->postJson('/settings/sound/act', ['action' => 'volume', 'value' => 30, 'speaker' => 'device:sonos.den'])->assertOk();
+        $this->postJson('/settings/sound/act', ['action' => 'next', 'speaker' => 'device:sonos.den'])->assertOk();
+        $this->assertSame([['192.168.50.9', 'AddURIToQueue'], ['192.168.50.8', 'SetVolume'], ['192.168.50.9', 'Next']], array_map(fn ($o) => [$o[0], $o[1]], $orders));
+        $this->assertSame('30', $orders[1][2]['DesiredVolume']);
     }
 
     public function test_with_no_connector_the_tools_and_the_page_say_what_to_connect(): void

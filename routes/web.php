@@ -1505,6 +1505,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/sound', [$so, 'page'])->name('settings.sound');
     Route::get('/settings/sound/list', [$so, 'state'])->middleware('throttle:60,1,mdp-sound-list')->name('settings.sound.list');
     Route::get('/settings/sound/now', [$so, 'now'])->middleware('throttle:30,1,mdp-sound-now')->name('settings.sound.now');
+    Route::post('/settings/sound/find', [$so, 'find'])->middleware('throttle:6,1,mdp-sound-find')->name('settings.sound.find');
     Route::put('/settings/sound/choices', [$so, 'saveChoices'])->middleware('throttle:60,1,mdp-sound-choices')->name('settings.sound.choices');
     Route::post('/settings/sound/output', [$so, 'saveOutput'])->middleware('throttle:30,1,mdp-sound-output')->name('settings.sound.output');
     Route::post('/settings/sound/act', [$so, 'act'])->middleware('throttle:120,1,mdp-sound-act')->name('settings.sound.act');

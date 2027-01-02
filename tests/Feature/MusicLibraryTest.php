@@ -368,8 +368,8 @@ class MusicLibraryTest extends TestCase
         // The speaker got the first track, then the next one in its queue, each with its own address.
         $this->assertCount(2, $fake->calls);
         [$kind, $speaker, $url, $title, $queued] = $fake->calls[0];
-        $this->assertSame(['play', 'ha:media_player.kitchen', 'Blue Moon', false], [$kind, $speaker, $title, $queued]);
-        $this->assertSame(['Morning Light', true], [$fake->calls[1][3], $fake->calls[1][4]]);
+        $this->assertSame(['play', 'ha:media_player.kitchen', 'Blue Moon.mp3', false], [$kind, $speaker, $title, $queued]);
+        $this->assertSame(['Morning Light.flac', true], [$fake->calls[1][3], $fake->calls[1][4]]);
         $this->assertMatchesRegularExpression('#/sound/out/[A-Za-z0-9]{48}$#', $url);
         $this->assertStringNotContainsString('Blue', $url, 'The address names no file.');
 

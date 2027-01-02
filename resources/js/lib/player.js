@@ -12,9 +12,11 @@ export const player = reactive({
     // The volume that a person hears now, 0 to 100 (Player.vue keeps it).
     level: null,
     // Where sound plays and the track choices of the person. Filled by loadSound().
-    sound: { loaded: false, connected: false, canChange: true, speakers: [], output: SCREEN, outputName: null, audio: null, cap: null },
+    sound: { loaded: false, connected: false, canChange: true, canFind: false, speakers: [], output: SCREEN, outputName: null, audio: null, cap: null },
     // What the chosen speaker plays now: { name, state, title, volume }, or null.
     remote: null,
+    // True while a page shows what plays in a card of its own (Components/Music/SoundNow.vue).
+    card: false,
     // Where the next item starts, in seconds, when the person already chose to resume it: { path, at }, or null.
     startAt: null,
 });
@@ -59,6 +61,7 @@ function apply(j) {
     s.loaded = true;
     s.connected = !!j.connected;
     s.canChange = j.can_change !== false;
+    s.canFind = !!j.can_find;
     s.speakers = j.speakers || [];
     s.output = j.choices?.output || SCREEN;
     s.outputName = j.choices?.outputName || null;
@@ -91,6 +94,7 @@ export async function saveChoices(patch) {
 
 /** Choose where sound plays. Returns a message when it could not be saved, else an empty string. */
 export async function setOutput(id) {
+    sent = []; sentAt = -1;
     try {
         const r = await csrfFetch('/settings/sound/output', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify({ speaker: id }) });
         const j = await r.json().catch(() => ({}));
@@ -110,8 +114,41 @@ async function post(path, body) {
 }
 /** Play, pause, skip or volume on the chosen speaker. Returns a message when it failed. */
 export const speakerAct = (action, value = null) => post('/settings/sound/act', value === null ? { action } : { action, value });
-/** Send one sound file to the chosen speaker. Returns a message when it failed. */
-export const playOnSpeaker = item => post('/settings/sound/play', { path: item.path });
+/* The songs of the Music page that the speaker has in its own queue from this screen, and the one it plays. */
+let sent = [], sentAt = -1;
+const SONGS = 25;
+/**
+ * Send a sound file to the chosen speaker. Returns a message when it failed. A song of the Music page goes with the
+ * songs after it, so the speaker plays on when this screen is off. The song beside the one that plays is a skip.
+ */
+export async function playOnSpeaker(item) {
+    if (!item.here) { sent = []; sentAt = -1; return post('/settings/sound/play', { path: item.path }); }
+    const to = sent.findIndex(s => s.path === item.path);
+    if (to >= 0 && to === sentAt) return '';
+    if (to >= 0 && Math.abs(to - sentAt) === 1) {
+        const said = await speakerAct(to > sentAt ? 'next' : 'previous');
+        if (!said) sentAt = to;
+        return said;
+    }
+    const from = player.list.findIndex(i => i.path === item.path);
+    const songs = (from < 0 ? [item] : player.list.slice(from, from + SONGS)).filter(i => i.here);
+    try {
+        const r = await csrfFetch('/settings/sound/play', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify({ tracks: songs.map(i => i.path.split(':').pop()) }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { sent = []; sentAt = -1; return j.message || 'failed'; }
+        sent = songs.slice(0, j.sent || 1); sentAt = 0;
+        return '';
+    } catch (e) { return e.message || 'failed'; }
+}
+/** The speaker goes to its next song by itself. The song this screen shows follows it. */
+function follow() {
+    const r = player.remote;
+    if (!r || !onSpeaker() || !sent.length || player.item?.path !== sent[sentAt]?.path) return;
+    if (r.state) player.playing = r.state === 'playing';
+    if (!r.title || r.title === sent[sentAt].title) return;
+    const at = [...sent.keys()].find(i => i > sentAt && sent[i].title === r.title) ?? sent.findIndex(s => s.title === r.title);
+    if (at >= 0) { sentAt = at; player.item = sent[at]; }
+}
 
 /**
  * What the chosen speaker plays now, for the now-playing strip. With this screen chosen, the
@@ -130,6 +167,7 @@ export async function loadNow() {
         const j = await r.json();
         if (!player.sound.loaded) { player.sound.output = j.output || SCREEN; player.sound.outputName = j.speaker?.name || null; rememberOutput(); }
         player.remote = j.speaker || null;
+        follow();
         return player.remote;
     } catch { return null; }
 }

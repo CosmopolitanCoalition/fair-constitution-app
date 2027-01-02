@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
  *   A device the person connected directly (a connector template in the group "devices") that
  *                    has a play or a pause action. Calls go through DeviceActions by role. A device whose
  *                    template has the role play_media also plays a chosen file, with no Home Assistant.
+ *                    A Sonos speaker also says what it plays and keeps a queue (SonosSpeaker).
  *
  * The list of Home Assistant speakers is kept for a few seconds, so a page and its strip do not
  * ask the home hub twice in a row. A call to a speaker drops the kept list. For the same time after it
@@ -42,14 +43,14 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         'volume' => 'set_volume', 'volume_up' => 'volume_up', 'volume_down' => 'volume_down', 'mute' => 'mute', 'unmute' => 'unmute',
     ];
 
-    public function __construct(private readonly Integrations $integrations, private readonly DeviceActions $devices) {}
+    public function __construct(private readonly Integrations $integrations, private readonly DeviceActions $devices, private readonly SonosSpeaker $sonos) {}
 
     public function connected(string $userId): bool
     {
         // The row is read alone. The token of the service is opened only when a call is made.
         $home = DB::table('user_integrations')->where('user_id', $userId)->where('provider', 'home_assistant')->where('enabled', true)->exists();
 
-        return $home || $this->direct($userId) !== [];
+        return $home || $this->direct($userId, false) !== [];
     }
 
     public function speakers(string $userId): array
@@ -91,12 +92,30 @@ class ConnectorSpeakerOutput implements SpeakerOutput
         return null;
     }
 
+    /** The speaker with this id. A speaker connected directly is not asked for its state here: an order needs its name only. */
+    private function named(string $userId, string $speakerId): ?array
+    {
+        return str_starts_with($speakerId, 'device:') ? collect($this->direct($userId, false))->firstWhere('id', $speakerId) : $this->byId($userId, $speakerId);
+    }
+
+    /** The address of a Sonos speaker that this person may use now, or null for any other speaker. */
+    private function sonosHost(string $userId, string $speakerId): ?string
+    {
+        $key = str_starts_with($speakerId, 'device:') ? substr($speakerId, 7) : '';
+        if (Integrations::base($key) !== 'sonos') {
+            return null;
+        }
+        $host = (string) ($this->integrations->load($userId, $key)['config']['host'] ?? '');
+
+        return $host !== '' && Integrations::safeUrl('http://'.$host) ? $host : null;
+    }
+
     public function act(string $userId, string $speakerId, string $action, ?int $value = null): string
     {
         if (! in_array($action, self::ACTIONS, true)) {
             return __('That is not something a speaker can do.');
         }
-        $speaker = $this->byId($userId, $speakerId);
+        $speaker = $this->named($userId, $speakerId);
         if ($speaker === null) {
             return __('That speaker was not found.');
         }
@@ -104,6 +123,9 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             return __('Say a volume from 0 to 100.');
         }
         $value = $value === null ? null : max(0, min(100, $value));
+        if (($host = $this->sonosHost($userId, $speakerId)) !== null) {
+            return $this->sonos->act($host, (string) $speaker['name'], $action, $value);
+        }
         if (str_starts_with($speakerId, 'device:')) {
             // The device is found again by its name, in the form the device lookup compares.
             $named = DeviceActions::plainName((string) $speaker['name']);
@@ -123,9 +145,12 @@ class ConnectorSpeakerOutput implements SpeakerOutput
 
     public function playMedia(string $userId, string $speakerId, string $url, string $title, bool $queue = false): string
     {
-        $speaker = $this->byId($userId, $speakerId);
+        $speaker = $this->named($userId, $speakerId);
         if ($speaker === null) {
             return __('That speaker was not found.');
+        }
+        if (($host = $this->sonosHost($userId, $speakerId)) !== null && ! SelfAddress::isThisMachine($url)) {
+            return $this->sonos->play($host, (string) $speaker['name'], $url, $title, self::mime($title), $queue);
         }
         if (str_starts_with($speakerId, 'device:')) {
             // A direct speaker opens one address at a time. It keeps no queue of this box.
@@ -226,9 +251,10 @@ class ConnectorSpeakerOutput implements SpeakerOutput
     }
 
     /** @return list<array<string, mixed>> the directly connected devices that can play or pause */
-    private function direct(string $userId): array
+    private function direct(string $userId, bool $ask = true): array
     {
         $out = [];
+        $sonos = [];
         foreach ($this->devices->devices($userId) as $d) {
             $roles = array_column($d['template']['actions'] ?? [], 'role');
             if (! in_array('play', $roles, true) && ! in_array('pause', $roles, true)) {
@@ -236,9 +262,16 @@ class ConnectorSpeakerOutput implements SpeakerOutput
             }
             $out[] = ['id' => 'device:'.$d['key'], 'name' => $d['name'], 'source' => (string) $d['template']['name'],
                 'group' => false, 'members' => 1, 'state' => null, 'volume' => null, 'title' => null];
+            if (Integrations::base($d['key']) === 'sonos') {
+                $out[array_key_last($out)]['name'] = trim((string) ($d['config']['_label'] ?? '')) ?: $d['name'];
+                if ($ask && ($host = $this->sonosHost($userId, 'device:'.$d['key'])) !== null) {
+                    $sonos['device:'.$d['key']] = $host;
+                }
+            }
         }
+        $now = $sonos === [] ? [] : $this->sonos->status($sonos);
 
-        return $out;
+        return array_map(fn (array $s) => ($now[$s['id']] ?? []) + $s, $out);
     }
 
     private static function cacheKey(string $userId): string

@@ -49,11 +49,11 @@ const now = ref(0), length = ref(0), volume = ref(1), muted = ref(false);
 const isVideo = computed(() => player.item?.kind === 'video');
 const isAudio = computed(() => player.item?.kind === 'audio');
 // A sound file goes to the chosen speaker. A video keeps its sound on this screen.
-// A song of the queue of this screen (the Music page) stays on this screen.
-const toSpeakers = item => item?.kind === 'audio' && !item.here && onSpeaker();
+const toSpeakers = item => item?.kind === 'audio' && onSpeaker();
 const remote = computed(() => toSpeakers(player.item));
 // A song on a speaker shows as the now-playing strip only in the small size.
-const tucked = computed(() => remote.value && player.mini && !player.full);
+// A page with its own card of what plays shows a song there.
+const tucked = computed(() => (remote.value || (player.card && isAudio.value)) && player.mini && !player.full);
 const small = computed(() => player.mini && !player.full && !tucked.value);
 // The name of a song without its file ending, and its place in the list.
 const songName = computed(() => player.item?.title || (player.item?.name || '').replace(/\.[a-z0-9]{2,4}$/i, ''));
@@ -516,6 +516,8 @@ onBeforeUnmount(() => {
 
 /* Where sound plays. */
 async function pickOutput(id) {
+    // The song stops at the old place first, so it never plays at two places.
+    if (remote.value && player.playing && id !== player.sound.output) await speakerAct('pause');
     fail(await setOutput(id));
     if (!isAudio.value || error.value) return;
     if (remote.value) { fail(await playOnSpeaker(player.item)); player.playing = !error.value; } else player.playing = false;
@@ -599,6 +601,7 @@ function spoken(e) {
     else if (a === 'forward' || a === 'rewind') seek(a === 'forward' ? 30 : -30);
     else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';
     else if (a.startsWith('volume:')) setVolume(Number(a.slice(7)) / 100);
+    else if (a.startsWith('output:')) pickOutput(a.slice(7)).then(() => e.detail.done?.(error.value));
     else if (a.startsWith('goto:')) seekTo(a.slice(5));
     else if (a.startsWith('open:')) {
         // A title the assistant chose: "open:kind:path".
@@ -665,7 +668,7 @@ onBeforeUnmount(() => {
                     <option v-for="a in audioChoices" :key="a.id" :value="a.id">{{ a.label }}</option>
                 </select>
             </label>
-            <label v-if="isAudio && !player.item.here && player.sound.connected">{{ t('c_personal.mdp_output') }}
+            <label v-if="isAudio && player.sound.connected">{{ t('c_personal.mdp_output') }}
                 <select :value="player.sound.output" :aria-label="t('c_personal.mdp_output')" :disabled="!player.sound.canChange" @change="pickOutput($event.target.value)">
                     <option :value="SCREEN">{{ t('c_personal.mdp_this_screen') }}</option>
                     <option v-for="s in player.sound.speakers" :key="s.id" :value="s.id">{{ s.name }}{{ s.group ? ' · ' + t('c_personal.mdp_group', { n: s.members }) : '' }}</option>
