@@ -32,6 +32,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import WeightInput from '@/Components/Ui/WeightInput.vue';
 import { isImperial, weightShown } from '@/lib/units.js';
 import Field from '@/Components/Ui/Field.vue';
+import { listText } from '@/lib/listText.js';
 import MuscleMap from '@/Components/Workouts/MuscleMap.vue';
 import ExerciseMotion from '@/Components/Workouts/ExerciseMotion.vue';
 import SoundNow from '@/Components/Music/SoundNow.vue';
@@ -114,6 +115,7 @@ function take(next) {
     if (loaded.value) sayChange(); else seen = viewOf(next, now.value, offset.value);
     if (!next) { lastRev = -1; return; }
     if (next.rev !== lastRev) {
+        if (loaded.value && cuesOn.value && next.partner && lastRev !== -1) speak(next.partner.turn ? t('c_me_workouts.turn_of', { name: next.partner.name }) : t('c_me_workouts.turn_yours'), { url: SPEAK_URL, lang: locale.value });
         lastRev = next.rev;
         const c = next.current || {};
         form.value = { reps: c.fill?.reps ?? c.reps ?? '', weight_kg: c.fill?.weight_kg ?? c.weight_kg ?? '', name: freeWorkout.value ? (c.name || form.value.name) : '' };
@@ -126,11 +128,15 @@ async function quiet(fn) {
     try { await fn(); } catch (e) { error.value = e.message || t('c_personal.wkt_failed'); } finally { busy.value = false; }
 }
 const num = v => (v === '' || v === null || v === undefined ? null : Number(v));
+/* Two players take turns: a guest with no account does each set after the person. */
+const partner = computed(() => live.value?.partner || null);
+const asksPartner = ref(false), partnerName = ref('');
+const setPartner = name => { asksPartner.value = false; return step('partner', { partner: name }); };
 
 /* One step. The revision the screen saw goes with it, so a step on an older view is refused. */
-const step = s => quiet(async () => {
+const step = (s, more = {}) => quiet(async () => {
     if (!live.value) return;
-    const body = { act: s, rev: live.value.rev };
+    const body = { act: s, rev: live.value.rev, ...more };
     if (s === 'done') Object.assign(body, { reps: num(form.value.reps), weight_kg: num(form.value.weight_kg), name: freeWorkout.value ? form.value.name : null });
     const r = await csrfFetch('/workspace/workouts/live/act', { method: 'POST', headers: JSON_HEAD, body: JSON.stringify(body) }, t);
     const j = await r.json().catch(() => ({}));
@@ -270,7 +276,7 @@ const target = c => {
 /* What the person will record with "Set done": the typed numbers, else the plan. */
 const willRecord = computed(() => target({ reps: num(form.value.reps), weight_kg: num(form.value.weight_kg), seconds: live.value?.current?.seconds ?? null }));
 /* Sets in words: equal sets one after the other are one part, for example "3 × 12 reps · 25 lb". */
-const setsText = sets => groupSets(sets).map(g => (g.n > 1 ? `${g.n} × ` : '') + (target(g.set) || t('c_me_workouts.set_recorded'))).join(', ');
+const setsText = sets => listText(groupSets(sets).map(g => (g.n > 1 ? `${g.n} × ` : '') + (target(g.set) || t('c_me_workouts.set_recorded'))));
 const dayText = date => new Date(String(date).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' });
 const lastText = last => (last ? t('c_me_workouts.last_time', { date: dayText(last.date), what: setsText(last.sets) }) : '');
 const PLACE = { done: 'check', now: 'play', next: 'clock' };
@@ -316,6 +322,7 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                 <p class="wm-line wm-day">{{ live.session.day_name }}<template v-if="live.session.program_name"> · {{ live.session.program_name }}</template></p>
                 <p v-if="live.paused" class="frame-chip frame-chip--warn wm-state" role="status"><Icon name="clock" />{{ t('c_personal.wkt_paused') }}</p>
 
+                <p v-if="partner && !live.plan_done" class="frame-chip wm-state wm-turn" :class="partner.turn ? 'frame-chip--info' : 'frame-chip--ok'" role="status"><Icon name="users" />{{ partner.turn ? t('c_me_workouts.turn_of', { name: partner.name }) : t('c_me_workouts.turn_yours') }}</p>
                 <p v-if="live.rounds > 1 && !live.plan_done" class="wm-line wm-round">{{ t('c_me_workouts.round_of', { n: live.round, of: live.rounds }) }}</p>
 
                 <template v-if="live.plan_done">
@@ -375,7 +382,16 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                     <Btn variant="secondary" class="wm-btn" :disabled="busy || freeWorkout || live.plan_done" @click="step('next')">{{ t('c_personal.wkt_next') }}<Icon name="arrow-right" /></Btn>
                     <Btn v-if="!live.paused" variant="secondary" class="wm-btn" :disabled="busy" @click="step('pause')"><Icon name="clock" />{{ t('c_personal.wkt_pause') }}</Btn>
                     <Btn v-if="!live.plan_done" variant="secondary" class="wm-btn" :disabled="busy" @click="step('end')"><Icon name="flag" />{{ t('c_personal.wkt_end') }}</Btn>
+                    <Btn v-if="partner" variant="secondary" class="wm-btn" :disabled="busy" @click="setPartner('')"><Icon name="user" />{{ t('c_me_workouts.one_player') }}</Btn>
+                    <Btn v-else-if="!live.plan_done" variant="secondary" class="wm-btn" :disabled="busy" @click="asksPartner = !asksPartner"><Icon name="users" />{{ t('c_me_workouts.two_players') }}</Btn>
                 </div>
+                <form v-if="canChange && asksPartner && !partner" class="wm-fields" @submit.prevent="setPartner(partnerName)">
+                    <Field :label="t('c_me_workouts.partner_name')">
+                        <template #control="{ id }"><input :id="id" v-model="partnerName" class="field-input wm-input" maxlength="40" required></template>
+                    </Field>
+                    <Btn type="submit" variant="primary" class="wm-btn" :disabled="busy || !partnerName.trim()"><Icon name="users" />{{ t('c_me_workouts.partner_start') }}</Btn>
+                </form>
+                <p v-if="partner?.sets.length" class="wm-line wm-then">{{ t('c_me_workouts.partner_did', { name: partner.name, what: setsText(partner.sets.filter(s => s.name === live.current?.name)) || t('c_me_workouts.partner_none') }) }}</p>
                 <p v-if="live.next_name && !live.plan_done" class="wm-line wm-then">{{ t('c_personal.wkt_next_up', { name: live.next_name }) }}</p>
                 <CheckboxField v-model="cuesOn">{{ t('c_me_workouts.speak_cues') }}</CheckboxField>
                 <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }} {{ t('c_me_workouts.keys_row_hint') }}</p>

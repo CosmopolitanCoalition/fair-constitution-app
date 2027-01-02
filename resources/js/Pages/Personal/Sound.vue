@@ -1,4 +1,5 @@
 <script setup>
+import { listText } from '@/lib/listText.js';
 /**
  * Sound settings. A person chooses where sound plays: this screen, or one of their speakers
  * and speaker groups. The speakers come from the services the person connected. With none
@@ -64,7 +65,7 @@ async function find() {
         const r = await csrfFetch('/settings/sound/find', { method: 'POST', headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) fail(j.message || 'failed');
-        else { await loadSound(true); notice.value = j.found.found ? t('c_hhpages.snd_found', { names: j.found.names.join(', ') }) : t('c_hhpages.snd_found_none'); }
+        else { await loadSound(true); notice.value = j.found.found ? t('c_hhpages.snd_found', { names: listText(j.found.names) }) : t('c_hhpages.snd_found_none'); }
     } catch (e) { fail(e.message); } finally { finding.value = false; }
 }
 const STATE_MARK = { playing: 'play', paused: 'pause', idle: 'check', off: 'power' };

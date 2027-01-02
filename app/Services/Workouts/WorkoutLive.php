@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class WorkoutLive
 {
-    public const ACTS = ['done', 'start', 'next', 'back', 'pause', 'resume', 'toggle', 'end'];
+    public const ACTS = ['done', 'start', 'next', 'back', 'pause', 'resume', 'toggle', 'end', 'partner'];
 
     /** The rest after a set when the plan gives no rest time. */
     public const DEFAULT_REST = 60;
@@ -63,6 +63,8 @@ class WorkoutLive
 
     private bool $workReady = false;
 
+    private bool $partnerReady = false;
+
     public function __construct(
         private readonly WorkoutSessions $sessions,
         private readonly WorkoutBaseline $baseline,
@@ -81,6 +83,48 @@ class WorkoutLive
     public function workReady(): bool
     {
         return $this->workReady = $this->workReady || ($this->ready() && Schema::hasColumn('workout_sessions', 'work_ends_at'));
+    }
+
+    /** True when this node has the columns of the second player. Without them a workout has one player. */
+    public function partnerReady(): bool
+    {
+        return $this->partnerReady = $this->partnerReady || ($this->ready() && Schema::hasColumn('workout_sessions', 'partner_name'));
+    }
+
+    /** The name of the guest who takes turns in this workout, or null. */
+    private function guest(object $row): ?string
+    {
+        $name = $this->partnerReady() ? trim((string) ($row->partner_name ?? '')) : '';
+
+        return $name === '' ? null : $name;
+    }
+
+    /** @return list<array<string, mixed>> the sets of the guest */
+    private static function guestSets(object $row): array
+    {
+        $sets = json_decode((string) ($row->partner_sets ?? ''), true);
+
+        return is_array($sets) ? array_values(array_filter($sets, 'is_array')) : [];
+    }
+
+    /**
+     * Two players: a guest takes turns with the person, or an empty name goes back to one player.
+     * The guest has no account. Their sets are kept with this workout only.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{error: ?string, said: string}
+     */
+    private function partner(object $row, array $input): array
+    {
+        if (! $this->partnerReady()) {
+            return ['error' => __('Two players are not set up on this box yet.'), 'said' => ''];
+        }
+        $name = mb_substr(trim(is_string($input['partner'] ?? null) ? $input['partner'] : ''), 0, 40);
+        if (! $this->claim($row, ['partner_name' => $name === '' ? null : $name, 'live_turn' => 0])) {
+            return ['error' => __(self::CHANGED), 'said' => ''];
+        }
+
+        return ['error' => null, 'said' => $name === '' ? __('One player.') : __('Two players. You go first, then :name.', ['name' => $name])];
     }
 
     /** The row of the person's running session, or null. One indexed read. */
@@ -142,6 +186,13 @@ class WorkoutLive
             $was = $last[$plan !== [] ? $index % count($plan) : 0];
             $current += ['last' => $was, 'fill' => WorkoutBaseline::fill($current, $session['sets'], $was)];
         }
+        $guest = $this->guest($row);
+        $guestSets = $guest === null ? [] : self::guestSets($row);
+        if ($guest !== null && (int) $row->live_turn === 1 && $current !== null) {
+            // The guest starts from their own last set of this exercise, else from the plan.
+            $own = collect($guestSets)->last(fn ($s) => ($s['name'] ?? '') === $current['name']);
+            $current['fill'] = ['reps' => $own['reps'] ?? $current['reps'] ?? null, 'weight_kg' => $own ? ($own['weight_kg'] ?? null) : ($current['weight_kg'] ?? null)];
+        }
 
         return [
             'session' => $session,
@@ -158,6 +209,7 @@ class WorkoutLive
             'work' => $this->work($row, $current),
             'paused' => $row->paused_at !== null,
             'rest' => $this->rest($row),
+            'partner' => $guest === null ? null : ['name' => $guest, 'turn' => (int) $row->live_turn === 1, 'sets' => $guestSets],
             'rev' => (int) $row->live_rev,
             'server_now' => now()->utc()->toIso8601String(),
         ];
@@ -193,6 +245,7 @@ class WorkoutLive
             'pause' => $this->pause($userId, $row),
             'resume' => $this->resume($userId, $row),
             'end' => $this->end($userId, $row),
+            'partner' => $this->partner($row, $input),
         };
         if ($out['error'] === null) {
             $this->feed->record($userId, 'workout', (string) $row->id, 'changed');
@@ -296,6 +349,26 @@ class WorkoutLive
         if (array_key_exists('weight_kg', $input) && ($input['weight_kg'] === null || $input['weight_kg'] === '')) {
             $data['weight_kg'] = null;
         }
+        // Two players. The person's set is recorded and the place stays: the guest does the same set next.
+        $guest = $this->guest($row);
+        if ($guest !== null && (int) $row->live_turn === 0) {
+            try {
+                DB::transaction(function () use ($row, $userId, $data) {
+                    if (! $this->claim($row, ['live_turn' => 1] + $this->cleared())) {
+                        throw new \DomainException(__(self::CHANGED));
+                    }
+                    $out = $this->sessions->recordSet($userId, (string) $row->id, $data);
+                    if ($out['error'] !== null) {
+                        throw new \DomainException((string) $out['error']);
+                    }
+                });
+            } catch (\DomainException $e) {
+                return ['error' => $e->getMessage(), 'said' => ''];
+            }
+            $this->cancelRest($userId, $row);
+
+            return ['error' => null, 'said' => __('Set done. Now :name.', ['name' => $guest])];
+        }
         // The next place: the next set of this exercise, or the first set of the next one.
         if ($plan !== []) {
             $planned = max(1, (int) ($current['sets'] ?? 1));
@@ -303,6 +376,23 @@ class WorkoutLive
             $last = $nextIndex >= $steps;
         } else {
             [$nextIndex, $nextSet, $last] = [0, $set + 1, false];
+        }
+        if ($guest !== null) {
+            // The set of the guest. It is kept with this workout and is no set of the person. The guest starts
+            // from their own last set of this exercise when the screen sends no numbers.
+            $own = collect(self::guestSets($row))->last(fn ($s) => ($s['name'] ?? '') === $name) ?? [];
+            foreach (['reps', 'weight_kg'] as $field) {
+                $given = $input[$field] ?? null;
+                $data[$field] = $given !== null && $given !== '' ? $given : ($own[$field] ?? ($own === [] ? ($current[$field] ?? null) : null));
+            }
+            $sets = array_slice([...self::guestSets($row), ['name' => $name, 'reps' => $data['reps'], 'weight_kg' => $data['weight_kg'], 'seconds' => $data['seconds']]], -400);
+            if (! $this->claim($row, ['live_index' => $nextIndex, 'live_set' => $nextSet, 'live_turn' => 0, 'partner_sets' => json_encode($sets)] + $this->cleared())) {
+                return ['error' => __(self::CHANGED), 'said' => ''];
+            }
+            $this->cancelRest($userId, $row);
+
+            // Each player rests while the other one works, so no rest clock starts and no timed step starts by itself.
+            return ['error' => null, 'said' => $last ? __('That was the last set. Say end workout when you are ready.') : __('Set done. Your turn.')];
         }
         try {
             DB::transaction(function () use ($row, $userId, $data, $nextIndex, $nextSet) {
@@ -355,7 +445,7 @@ class WorkoutLive
             return ['error' => __('This is the first exercise.'), 'said' => ''];
         }
         $to = $by > 0 ? $index + 1 : min($index, $count) - 1;
-        if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1] + $this->cleared())) {
+        if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1] + ($this->partnerReady() ? ['live_turn' => 0] : []) + $this->cleared())) {
             return ['error' => __(self::CHANGED), 'said' => ''];
         }
         $this->cancelRest($userId, $row);

@@ -13,7 +13,7 @@
    ============================================================================ */
 
 /** The steps a screen sends. The node checks the same list. */
-export const STEPS = ['done', 'start', 'next', 'back', 'pause', 'resume', 'toggle', 'end'];
+export const STEPS = ['done', 'start', 'next', 'back', 'pause', 'resume', 'toggle', 'end', 'partner'];
 
 /** The key of a remote (or a keyboard) and the step it means. */
 export const KEY_STEPS = {

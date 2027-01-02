@@ -17836,5 +17836,10 @@
     "The folder around it is private. Show that folder.": "The folder around it is private. Show that folder.",
     "The two PINs are not the same. Enter them again.": "The two PINs are not the same. Enter them again.",
     "Enter your account password.": "Enter your account password.",
-    "Private media does not open on this screen. Sign in first.": "Private media does not open on this screen. Sign in first."
+    "Private media does not open on this screen. Sign in first.": "Private media does not open on this screen. Sign in first.",
+    "Two players are not set up on this box yet.": "Two players are not set up on this box yet.",
+    "One player.": "One player.",
+    "Two players. You go first, then :name.": "Two players. You go first, then :name.",
+    "Set done. Now :name.": "Set done. Now :name.",
+    "Set done. Your turn.": "Set done. Your turn."
 }

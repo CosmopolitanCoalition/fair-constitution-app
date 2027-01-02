@@ -2,7 +2,7 @@
   "note": "Made by scripts/i18n/awaiting.mjs. English text that waits for a translation; it renders as the English fallback until then. \"finished\" names each finished language and what it lacks since then. \"waiting\" names what the other languages lack. Do not edit by hand.",
   "finished": {
     "af": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -101,12 +101,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -203,10 +211,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -215,6 +226,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -222,7 +235,7 @@
       ]
     },
     "am": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -321,12 +334,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -423,10 +444,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -435,6 +459,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -442,7 +468,7 @@
       ]
     },
     "ar": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -541,12 +567,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -643,10 +677,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -655,6 +692,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -662,7 +701,7 @@
       ]
     },
     "az": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -761,12 +800,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -863,10 +910,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -875,6 +925,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -882,7 +934,7 @@
       ]
     },
     "bg": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -981,12 +1033,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1083,10 +1143,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -1095,6 +1158,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1102,7 +1167,7 @@
       ]
     },
     "bn": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1201,12 +1266,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1303,10 +1376,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -1315,6 +1391,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1322,7 +1400,7 @@
       ]
     },
     "bs": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1421,12 +1499,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1523,10 +1609,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -1535,6 +1624,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1542,7 +1633,7 @@
       ]
     },
     "ca": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1641,12 +1732,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1743,10 +1842,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -1755,6 +1857,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1762,7 +1866,7 @@
       ]
     },
     "cs": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -1861,12 +1965,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -1963,10 +2075,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -1975,6 +2090,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -1982,7 +2099,7 @@
       ]
     },
     "cy": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2081,12 +2198,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2183,10 +2308,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -2195,6 +2323,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2202,7 +2332,7 @@
       ]
     },
     "da": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2301,12 +2431,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2403,10 +2541,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -2415,6 +2556,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2422,7 +2565,7 @@
       ]
     },
     "de": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2521,12 +2664,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2623,10 +2774,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -2635,6 +2789,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2642,7 +2798,7 @@
       ]
     },
     "el": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2741,12 +2897,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -2843,10 +3007,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -2855,6 +3022,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -2862,7 +3031,7 @@
       ]
     },
     "es": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -2961,12 +3130,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3063,10 +3240,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -3075,6 +3255,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3082,7 +3264,7 @@
       ]
     },
     "et": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3181,12 +3363,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3283,10 +3473,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -3295,6 +3488,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3302,7 +3497,7 @@
       ]
     },
     "eu": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3401,12 +3596,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3503,10 +3706,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -3515,6 +3721,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3522,7 +3730,7 @@
       ]
     },
     "fa": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3621,12 +3829,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3723,10 +3939,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -3735,6 +3954,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3742,7 +3963,7 @@
       ]
     },
     "fi": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -3841,12 +4062,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -3943,10 +4172,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -3955,6 +4187,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -3962,7 +4196,7 @@
       ]
     },
     "fil": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4061,12 +4295,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4163,10 +4405,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -4175,6 +4420,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4182,7 +4429,7 @@
       ]
     },
     "fr": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4281,12 +4528,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4383,10 +4638,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -4395,6 +4653,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4402,7 +4662,7 @@
       ]
     },
     "ga": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4501,12 +4761,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4603,10 +4871,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -4615,6 +4886,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4622,7 +4895,7 @@
       ]
     },
     "gl": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4721,12 +4994,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -4823,10 +5104,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -4835,6 +5119,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -4842,7 +5128,7 @@
       ]
     },
     "gu": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -4941,12 +5227,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5043,10 +5337,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -5055,6 +5352,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -5062,7 +5361,7 @@
       ]
     },
     "he": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5161,12 +5460,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5263,10 +5570,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -5275,6 +5585,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -5282,7 +5594,7 @@
       ]
     },
     "hi": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5381,12 +5693,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5483,10 +5803,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -5495,6 +5818,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -5502,7 +5827,7 @@
       ]
     },
     "hr": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5601,12 +5926,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5703,10 +6036,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -5715,6 +6051,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -5722,7 +6060,7 @@
       ]
     },
     "hu": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -5821,12 +6159,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -5923,10 +6269,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -5935,6 +6284,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -5942,7 +6293,7 @@
       ]
     },
     "hy": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6041,12 +6392,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6143,10 +6502,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -6155,6 +6517,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -6162,7 +6526,7 @@
       ]
     },
     "id": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6261,12 +6625,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6363,10 +6735,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -6375,6 +6750,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -6382,7 +6759,7 @@
       ]
     },
     "is": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6481,12 +6858,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6583,10 +6968,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -6595,6 +6983,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -6602,7 +6992,7 @@
       ]
     },
     "it": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6701,12 +7091,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -6803,10 +7201,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -6815,6 +7216,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -6822,7 +7225,7 @@
       ]
     },
     "ja": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -6921,12 +7324,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7023,10 +7434,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -7035,6 +7449,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -7042,7 +7458,7 @@
       ]
     },
     "jv": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7141,12 +7557,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7243,10 +7667,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -7255,6 +7682,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -7262,7 +7691,7 @@
       ]
     },
     "ka": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7361,12 +7790,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7463,10 +7900,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -7475,6 +7915,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -7482,7 +7924,7 @@
       ]
     },
     "kk": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7581,12 +8023,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7683,10 +8133,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -7695,6 +8148,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -7702,7 +8157,7 @@
       ]
     },
     "km": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -7801,12 +8256,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -7903,10 +8366,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -7915,6 +8381,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -7922,7 +8390,7 @@
       ]
     },
     "kn": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8021,12 +8489,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8123,10 +8599,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -8135,6 +8614,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -8142,7 +8623,7 @@
       ]
     },
     "ko": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8241,12 +8722,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8343,10 +8832,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -8355,6 +8847,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -8362,7 +8856,7 @@
       ]
     },
     "lo": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8461,12 +8955,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8563,10 +9065,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -8575,6 +9080,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -8582,7 +9089,7 @@
       ]
     },
     "lt": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8681,12 +9188,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -8783,10 +9298,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -8795,6 +9313,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -8802,7 +9322,7 @@
       ]
     },
     "lv": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -8901,12 +9421,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9003,10 +9531,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -9015,6 +9546,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -9022,7 +9555,7 @@
       ]
     },
     "mk": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9121,12 +9654,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9223,10 +9764,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -9235,6 +9779,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -9242,7 +9788,7 @@
       ]
     },
     "ml": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9341,12 +9887,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9443,10 +9997,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -9455,6 +10012,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -9462,7 +10021,7 @@
       ]
     },
     "mn": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9561,12 +10120,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9663,10 +10230,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -9675,6 +10245,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -9682,7 +10254,7 @@
       ]
     },
     "mr": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -9781,12 +10353,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -9883,10 +10463,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -9895,6 +10478,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -9902,7 +10487,7 @@
       ]
     },
     "ms": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10001,12 +10586,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10103,10 +10696,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -10115,6 +10711,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -10122,7 +10720,7 @@
       ]
     },
     "mt": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10221,12 +10819,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10323,10 +10929,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -10335,6 +10944,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -10342,7 +10953,7 @@
       ]
     },
     "my": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10441,12 +11052,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10543,10 +11162,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -10555,6 +11177,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -10562,7 +11186,7 @@
       ]
     },
     "ne": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10661,12 +11285,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10763,10 +11395,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -10775,6 +11410,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -10782,7 +11419,7 @@
       ]
     },
     "nl": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -10881,12 +11518,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -10983,10 +11628,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -10995,6 +11643,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -11002,7 +11652,7 @@
       ]
     },
     "no": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11101,12 +11751,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11203,10 +11861,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -11215,6 +11876,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -11222,7 +11885,7 @@
       ]
     },
     "pl": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11321,12 +11984,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11423,10 +12094,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -11435,6 +12109,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -11442,7 +12118,7 @@
       ]
     },
     "ps": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11541,12 +12217,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11643,10 +12327,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -11655,6 +12342,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -11662,7 +12351,7 @@
       ]
     },
     "pt": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11761,12 +12450,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -11863,10 +12560,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -11875,6 +12575,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -11882,7 +12584,7 @@
       ]
     },
     "ro": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -11981,12 +12683,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12083,10 +12793,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -12095,6 +12808,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -12102,7 +12817,7 @@
       ]
     },
     "ru": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12201,12 +12916,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12303,10 +13026,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -12315,6 +13041,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -12322,7 +13050,7 @@
       ]
     },
     "si": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12421,12 +13149,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12523,10 +13259,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -12535,6 +13274,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -12542,7 +13283,7 @@
       ]
     },
     "sk": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12641,12 +13382,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12743,10 +13492,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -12755,6 +13507,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -12762,7 +13516,7 @@
       ]
     },
     "sl": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -12861,12 +13615,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -12963,10 +13725,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -12975,6 +13740,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -12982,7 +13749,7 @@
       ]
     },
     "so": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13081,12 +13848,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -13183,10 +13958,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -13195,6 +13973,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -13202,7 +13982,7 @@
       ]
     },
     "sq": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13301,12 +14081,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -13403,10 +14191,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -13415,6 +14206,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -13422,7 +14215,7 @@
       ]
     },
     "sr": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13521,12 +14314,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -13623,10 +14424,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -13635,6 +14439,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -13642,7 +14448,7 @@
       ]
     },
     "su": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13741,12 +14547,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -13843,10 +14657,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -13855,6 +14672,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -13862,7 +14681,7 @@
       ]
     },
     "sv": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -13961,12 +14780,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -14063,10 +14890,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -14075,6 +14905,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -14082,7 +14914,7 @@
       ]
     },
     "sw": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14181,12 +15013,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -14283,10 +15123,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -14295,6 +15138,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -14302,7 +15147,7 @@
       ]
     },
     "ta": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14401,12 +15246,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -14503,10 +15356,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -14515,6 +15371,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -14522,7 +15380,7 @@
       ]
     },
     "te": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14621,12 +15479,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -14723,10 +15589,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -14735,6 +15604,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -14742,7 +15613,7 @@
       ]
     },
     "th": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -14841,12 +15712,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -14943,10 +15822,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -14955,6 +15837,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -14962,7 +15846,7 @@
       ]
     },
     "tr": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15061,12 +15945,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -15163,10 +16055,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -15175,6 +16070,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -15182,7 +16079,7 @@
       ]
     },
     "uk": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15281,12 +16178,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -15383,10 +16288,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -15395,6 +16303,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -15402,7 +16312,7 @@
       ]
     },
     "ur": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15501,12 +16411,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -15603,10 +16521,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -15615,6 +16536,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -15622,7 +16545,7 @@
       ]
     },
     "uz": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15721,12 +16644,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -15823,10 +16754,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -15835,6 +16769,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -15842,7 +16778,7 @@
       ]
     },
     "vi": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -15941,12 +16877,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -16043,10 +16987,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -16055,6 +17002,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -16062,7 +17011,7 @@
       ]
     },
     "zh-Hans": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -16161,12 +17110,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -16263,10 +17220,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -16275,6 +17235,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",
@@ -16282,7 +17244,7 @@
       ]
     },
     "zu": {
-      "texts": 197,
+      "texts": 210,
       "namespaces": [],
       "keys": {
         "c_firststart.json": [
@@ -16381,12 +17343,20 @@
           "muscle_triceps",
           "muscles_help",
           "muscles_main",
+          "one_player",
+          "partner_did",
+          "partner_name",
+          "partner_none",
+          "partner_start",
           "place_done",
           "place_next",
           "place_now",
           "plan_sets",
           "rest_over",
-          "sets_today"
+          "sets_today",
+          "turn_of",
+          "turn_yours",
+          "two_players"
         ],
         "c_personal.json": [
           "apc_clock_iso",
@@ -16483,10 +17453,13 @@
         "It is :time.",
         "Listening did not turn on. Try again.",
         "No linked box gave an answer for this place. This box takes its map from a box it is linked to. You can go on and add the place later.",
+        "One player.",
         "Only the owner sets the clock of this box.",
         "Playing your music on this screen.",
         "Private",
         "Private media does not open on this screen. Sign in first.",
+        "Set done. Now :name.",
+        "Set done. Your turn.",
         "That computer does not ask any more. Start it there again.",
         "The folder around it is private. Show that folder.",
         "The linked box did not answer. Try again, or type your name.",
@@ -16495,6 +17468,8 @@
         "This box found no microphone. Plug one in and try again.",
         "This box has no program that listens.",
         "Today is :day.",
+        "Two players are not set up on this box yet.",
+        "Two players. You go first, then :name.",
         "You said that this is your own box when you approved the link.",
         "validation.attributes.mute",
         "validation.attributes.nonce",

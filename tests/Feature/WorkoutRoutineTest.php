@@ -65,7 +65,7 @@ class WorkoutRoutineTest extends TestCase
             '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_120000_create_device_pairings',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
             '2026_09_21_100000_create_web_push_tables', '2026_12_19_120000_phone_app_notifications', '2026_12_22_120000_create_person_change_feed',
-            '2026_12_27_110000_create_person_timers', '2026_12_28_100000_create_workout_tables', '2026_12_28_110000_add_live_mode_to_workout_sessions', self::ROUTINES] as $m) {
+            '2026_12_27_110000_create_person_timers', '2026_12_28_100000_create_workout_tables', '2026_12_28_110000_add_live_mode_to_workout_sessions', self::ROUTINES, '2027_01_02_100000_workout_second_player'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         NotificationSettings::reset();
@@ -321,6 +321,55 @@ class WorkoutRoutineTest extends TestCase
         $this->assertSame('Go. Plank for 30 seconds.', $spoken->wakeless($a->id, 'Done.'));
         $this->assertNotNull($this->read($a)['work']);
         $this->assertSame($live['session']['id'], $this->read($a)['session']['id']);
+    }
+
+    public function test_two_players_take_turns_and_only_the_sets_of_the_person_are_recorded(): void
+    {
+        $a = $this->person('ann@example.test');
+        $program = $this->program($a, [['name' => 'Push', 'exercises' => [
+            ['name' => 'Press', 'sets' => 2, 'reps' => 8, 'weight_kg' => 40, 'rest_seconds' => 60],
+            ['name' => 'Plank', 'sets' => 1, 'seconds' => 30, 'rest_seconds' => 10],
+        ]]]);
+        $live = $this->begin($a, $program);
+        $this->assertNull($live['partner']);
+        $two = $this->step($a, 'partner', ['partner' => ' Chris '])->assertOk();
+        $this->assertSame('Two players. You go first, then Chris.', $two->json('said'));
+        $this->assertSame(['name' => 'Chris', 'turn' => false, 'sets' => []], $two->json('live.partner'));
+
+        // The person does the set: it is recorded, the place stays, no rest starts, and the guest is next.
+        $mine = $this->step($a, 'done', ['reps' => 8, 'weight_kg' => 40])->assertOk();
+        $this->assertSame('Set done. Now Chris.', $mine->json('said'));
+        $this->assertSame([0, 1, true, null], [$mine->json('live.index'), $mine->json('live.set'), $mine->json('live.partner.turn'), $mine->json('live.rest')]);
+        $this->assertSame(1, DB::table('workout_sets')->count());
+        // The guest does the same set with their own weight: the place moves on, and no set of the person is made.
+        $theirs = $this->step($a, 'done', ['reps' => 6, 'weight_kg' => 30])->assertOk();
+        $this->assertSame('Set done. Your turn.', $theirs->json('said'));
+        $this->assertSame([0, 2, false, null], [$theirs->json('live.index'), $theirs->json('live.set'), $theirs->json('live.partner.turn'), $theirs->json('live.rest')]);
+        $this->assertSame(1, DB::table('workout_sets')->count());
+        $this->assertSame([['name' => 'Press', 'reps' => 6, 'weight_kg' => 30, 'seconds' => null]], $theirs->json('live.partner.sets'));
+        // On the second turn of the guest the screen starts from the numbers of the guest.
+        $this->step($a, 'done')->assertOk();
+        $this->assertEquals(['reps' => 6, 'weight_kg' => 30], $this->read($a)['current']['fill']);
+        $this->step($a, 'done')->assertOk();
+
+        // A timed step: each player starts it, and it does not start by itself for the other one.
+        $plank = $this->read($a);
+        $this->assertSame([1, true, false, null], [$plank['index'], $plank['timed'], $plank['partner']['turn'], $plank['work']]);
+        $this->step($a, 'start')->assertOk();
+        Carbon::setTestNow(Carbon::parse('2026-12-28 10:00:00', 'UTC')->addSeconds(31));
+        $after = $this->read($a);
+        $this->assertSame([1, true, null, false], [$after['index'], $after['partner']['turn'], $after['work'], $after['plan_done']]);
+        $this->step($a, 'start')->assertOk();
+        Carbon::setTestNow(Carbon::parse('2026-12-28 10:00:00', 'UTC')->addSeconds(62));
+        $end = $this->read($a);
+        $this->assertSame([true, false], [$end['plan_done'], $end['partner']['turn']]);
+        $this->assertSame(3, DB::table('workout_sets')->count());
+        $this->assertCount(3, $end['partner']['sets']);
+
+        // Back to one player: the next set moves the place at once.
+        $this->step($a, 'back')->assertOk();
+        $this->assertSame('One player.', $this->step($a, 'partner', ['partner' => ''])->assertOk()->json('said'));
+        $this->assertNull($this->read($a)['partner']);
     }
 
     public function test_a_node_without_the_new_columns_keeps_the_workout_of_before(): void

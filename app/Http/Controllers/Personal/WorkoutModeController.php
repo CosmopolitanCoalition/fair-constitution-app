@@ -75,8 +75,9 @@ class WorkoutModeController extends Controller
             'reps' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'seconds' => ['nullable', 'integer', 'min:0', 'max:86400'],
+            'partner' => ['nullable', 'string', 'max:40'],
         ]);
-        $input = array_intersect_key($data, array_flip(['name', 'reps', 'weight_kg', 'seconds']));
+        $input = array_intersect_key($data, array_flip(['name', 'reps', 'weight_kg', 'seconds', 'partner']));
         $out = $this->live->act((string) $request->user()->id, $data['act'], $input, isset($data['rev']) ? (int) $data['rev'] : null);
         if ($out['error'] !== null) {
             return response()->json(['message' => $out['error'], 'live' => $out['state']], ! empty($out['conflict']) ? 409 : 422);

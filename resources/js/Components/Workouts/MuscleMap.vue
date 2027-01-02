@@ -3,10 +3,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { figure } from '@/lib/muscleMap.js';
+import { listText } from '@/lib/listText.js';
 
 const props = defineProps({ muscles: { type: Object, default: () => ({ main: [], help: [] }) } });
 const { t } = useI18n();
-const words = list => (list || []).map(id => t(`c_me_workouts.muscle_${id.replace('-', '_')}`)).join(', ');
+const words = list => listText((list || []).map(id => t(`c_me_workouts.muscle_${id.replace('-', '_')}`)));
 const front = computed(() => figure('front', props.muscles));
 const back = computed(() => figure('back', props.muscles));
 </script>
