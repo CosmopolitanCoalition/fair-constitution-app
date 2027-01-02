@@ -177,13 +177,25 @@ class SonosSpeaker
         return $out;
     }
 
-    /** "Artist - Title" from the details a speaker gives, or null. */
+    /**
+     * "Artist - Title" from the details a speaker gives, or null. For a file of this box a speaker gives the random word
+     * of its address as the title, so the box uses the name it kept when it sent the file.
+     */
     private static function title(string $didl): ?string
     {
+        $from = (string) self::tag($didl, 'res');
+        if (str_contains($from, PersonalMediaFolder::OUT_PATH)) {
+            return Cache::get(self::songKey($from));
+        }
         $live = self::tag($didl, 'r:streamContent');
         $words = array_filter([self::tag($didl, 'dc:creator'), self::tag($didl, 'dc:title')]);
 
         return ($live ?: trim(implode(' - ', $words))) ?: null;
+    }
+
+    private static function songKey(string $url): string
+    {
+        return 'sonos:song:'.md5($url);
     }
 
     // ── Act and play ─────────────────────────────────────────────────────────────────────────
@@ -218,6 +230,9 @@ class SonosSpeaker
         $didl = '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="-1" parentID="-1" restricted="1"><dc:title>'.$x($title)
             .'</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class><res protocolInfo="http-get:*:'.$x($mime).':*">'.$x($url).'</res></item></DIDL-Lite>';
         [$said, $body] = $this->call($lead['host'], $name, 'AVTransport', 'AddURIToQueue', ['EnqueuedURI' => $url, 'EnqueuedURIMetaData' => $didl, 'DesiredFirstTrackNumberEnqueued' => '0', 'EnqueueAsNext' => '0']);
+        if ($said === '') {
+            Cache::put(self::songKey($url), $title, now()->addDay());
+        }
         if ($said !== '' || $queue) {
             return $said;
         }

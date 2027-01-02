@@ -470,6 +470,9 @@ class MediaSoundParityTest extends TestCase
             .'</ZoneGroup><ZoneGroup Coordinator="RINCON_D4" ID="z">'.$zone('RINCON_D4', 99, 'Elsewhere').'</ZoneGroup></ZoneGroups></ZoneGroupState>';
         $song = '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"><item><dc:title>Blue &amp; Green</dc:title><dc:creator>Ann</dc:creator></item></DIDL-Lite>';
         Http::fake(function (OutRequest $r) use (&$orders, $state, $song) {
+            // A real Sonos gives the random word of the address as the title of a file of the box.
+            $own = collect($orders)->firstWhere(1, 'SetAVTransportURI') ? collect($orders)->firstWhere(1, 'AddURIToQueue')[2]['EnqueuedURI'] : null;
+            $song = $own ? '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/"><item><res protocolInfo="http-get:*:*:*">'.$own.'</res><dc:title>'.basename($own).'</dc:title></item></DIDL-Lite>' : $song;
             $x = simplexml_load_string($r->body());
             $this->assertNotFalse($x, 'The speaker reads well-formed XML.');
             $act = $x->xpath('//*[local-name()="Body"]/*')[0];
@@ -534,6 +537,7 @@ class MediaSoundParityTest extends TestCase
         $this->assertStringContainsString('audio/flac', (string) $didl->xpath('//*[local-name()="res"]/@protocolInfo')[0]);
         $this->assertSame('x-rincon-queue:RINCON_A1#0', $orders[1][2]['CurrentURI']);
         $this->assertSame('29', $orders[2][2]['Target']);
+        $this->assertSame('Rock & Roll', $this->getJson('/settings/sound/list')->json('speakers.0.title'));
 
         // A song after it only goes into the queue. The volume is the speaker's own, a skip is the leader's.
         $orders = [];
