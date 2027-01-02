@@ -5243,7 +5243,6 @@
   "wkt_end": "End workout",
   "wkt_keys_hint": "Remote: OK is set done. Right is next. Left is back. Play or pause pauses. You can also say done, next or pause.",
   "wkt_next_up": "Next up: {name}",
-  "wkt_sets_done": "Sets done",
   "wkt_reps_n": "{n} rep | {n} reps",
   "wkt_kg_n": "{n} kg",
   "wkt_lb_n": "{n} lb",

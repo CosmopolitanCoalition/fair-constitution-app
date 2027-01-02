@@ -364,7 +364,7 @@ const PLACE = { done: 'check', now: 'play', next: 'clock' };
                             <template #control="{ id }"><input :id="id" v-model="form.reps" type="number" min="0" max="1000" inputmode="numeric" class="field-input wm-input"></template>
                         </Field>
                         <Field :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')">
-                            <template #control="{ id }"><WeightInput :id="id" :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')" v-model="form.weight_kg" class="wm-input" /></template>
+                            <template #control="{ id }"><WeightInput :id="id" :label="isImperial() ? t('c_personal.wkt_weight_lb') : t('c_personal.wkt_weight')" v-model="form.weight_kg" class="field-input wm-input" /></template>
                         </Field>
                         <Btn variant="secondary" class="wm-btn" @click="editing = false"><Icon name="check" />{{ t('c_me_workouts.change_done') }}</Btn>
                     </div>

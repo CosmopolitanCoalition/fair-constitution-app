@@ -93,13 +93,15 @@ test('a control inside a Field carries the shared class and the id of its label'
         const template = source.slice(source.indexOf('<template>'), source.lastIndexOf('</template>'));
         for (const m of template.matchAll(/<Field[\s>]/g)) {
             const block = template.slice(m.index, template.indexOf('</Field>', m.index));
-            const at = block.search(/<(input|select|textarea)[\s>]/);
+            // WeightInput is the shared number field for a weight: one input with the shared class.
+            const at = block.search(/<(input|select|textarea|WeightInput)[\s>]/);
             assert.ok(at >= 0, `${page}: a Field with no control`);
             const tag = block.slice(at, tagEnd(block, at));
             // The slot's id may be renamed where the page script already holds an \`id\` (ServiceSetup.vue: { id: fid }).
             const slotId = block.match(/#control="\{\s*id:\s*(\w+)/)?.[1] ?? 'id';
             assert.ok(tag.includes(`:id="${slotId}"`), `${page}: ${tag.slice(0, 60)}`);
-            assert.match(tag, /class="(field-input|select)[ "]/, `${page}: ${tag.slice(0, 60)}`);
+            // WeightInput puts the shared class on its own input (Components/Ui/WeightInput.vue).
+            if (!tag.startsWith('<WeightInput')) assert.match(tag, /class="(field-input|select)[ "]/, `${page}: ${tag.slice(0, 60)}`);
         }
     }
 });

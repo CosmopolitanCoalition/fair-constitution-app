@@ -69,9 +69,9 @@ onBeforeUnmount(() => { player.card = false; clearInterval(timer); clearTimeout(
                 <button type="button" :aria-label="playing ? t('c_personal.mdp_pause') : t('c_personal.mdp_play')" @click="toggle"><Icon :name="playing ? 'pause' : 'play'" /></button>
                 <button type="button" :aria-label="t('c_personal.ws_next')" @click="step(1)"><Icon name="next" /></button>
             </template>
-            <Link v-else href="/workspace/music" :aria-label="t('c_hhpages.sn_open')" :title="t('c_hhpages.sn_open')"><Icon name="music" /></Link>
-            <button v-if="any || (sound.speakers.length && sound.canChange)" type="button" :aria-expanded="choosing" :aria-label="t('c_hhpages.sn_where')" :title="t('c_hhpages.sn_where')" @click="choosing = !choosing"><Icon name="speaker" /></button>
-            <Link v-else-if="sound.canFind" href="/settings/sound" :aria-label="t('c_hhpages.snd_find')" :title="t('c_hhpages.snd_find')"><Icon name="speaker" /></Link>
+            <Link v-else href="/workspace/music" :aria-label="t('c_hhpages.sn_open')"><Icon name="music" /></Link>
+            <button v-if="any || (sound.speakers.length && sound.canChange)" type="button" :aria-expanded="choosing" :aria-label="t('c_hhpages.sn_where')" @click="choosing = !choosing"><Icon name="speaker" /></button>
+            <Link v-else-if="sound.canFind" href="/settings/sound" :aria-label="t('c_hhpages.snd_find')"><Icon name="speaker" /></Link>
         </div>
         <template v-if="choosing">
             <div v-if="any" class="sn-btns" role="group" :aria-label="t('c_hhpages.sn_title')">

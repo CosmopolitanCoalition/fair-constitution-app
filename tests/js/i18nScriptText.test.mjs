@@ -16,6 +16,7 @@ const KEYBOARD = /^(Escape|Home|End|Enter|Backspace|Space)$/;
 const ALLOW = [
     // -- not a sentence of a language ------------------------------------------------------------
     { file: /./, text: KEYBOARD, why: 'the name of a key in a keyboard event' },
+    { file: /^lib\/muscleMap\.js$/, text: /^transform="rotate\(|^translate\(0 9\)/, why: 'a drawing instruction of the muscle figure, not a sentence' },
     { file: /./, text: /^HTTP \{\}$/, why: 'an HTTP status code, the same in every language' },
     { file: /./, text: /^\{\} UTC$/, why: 'the time zone code' },
     { file: /./, text: /^docker (compose|info)\b|^python -m |^powershell -/, why: 'a command to copy' },
